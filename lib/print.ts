@@ -1,0 +1,23 @@
+"use client";
+
+/** Cetak struk lewat iframe tersembunyi agar kasir tidak berpindah halaman (KSR-15) */
+export function printReceipt(token: string) {
+  const old = document.getElementById("receipt-print-frame");
+  old?.remove();
+  const frame = document.createElement("iframe");
+  frame.id = "receipt-print-frame";
+  frame.title = "Cetak struk";
+  frame.setAttribute("aria-hidden", "true");
+  frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+  frame.src = `/struk/${token}?print=1`;
+  document.body.appendChild(frame);
+}
+
+export function receiptUrl(token: string) {
+  return `${window.location.origin}/struk/${token}`;
+}
+
+export function waShareUrl(token: string, noNota: string, whatsapp?: string | null) {
+  const text = `Terima kasih telah berbelanja di Sweet Stockroom. Struk ${noNota}: ${receiptUrl(token)}`;
+  return `https://wa.me/${whatsapp ?? ""}?text=${encodeURIComponent(text)}`;
+}

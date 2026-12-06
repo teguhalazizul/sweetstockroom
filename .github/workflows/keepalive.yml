@@ -1,0 +1,32 @@
+# Ping cadangan ke Supabase, tidak bergantung pada Vercel.
+# Isi dua secret di GitHub: Settings > Secrets and variables > Actions
+#   SUPABASE_URL              = https://<project>.supabase.co
+#   SUPABASE_PUBLISHABLE_KEY  = publishable key (sama dengan di .env.local)
+name: Supabase keepalive
+
+on:
+  schedule:
+    - cron: "0 2 */2 * *" # tiap 2 hari, 09.00 WIB
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Panggil RPC keepalive
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "Secret SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY belum diisi." >&2
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --retry 3 --retry-delay 20 \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/keepalive" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"p_sumber":"github-actions"}'

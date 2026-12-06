@@ -1,0 +1,131 @@
+"use client";
+
+import { create } from "zustand";
+import { supabaseBrowser } from "./supabase/client";
+import { errMsg } from "./errors";
+import type { CatalogProduct } from "./search";
+import type { PaymentMethod, StoreSettings } from "./types";
+
+type Shift = { id: string; kas_awal: number; dibuka: string } | null;
+
+type PosData = {
+  catalog: CatalogProduct[];
+  categories: { id: string; nama: string }[];
+  methods: PaymentMethod[];
+  settings: StoreSettings | null;
+  shift: Shift;
+  shiftLoaded: boolean;
+  loading: boolean;
+  error: string | null;
+  loadedAt: number | null;
+  load: () => Promise<void>;
+  refreshCatalog: () => Promise<void>;
+  loadShift: () => Promise<void>;
+};
+
+const PRODUCT_SELECT =
+  "id,nama,category_id,foto_url,tipe,lacak_stok,favorit,diskon_tipe,diskon_nilai,lensa_indeks,lensa_jenis,categories(nama),brands(nama),product_variants(id,product_id,warna,ukuran,sku,barcode,kode_lama,sph,cyl,is_rx,harga_jual,stok,stok_min,aktif)";
+
+type Row = Omit<CatalogProduct, "kategori" | "brand" | "variants"> & {
+  categories: { nama: string } | null;
+  brands: { nama: string } | null;
+  product_variants: (CatalogProduct["variants"][number] & { aktif: boolean })[];
+};
+
+async function fetchCatalog(): Promise<CatalogProduct[]> {
+  const sb = supabaseBrowser();
+  const out: CatalogProduct[] = [];
+  const page = 500;
+  for (let from = 0; ; from += page) {
+    const { data, error } = await sb
+      .from("products")
+      .select(PRODUCT_SELECT)
+      .eq("aktif", true)
+      .order("nama")
+      .range(from, from + page - 1);
+    if (error) throw error;
+    for (const r of (data ?? []) as unknown as Row[]) {
+      const variants = r.product_variants
+        .filter((v) => v.aktif)
+        .map((v) => ({ ...v, harga_jual: Number(v.harga_jual), sph: v.sph === null ? null : Number(v.sph), cyl: v.cyl === null ? null : Number(v.cyl) }))
+        .sort((a, b) => (a.sph ?? 0) - (b.sph ?? 0) || (a.cyl ?? 0) - (b.cyl ?? 0) || (a.warna ?? "").localeCompare(b.warna ?? ""));
+      if (!variants.length) continue;
+      out.push({
+        id: r.id,
+        nama: r.nama,
+        category_id: r.category_id,
+        kategori: r.categories?.nama ?? "",
+        brand: r.brands?.nama ?? "",
+        foto_url: r.foto_url,
+        tipe: r.tipe,
+        lacak_stok: r.lacak_stok,
+        favorit: r.favorit,
+        diskon_tipe: r.diskon_tipe,
+        diskon_nilai: Number(r.diskon_nilai),
+        lensa_indeks: r.lensa_indeks,
+        lensa_jenis: r.lensa_jenis,
+        variants,
+      });
+    }
+    if (!data || data.length < page) break;
+  }
+  return out;
+}
+
+export const usePosData = create<PosData>((set, get) => ({
+  catalog: [],
+  categories: [],
+  methods: [],
+  settings: null,
+  shift: null,
+  shiftLoaded: false,
+  loading: false,
+  error: null,
+  loadedAt: null,
+  load: async () => {
+    set({ loading: true, error: null });
+    try {
+      const sb = supabaseBrowser();
+      const [catalog, cats, methods, settings] = await Promise.all([
+        fetchCatalog(),
+        sb.from("categories").select("id,nama").eq("aktif", true).order("nama"),
+        sb.from("payment_methods").select("*").eq("aktif", true).order("urutan"),
+        sb.from("store_settings").select("*").eq("id", 1).single(),
+      ]);
+      if (cats.error) throw cats.error;
+      if (methods.error) throw methods.error;
+      if (settings.error) throw settings.error;
+      set({
+        catalog,
+        categories: cats.data ?? [],
+        methods: (methods.data ?? []) as PaymentMethod[],
+        settings: { ...(settings.data as StoreSettings), batas_diskon: Number(settings.data.batas_diskon) },
+        loading: false,
+        loadedAt: Date.now(),
+      });
+      await get().loadShift();
+    } catch (e) {
+      set({ loading: false, error: errMsg(e) });
+    }
+  },
+  refreshCatalog: async () => {
+    try {
+      const catalog = await fetchCatalog();
+      set({ catalog, loadedAt: Date.now() });
+    } catch {
+      // katalog lama tetap dipakai; error koneksi ditampilkan saat aksi berikutnya
+    }
+  },
+  loadShift: async () => {
+    const sb = supabaseBrowser();
+    const { data: u } = await sb.auth.getUser();
+    if (!u.user) return;
+    const { data } = await sb
+      .from("shifts")
+      .select("id,kas_awal,dibuka")
+      .eq("kasir_id", u.user.id)
+      .is("ditutup", null)
+      .maybeSingle();
+    set({ shift: data ? { ...data, kas_awal: Number(data.kas_awal) } : null, shiftLoaded: true });
+  },
+}));

@@ -1,0 +1,107 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ShoppingCart, ReceiptText, HandCoins, Glasses, LayoutDashboard, LogOut } from "lucide-react";
+import { Logo } from "@/components/logo";
+import { cx } from "@/components/ui";
+import { usePosData } from "@/lib/pos-data";
+import { supabaseBrowser } from "@/lib/supabase/client";
+import { fmtTime } from "@/lib/format";
+import { ShiftDialogs } from "@/components/pos/shift-dialogs";
+import type { Role } from "@/lib/types";
+
+const NAV = [
+  { href: "/kasir", label: "Kasir", icon: ShoppingCart },
+  { href: "/kasir/pelunasan", label: "Pelunasan", icon: HandCoins },
+  { href: "/kasir/riwayat", label: "Riwayat", icon: ReceiptText },
+  { href: "/kasir/pesanan", label: "Pesanan", icon: Glasses },
+];
+
+export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
+  const path = usePathname();
+  const { settings, shift, shiftLoaded, loadedAt, load } = usePosData();
+  const [shiftOpen, setShiftOpen] = useState<"buka" | "tutup" | null>(null);
+
+  useEffect(() => {
+    if (!loadedAt) void load();
+  }, [loadedAt, load]);
+
+  // Shift wajib dibuka sebelum transaksi bila diaktifkan di pengaturan (KSR-20)
+  useEffect(() => {
+    if (settings?.shift_aktif && shiftLoaded && !shift) setShiftOpen("buka");
+  }, [settings?.shift_aktif, shiftLoaded, shift]);
+
+  async function logout() {
+    await supabaseBrowser().auth.signOut();
+    window.location.assign("/login");
+  }
+
+  return (
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur-sm">
+      <div className="flex h-14 items-center gap-2 px-3 sm:px-4">
+        <Link href="/kasir" aria-label="Sweet Stockroom, layar kasir" className="mr-1 hidden shrink-0 sm:block">
+          <Logo height={26} />
+        </Link>
+        <nav aria-label="Menu kasir" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+          {NAV.map((n) => {
+            const active = n.href === "/kasir" ? path === "/kasir" : path.startsWith(n.href);
+            return (
+              <Link
+                key={n.href}
+                href={n.href}
+                aria-current={active ? "page" : undefined}
+                aria-label={n.label}
+                className={cx(
+                  "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm",
+                  active ? "bg-ink text-white" : "text-ink hover:bg-line/60",
+                )}
+              >
+                <n.icon className="size-4" aria-hidden="true" />
+                <span className="hidden md:inline">{n.label}</span>
+              </Link>
+            );
+          })}
+          {role !== "kasir" ? (
+            <Link
+              href="/dashboard"
+              aria-label="Dashboard"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm text-ink hover:bg-line/60"
+            >
+              <LayoutDashboard className="size-4" aria-hidden="true" />
+              <span className="hidden lg:inline">Dashboard</span>
+            </Link>
+          ) : null}
+        </nav>
+
+        {settings?.shift_aktif ? (
+          <button
+            type="button"
+            onClick={() => setShiftOpen(shift ? "tutup" : "buka")}
+            className={cx(
+              "inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius-ui)] px-3 text-xs font-medium",
+              shift ? "bg-ok-bg text-ok hover:bg-ok-bg/70" : "bg-warn-bg text-warn",
+            )}
+          >
+            {shift ? `Shift ${fmtTime(shift.dibuka)} · Tutup` : "Buka shift"}
+          </button>
+        ) : null}
+
+        <span className="hidden max-w-32 truncate text-sm text-muted lg:inline" title={nama}>
+          {nama}
+        </span>
+        <button
+          type="button"
+          onClick={logout}
+          aria-label="Keluar"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm hover:bg-line/60"
+        >
+          <LogOut className="size-4" aria-hidden="true" />
+          <span className="hidden md:inline">Keluar</span>
+        </button>
+      </div>
+      <ShiftDialogs mode={shiftOpen} onClose={() => setShiftOpen(null)} kasirNama={nama} />
+    </header>
+  );
+}

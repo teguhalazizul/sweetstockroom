@@ -1,0 +1,631 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Upload } from "lucide-react";
+import { supabaseBrowser } from "@/lib/supabase/client";
+import { errMsg } from "@/lib/errors";
+import { uploadPhoto } from "@/lib/image";
+import { fmtDateTime, normalizeWa, rp, waDisplay } from "@/lib/format";
+import type { PaymentMethod, StoreSettings, Voucher } from "@/lib/types";
+import { Button, Card, DataState, Dialog, ErrorState, Field, Input, LoadingRows, MoneyInput, Segmented, Select, Tag, Textarea, Toggle, cx, toast, td, tdR, th, thR, Table } from "@/components/ui";
+import { PageHead, Shell } from "@/components/dash/page-head";
+
+const TABS = [
+  { value: "toko", label: "Toko" },
+  { value: "struk", label: "Struk" },
+  { value: "kasir", label: "Kasir" },
+  { value: "metode", label: "Metode pembayaran" },
+  { value: "voucher", label: "Voucher" },
+  { value: "sistem", label: "Sistem" },
+] as const;
+type Tab = (typeof TABS)[number]["value"];
+
+export function Settings({ initialTab }: { initialTab: string }) {
+  const [tab, setTab] = useState<Tab>((TABS.find((t) => t.value === initialTab)?.value ?? "toko") as Tab);
+  const [s, setS] = useState<StoreSettings | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function load() {
+    setError(null);
+    const { data, error } = await supabaseBrowser().from("store_settings").select("*").eq("id", 1).single();
+    if (error) return setError(errMsg(error));
+    setS(data as StoreSettings);
+  }
+  useEffect(() => {
+    void load();
+  }, []);
+
+  function changeTab(t: Tab) {
+    setTab(t);
+    window.history.replaceState(null, "", `?tab=${t}`);
+  }
+
+  return (
+    <Shell>
+      <PageHead title="Pengaturan" />
+      <div className="mb-4 overflow-x-auto">
+        <Segmented label="Bagian pengaturan" value={tab} onChange={changeTab} options={[...TABS]} />
+      </div>
+      {error ? (
+        <ErrorState message={error} onRetry={load} />
+      ) : !s ? (
+        <LoadingRows rows={4} />
+      ) : tab === "toko" ? (
+        <StoreTab s={s} onSaved={setS} />
+      ) : tab === "struk" ? (
+        <ReceiptTab s={s} onSaved={setS} />
+      ) : tab === "kasir" ? (
+        <CashierTab s={s} onSaved={setS} />
+      ) : tab === "metode" ? (
+        <MethodsTab />
+      ) : tab === "voucher" ? (
+        <VouchersTab />
+      ) : (
+        <SystemTab />
+      )}
+    </Shell>
+  );
+}
+
+async function saveSettings(patch: Partial<StoreSettings>) {
+  const { data, error } = await supabaseBrowser().from("store_settings").update(patch).eq("id", 1).select("*").single();
+  if (error) throw error;
+  return data as StoreSettings;
+}
+
+function UploadButton({ label, onFile, busy }: { label: string; onFile: (f: File) => void; busy: boolean }) {
+  return (
+    <label className={cx("inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream", busy && "opacity-50")}>
+      <Upload className="size-4" aria-hidden="true" />
+      {busy ? "Mengunggah..." : label}
+      <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
+    </label>
+  );
+}
+
+function StoreTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings) => void }) {
+  const [f, setF] = useState({ nama_toko: s.nama_toko, alamat: s.alamat ?? "", whatsapp: s.whatsapp ? waDisplay(s.whatsapp) : "", instagram: s.instagram ?? "", logo_url: s.logo_url });
+  const [busy, setBusy] = useState(false);
+  const [up, setUp] = useState(false);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!f.nama_toko.trim()) return toast.bad("Nama toko wajib diisi.");
+    setBusy(true);
+    try {
+      onSaved(
+        await saveSettings({
+          nama_toko: f.nama_toko.trim(),
+          alamat: f.alamat.trim() || null,
+          whatsapp: normalizeWa(f.whatsapp) || null,
+          instagram: f.instagram.trim().replace(/^@/, "") || null,
+          logo_url: f.logo_url,
+        }),
+      );
+      toast.ok("Info toko disimpan.");
+    } catch (err) {
+      toast.bad(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onLogo(file: File) {
+    setUp(true);
+    try {
+      setF((x) => ({ ...x, logo_url: null }));
+      const url = await uploadPhoto(file, "toko");
+      setF((x) => ({ ...x, logo_url: url }));
+    } catch (err) {
+      toast.bad(errMsg(err));
+    } finally {
+      setUp(false);
+    }
+  }
+
+  return (
+    <Card className="max-w-2xl">
+      <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
+        <Field label="Nama toko" htmlFor="t-nama" className="sm:col-span-2">
+          <Input id="t-nama" value={f.nama_toko} onChange={(e) => setF({ ...f, nama_toko: e.target.value })} />
+        </Field>
+        <Field label="Alamat" htmlFor="t-alamat" className="sm:col-span-2">
+          <Textarea id="t-alamat" value={f.alamat} onChange={(e) => setF({ ...f, alamat: e.target.value })} />
+        </Field>
+        <Field label="WhatsApp toko" htmlFor="t-wa">
+          <Input id="t-wa" inputMode="tel" value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} placeholder="0812-xxxx-xxxx" />
+        </Field>
+        <Field label="Instagram" htmlFor="t-ig">
+          <Input id="t-ig" value={f.instagram} onChange={(e) => setF({ ...f, instagram: e.target.value })} placeholder="tanpa @" />
+        </Field>
+        <div className="flex flex-col gap-2 sm:col-span-2">
+          <span className="text-sm font-medium">Logo di struk</span>
+          {f.logo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={f.logo_url} alt="Logo toko" className="h-14 w-auto self-start rounded border border-line object-contain p-1" />
+          ) : (
+            <p className="text-sm text-muted">Belum ada logo. Struk tetap menampilkan nama toko.</p>
+          )}
+          <div className="flex gap-2">
+            <UploadButton label={f.logo_url ? "Ganti logo" : "Unggah logo"} onFile={onLogo} busy={up} />
+            {f.logo_url ? <Button variant="ghost" onClick={() => setF({ ...f, logo_url: null })}>Hapus logo</Button> : null}
+          </div>
+        </div>
+        <div className="sm:col-span-2">
+          <Button type="submit" variant="primary" loading={busy}>Simpan</Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+function ReceiptTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings) => void }) {
+  const [ukuran, setUkuran] = useState<"58" | "80">(s.ukuran_kertas);
+  const [footer, setFooter] = useState(s.footer_struk ?? "");
+  const [busy, setBusy] = useState(false);
+  async function save() {
+    setBusy(true);
+    try {
+      onSaved(await saveSettings({ ukuran_kertas: ukuran, footer_struk: footer.trim() || null }));
+      toast.ok("Pengaturan struk disimpan.");
+    } catch (err) {
+      toast.bad(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_auto]">
+      <Card>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium">Lebar kertas printer thermal</span>
+            <Segmented label="Lebar kertas" value={ukuran} onChange={setUkuran} options={[{ value: "58", label: "58 mm" }, { value: "80", label: "80 mm" }]} />
+          </div>
+          <Field label="Teks di bawah struk" htmlFor="s-footer" hint="Contoh: kebijakan garansi atau ucapan terima kasih.">
+            <Textarea id="s-footer" value={footer} onChange={(e) => setFooter(e.target.value)} rows={4} />
+          </Field>
+          <div>
+            <Button variant="primary" onClick={save} loading={busy}>Simpan</Button>
+          </div>
+        </div>
+      </Card>
+      <div>
+        <p className="mb-2 text-xs text-muted">Pratinjau tata letak (isi transaksi contoh)</p>
+        <div className={cx("mx-auto border border-line bg-white px-3 py-4 font-mono text-[11px] leading-snug shadow-[0_2px_8px_rgb(0_0_0/0.08)]", ukuran === "58" ? "w-[220px]" : "w-[300px]")}>
+          {s.logo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={s.logo_url} alt="" className="mx-auto mb-1 h-10 w-auto object-contain" />
+          ) : null}
+          <p className="text-center font-bold">{s.nama_toko}</p>
+          {s.alamat ? <p className="text-center">{s.alamat}</p> : null}
+          {s.whatsapp ? <p className="text-center">WA {waDisplay(s.whatsapp)}</p> : null}
+          <div className="my-2 border-t border-dashed border-black" />
+          <p>SS-20261206-0001</p>
+          <div className="my-2 border-t border-dashed border-black" />
+          <div className="flex justify-between"><span>Contoh produk x1</span><span>{rp(250000)}</span></div>
+          <div className="my-2 border-t border-dashed border-black" />
+          <div className="flex justify-between font-bold"><span>TOTAL</span><span>{rp(250000)}</span></div>
+          {footer.trim() ? (
+            <>
+              <div className="my-2 border-t border-dashed border-black" />
+              <p className="whitespace-pre-line text-center">{footer}</p>
+            </>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CashierTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings) => void }) {
+  const [batas, setBatas] = useState(String(Number(s.batas_diskon)));
+  const [busy, setBusy] = useState(false);
+  const [pin, setPin] = useState("");
+  const [pin2, setPin2] = useState("");
+  const [pinBusy, setPinBusy] = useState(false);
+  const [hasPin, setHasPin] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const sb = supabaseBrowser();
+    void sb.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: p } = await sb.from("profiles").select("pin_hash").eq("id", data.user.id).single();
+      setHasPin(!!p?.pin_hash);
+    });
+  }, []);
+
+  async function saveBatas() {
+    const n = Number(batas.replace(",", "."));
+    if (!Number.isFinite(n) || n < 0 || n > 100) return toast.bad("Batas diskon 0 sampai 100 persen.");
+    setBusy(true);
+    try {
+      onSaved(await saveSettings({ batas_diskon: n }));
+      toast.ok("Batas diskon disimpan.");
+    } catch (err) {
+      toast.bad(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggleShift(v: boolean) {
+    try {
+      onSaved(await saveSettings({ shift_aktif: v }));
+      toast.ok(v ? "Kasir wajib buka shift sebelum transaksi." : "Shift dimatikan.");
+    } catch (err) {
+      toast.bad(errMsg(err));
+    }
+  }
+
+  async function savePin(e: React.FormEvent) {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(pin)) return toast.bad("PIN harus 6 digit angka.");
+    if (pin !== pin2) return toast.bad("Konfirmasi PIN tidak sama.");
+    setPinBusy(true);
+    const { error } = await supabaseBrowser().rpc("set_my_pin", { p_pin: pin });
+    setPinBusy(false);
+    if (error) return toast.bad(errMsg(error));
+    setPin("");
+    setPin2("");
+    setHasPin(true);
+    toast.ok("PIN persetujuan disimpan.");
+  }
+
+  return (
+    <div className="grid max-w-3xl gap-4 md:grid-cols-2">
+      <Card title="Diskon & shift">
+        <div className="flex flex-col gap-4">
+          <Field label="Batas diskon kasir (%)" htmlFor="k-batas" hint="Diskon di atas batas ini butuh PIN Owner/Admin.">
+            <div className="flex gap-2">
+              <Input id="k-batas" inputMode="decimal" className="num w-28" value={batas} onChange={(e) => setBatas(e.target.value)} />
+              <Button onClick={saveBatas} loading={busy}>Simpan</Button>
+            </div>
+          </Field>
+          <Toggle checked={s.shift_aktif} onChange={toggleShift} label="Wajib buka shift" description="Kasir mengisi kas awal sebelum transaksi dan menutup shift dengan hitung uang laci." />
+        </div>
+      </Card>
+      <Card title="PIN persetujuan saya">
+        <form onSubmit={savePin} className="flex flex-col gap-4">
+          <p className="text-sm text-muted">
+            Dipakai saat kasir memberi diskon melebihi batas. {hasPin === null ? "" : hasPin ? "PIN Anda sudah diatur; isi untuk menggantinya." : "Anda belum punya PIN."}
+          </p>
+          <Field label="PIN baru (6 digit)" htmlFor="k-pin">
+            <Input id="k-pin" type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" className="num" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
+          </Field>
+          <Field label="Ulangi PIN" htmlFor="k-pin2">
+            <Input id="k-pin2" type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" className="num" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, ""))} />
+          </Field>
+          <div>
+            <Button type="submit" variant="primary" loading={pinBusy}>Simpan PIN</Button>
+          </div>
+        </form>
+      </Card>
+    </div>
+  );
+}
+
+const TIPE_METODE: Record<PaymentMethod["tipe"], string> = { tunai: "Tunai", qris: "QRIS", transfer: "Transfer", edc: "EDC (kartu)" };
+
+function MethodsTab() {
+  const [rows, setRows] = useState<PaymentMethod[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [edit, setEdit] = useState<Partial<PaymentMethod> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [up, setUp] = useState(false);
+
+  async function load() {
+    setLoading(true);
+    setError(null);
+    const { data, error } = await supabaseBrowser().from("payment_methods").select("*").order("urutan");
+    setLoading(false);
+    if (error) return setError(errMsg(error));
+    setRows(data as PaymentMethod[]);
+  }
+  useEffect(() => {
+    void load();
+  }, []);
+
+  async function toggle(m: PaymentMethod, aktif: boolean) {
+    const { error } = await supabaseBrowser().from("payment_methods").update({ aktif }).eq("id", m.id);
+    if (error) return toast.bad(errMsg(error));
+    setRows((r) => r.map((x) => (x.id === m.id ? { ...x, aktif } : x)));
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!edit?.nama?.trim()) return toast.bad("Nama metode wajib diisi.");
+    setBusy(true);
+    const payload = { nama: edit.nama.trim(), tipe: edit.tipe ?? "transfer", info: edit.info?.trim() || null, gambar_url: edit.gambar_url ?? null, urutan: Number(edit.urutan ?? rows.length + 1), aktif: edit.aktif ?? true };
+    const sb = supabaseBrowser();
+    const { error } = edit.id ? await sb.from("payment_methods").update(payload).eq("id", edit.id) : await sb.from("payment_methods").insert(payload);
+    setBusy(false);
+    if (error) return toast.bad(errMsg(error));
+    toast.ok("Metode pembayaran disimpan.");
+    setEdit(null);
+    void load();
+  }
+
+  async function onImage(file: File) {
+    setUp(true);
+    try {
+      const url = await uploadPhoto(file, "metode");
+      setEdit((x) => ({ ...x, gambar_url: url }));
+    } catch (err) {
+      toast.bad(errMsg(err));
+    } finally {
+      setUp(false);
+    }
+  }
+
+  return (
+    <>
+      <div className="mb-3 flex justify-end">
+        <Button variant="primary" onClick={() => setEdit({ tipe: "transfer", aktif: true, urutan: rows.length + 1 })}>Tambah metode</Button>
+      </div>
+      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum ada metode pembayaran">
+        <Table>
+          <thead>
+            <tr>
+              <th className={thR}>Urutan</th>
+              <th className={th}>Nama</th>
+              <th className={th}>Jenis</th>
+              <th className={th}>Info untuk kasir</th>
+              <th className={th}>Aktif</th>
+              <th className={th}><span className="sr-only">Aksi</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((m) => (
+              <tr key={m.id} className={m.aktif ? "" : "text-muted"}>
+                <td className={tdR}>{m.urutan}</td>
+                <td className={td}>{m.nama}</td>
+                <td className={td}>{TIPE_METODE[m.tipe]}</td>
+                <td className={td}>
+                  {m.info ?? "-"} {m.gambar_url ? <Tag>Ada gambar QR</Tag> : m.tipe === "qris" ? <Tag tone="warn">Gambar QRIS belum diunggah</Tag> : null}
+                </td>
+                <td className={td}>
+                  <Toggle checked={m.aktif} onChange={(v) => toggle(m, v)} label={`Aktif`} id={`m-${m.id}`} />
+                </td>
+                <td className={td}>
+                  <Button variant="ghost" className="min-h-10" onClick={() => setEdit(m)}>Ubah</Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </DataState>
+
+      <Dialog open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? "Ubah metode" : "Tambah metode"} size="sm">
+        {edit ? (
+          <form onSubmit={save} className="flex flex-col gap-4">
+            <Field label="Nama" htmlFor="m-nama">
+              <Input id="m-nama" value={edit.nama ?? ""} onChange={(e) => setEdit({ ...edit, nama: e.target.value })} placeholder="Contoh: Transfer BCA" />
+            </Field>
+            <Field label="Jenis" htmlFor="m-tipe" hint="Jenis Tunai menghitung kembalian dan masuk kas laci shift.">
+              <Select id="m-tipe" value={edit.tipe} onChange={(e) => setEdit({ ...edit, tipe: e.target.value as PaymentMethod["tipe"] })}>
+                {Object.entries(TIPE_METODE).map(([k, v]) => (
+                  <option key={k} value={k}>{v}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Info untuk kasir" htmlFor="m-info" hint="Contoh: BCA 1234567890 a.n. Sweet Stockroom">
+              <Input id="m-info" value={edit.info ?? ""} onChange={(e) => setEdit({ ...edit, info: e.target.value })} />
+            </Field>
+            {edit.tipe === "qris" || edit.tipe === "transfer" ? (
+              <div className="flex flex-col gap-2">
+                <span className="text-sm font-medium">Gambar QR (ditampilkan ke pelanggan saat bayar)</span>
+                {edit.gambar_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={edit.gambar_url} alt="Gambar QR" className="size-32 self-start rounded border border-line object-contain" />
+                ) : null}
+                <div className="flex gap-2">
+                  <UploadButton label={edit.gambar_url ? "Ganti gambar" : "Unggah gambar"} onFile={onImage} busy={up} />
+                  {edit.gambar_url ? <Button variant="ghost" onClick={() => setEdit({ ...edit, gambar_url: null })}>Hapus</Button> : null}
+                </div>
+              </div>
+            ) : null}
+            <Field label="Urutan tampil" htmlFor="m-urut">
+              <Input id="m-urut" type="number" min={0} className="num w-24" value={edit.urutan ?? 0} onChange={(e) => setEdit({ ...edit, urutan: Number(e.target.value) })} />
+            </Field>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setEdit(null)}>Batal</Button>
+              <Button type="submit" variant="primary" loading={busy}>Simpan</Button>
+            </div>
+          </form>
+        ) : null}
+      </Dialog>
+    </>
+  );
+}
+
+function VouchersTab() {
+  const [rows, setRows] = useState<Voucher[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [edit, setEdit] = useState<Partial<Voucher> | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    setLoading(true);
+    setError(null);
+    const { data, error } = await supabaseBrowser().from("vouchers").select("*").order("aktif", { ascending: false }).order("kode");
+    setLoading(false);
+    if (error) return setError(errMsg(error));
+    setRows(data as Voucher[]);
+  }
+  useEffect(() => {
+    void load();
+  }, []);
+
+  async function toggle(v: Voucher, aktif: boolean) {
+    const { error } = await supabaseBrowser().from("vouchers").update({ aktif }).eq("id", v.id);
+    if (error) return toast.bad(errMsg(error));
+    setRows((r) => r.map((x) => (x.id === v.id ? { ...x, aktif } : x)));
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!edit) return;
+    const kode = (edit.kode ?? "").trim().toUpperCase().replace(/\s+/g, "");
+    if (!kode) return toast.bad("Kode voucher wajib diisi.");
+    if (!edit.nama?.trim()) return toast.bad("Nama voucher wajib diisi.");
+    if (!edit.nilai || edit.nilai <= 0) return toast.bad("Nilai voucher harus lebih dari 0.");
+    if (edit.tipe === "persen" && edit.nilai > 100) return toast.bad("Voucher persen maksimal 100.");
+    setBusy(true);
+    const payload = { kode, nama: edit.nama.trim(), tipe: edit.tipe ?? "persen", nilai: edit.nilai, kuota: edit.kuota ?? null, aktif: edit.aktif ?? true };
+    const sb = supabaseBrowser();
+    const { error } = edit.id ? await sb.from("vouchers").update(payload).eq("id", edit.id) : await sb.from("vouchers").insert(payload);
+    setBusy(false);
+    if (error) return toast.bad(error.code === "23505" ? "Kode voucher sudah dipakai." : errMsg(error));
+    toast.ok("Voucher disimpan.");
+    setEdit(null);
+    void load();
+  }
+
+  return (
+    <>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-sm text-muted">Pengganti kupon yang dulu dicatat sebagai barang di Kasir Pintar. Kasir memasukkan kode saat transaksi.</p>
+        <Button variant="primary" onClick={() => setEdit({ tipe: "persen", aktif: true })}>Tambah voucher</Button>
+      </div>
+      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum ada voucher" emptyText="Contoh: kode COUPON20 untuk potongan 20%.">
+        <Table>
+          <thead>
+            <tr>
+              <th className={th}>Kode</th>
+              <th className={th}>Nama</th>
+              <th className={thR}>Nilai</th>
+              <th className={thR}>Terpakai / kuota</th>
+              <th className={th}>Aktif</th>
+              <th className={th}><span className="sr-only">Aksi</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((v) => (
+              <tr key={v.id} className={v.aktif ? "" : "text-muted"}>
+                <td className={td}><span className="num font-medium">{v.kode}</span></td>
+                <td className={td}>{v.nama}</td>
+                <td className={tdR}>{v.tipe === "persen" ? `${Number(v.nilai)}%` : rp(v.nilai)}</td>
+                <td className={tdR}>{v.terpakai} / {v.kuota ?? "tanpa batas"}</td>
+                <td className={td}><Toggle checked={v.aktif} onChange={(a) => toggle(v, a)} label="Aktif" id={`v-${v.id}`} /></td>
+                <td className={td}><Button variant="ghost" className="min-h-10" onClick={() => setEdit(v)}>Ubah</Button></td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </DataState>
+
+      <Dialog open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? "Ubah voucher" : "Tambah voucher"} size="sm">
+        {edit ? (
+          <form onSubmit={save} className="flex flex-col gap-4">
+            <Field label="Kode" htmlFor="v-kode">
+              <Input id="v-kode" className="uppercase" value={edit.kode ?? ""} onChange={(e) => setEdit({ ...edit, kode: e.target.value })} placeholder="COUPON20" />
+            </Field>
+            <Field label="Nama" htmlFor="v-nama">
+              <Input id="v-nama" value={edit.nama ?? ""} onChange={(e) => setEdit({ ...edit, nama: e.target.value })} placeholder="Potongan 20%" />
+            </Field>
+            <Field label="Potongan" htmlFor="v-nilai">
+              <div className="flex gap-2">
+                <Select aria-label="Jenis potongan" value={edit.tipe} onChange={(e) => setEdit({ ...edit, tipe: e.target.value as Voucher["tipe"] })} className="w-32">
+                  <option value="persen">Persen</option>
+                  <option value="rupiah">Rupiah</option>
+                </Select>
+                {edit.tipe === "rupiah" ? (
+                  <MoneyInput id="v-nilai" value={Number(edit.nilai ?? 0)} onChange={(n) => setEdit({ ...edit, nilai: n })} />
+                ) : (
+                  <Input id="v-nilai" type="number" min={1} max={100} className="num" value={edit.nilai ?? ""} onChange={(e) => setEdit({ ...edit, nilai: Number(e.target.value) })} />
+                )}
+              </div>
+            </Field>
+            <Field label="Kuota pemakaian" htmlFor="v-kuota" hint="Kosongkan bila tanpa batas.">
+              <Input id="v-kuota" type="number" min={0} className="num w-32" value={edit.kuota ?? ""} onChange={(e) => setEdit({ ...edit, kuota: e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value))) })} />
+            </Field>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setEdit(null)}>Batal</Button>
+              <Button type="submit" variant="primary" loading={busy}>Simpan</Button>
+            </div>
+          </form>
+        ) : null}
+      </Dialog>
+    </>
+  );
+}
+
+type Heartbeat = { last_ping: string | null; sumber: string | null; jumlah: number };
+
+const SUMBER_LABEL: Record<string, string> = {
+  "vercel-cron": "Vercel Cron",
+  "github-actions": "GitHub Actions",
+  manual: "Tombol di halaman ini",
+  web: "Buka /api/keepalive",
+};
+
+function SystemTab() {
+  const [hb, setHb] = useState<Heartbeat | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    setError(null);
+    const { data, error } = await supabaseBrowser().from("app_heartbeat").select("last_ping,sumber,jumlah").eq("id", 1).single();
+    if (error) return setError(errMsg(error));
+    setHb(data as Heartbeat);
+  }
+  useEffect(() => {
+    void load();
+  }, []);
+
+  async function pingNow() {
+    setBusy(true);
+    const { data, error } = await supabaseBrowser().rpc("keepalive", { p_sumber: "manual" });
+    setBusy(false);
+    if (error) return toast.bad(errMsg(error));
+    const next = data as Heartbeat;
+    const counted = next.jumlah > (hb?.jumlah ?? 0);
+    setHb(next);
+    toast.ok(counted ? "Ping terkirim ke database." : "Database aktif. Ping baru dicatat lagi setelah 1 menit.");
+  }
+
+  if (error) return <ErrorState message={error} onRetry={load} />;
+  if (!hb) return <LoadingRows rows={3} />;
+
+  // Supabase gratis dijeda setelah 7 hari tanpa aktivitas
+  const days = hb.last_ping ? (Date.now() - new Date(hb.last_ping).getTime()) / 86_400_000 : null;
+  const tone = days === null ? "neutral" : days < 3 ? "ok" : days < 6 ? "warn" : "bad";
+  const status =
+    days === null ? "Belum pernah ping" : days < 1 ? "Aktif hari ini" : `${Math.floor(days)} hari sejak ping terakhir`;
+
+  return (
+    <div className="grid max-w-3xl gap-4">
+      <Card title="Ping otomatis Supabase" action={<Tag tone={tone}>{status}</Tag>}>
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-muted">
+            Project Supabase gratis dijeda bila 7 hari tidak ada aktivitas. Penjadwal memanggil database tiap hari (Vercel Cron) dan
+            tiap 2 hari (GitHub Actions) supaya tetap menyala.
+          </p>
+          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+            <div>
+              <dt className="text-muted">Ping terakhir</dt>
+              <dd className="num font-medium">{hb.last_ping ? fmtDateTime(hb.last_ping) : "-"}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Dari</dt>
+              <dd className="font-medium">{hb.sumber ? (SUMBER_LABEL[hb.sumber] ?? hb.sumber) : "-"}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Jumlah ping</dt>
+              <dd className="num font-medium">{hb.jumlah.toLocaleString("id-ID")}</dd>
+            </div>
+          </dl>
+          <div>
+            <Button onClick={pingNow} loading={busy}>
+              Ping sekarang
+            </Button>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}
