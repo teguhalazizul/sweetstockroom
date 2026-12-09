@@ -9,6 +9,18 @@ import { rp, fmtDate } from "@/lib/format";
  */
 const BAR = "#b0582c";
 
+/** Varian Stitch: batang konteks abu (#8f95a1, 3:1 di putih), batang terakhir disorot rose. */
+const THEMES = {
+  default: { bar: BAR, hi: BAR, grid: "#e2ddd2", axis: "#c9c2b4", text: "#5b574f", textHi: "#5b574f", hover: "#f4f1ea" },
+  stitch: { bar: "#8f95a1", hi: "#e11d74", grid: "#e5e7eb", axis: "#e5e7eb", text: "#6b7280", textHi: "#111827", hover: "#f8f9fb" },
+} as const;
+
+const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+function weekday(ymd: string) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return HARI[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+}
+
 function short(n: number) {
   if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1).replace(".", ",")} M`;
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(".", ",")} jt`;
@@ -23,8 +35,19 @@ function niceMax(v: number) {
   return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
 }
 
-export function DailyBarChart({ data, label }: { data: { tanggal: string; nilai: number }[]; label: string }) {
+export function DailyBarChart({
+  data,
+  label,
+  theme = "default",
+}: {
+  data: { tanggal: string; nilai: number }[];
+  label: string;
+  theme?: keyof typeof THEMES;
+}) {
   const [hover, setHover] = useState<number | null>(null);
+  const t = THEMES[theme];
+  const stitch = theme === "stitch";
+  const last = data.length - 1;
   const W = 720;
   const H = 220;
   const padL = 52;
@@ -41,13 +64,13 @@ export function DailyBarChart({ data, label }: { data: { tanggal: string; nilai:
   return (
     <figure className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={label}>
-        {ticks.map((t) => {
-          const y = padT + plotH - (t / max) * plotH;
+        {ticks.map((tick) => {
+          const y = padT + plotH - (tick / max) * plotH;
           return (
-            <g key={t}>
-              <line x1={padL} x2={W - 8} y1={y} y2={y} stroke="#e2ddd2" strokeWidth={1} />
-              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize={11} fill="#5b574f">
-                {short(t)}
+            <g key={tick}>
+              <line x1={padL} x2={W - 8} y1={y} y2={y} stroke={t.grid} strokeWidth={1} />
+              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize={11} fill={t.text}>
+                {short(tick)}
               </text>
             </g>
           );
@@ -70,24 +93,31 @@ export function DailyBarChart({ data, label }: { data: { tanggal: string; nilai:
               className="outline-none focus-visible:[&>rect:last-child]:stroke-ink"
             >
               {/* area hover lebih besar dari batang */}
-              <rect x={padL + i * slot} y={padT} width={slot} height={plotH} fill={hover === i ? "#f4f1ea" : "transparent"} />
+              <rect x={padL + i * slot} y={padT} width={slot} height={plotH} fill={hover === i ? t.hover : "transparent"} />
               {h > 0 ? (
                 <path
                   d={`M${x},${padT + plotH} V${y + r} Q${x},${y} ${x + r},${y} H${x + barW - r} Q${x + barW},${y} ${x + barW},${y + r} V${padT + plotH} Z`}
-                  fill={BAR}
+                  fill={stitch && i === last ? t.hi : t.bar}
                   opacity={hover === null || hover === i ? 1 : 0.55}
                 />
               ) : null}
               <rect x={padL + i * slot} y={padT} width={slot} height={plotH} fill="transparent" strokeWidth={2} />
-              {i % every === 0 ? (
-                <text x={padL + i * slot + slot / 2} y={H - 8} textAnchor="middle" fontSize={11} fill="#5b574f">
-                  {d.tanggal.slice(8, 10)}/{d.tanggal.slice(5, 7)}
+              {i % every === 0 || (stitch && i === last) ? (
+                <text
+                  x={padL + i * slot + slot / 2}
+                  y={H - 8}
+                  textAnchor="middle"
+                  fontSize={11}
+                  fontWeight={stitch && i === last ? 600 : 400}
+                  fill={stitch && i === last ? t.textHi : t.text}
+                >
+                  {stitch && data.length <= 7 ? weekday(d.tanggal) : `${d.tanggal.slice(8, 10)}/${d.tanggal.slice(5, 7)}`}
                 </text>
               ) : null}
             </g>
           );
         })}
-        <line x1={padL} x2={W - 8} y1={padT + plotH} y2={padT + plotH} stroke="#c9c2b4" strokeWidth={1} />
+        <line x1={padL} x2={W - 8} y1={padT + plotH} y2={padT + plotH} stroke={t.axis} strokeWidth={1} />
       </svg>
       {hover !== null && data[hover] ? (
         <div
