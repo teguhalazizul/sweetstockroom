@@ -173,26 +173,58 @@ export function Toggle({
         </label>
         {description ? <p className="text-xs text-muted">{description}</p> : null}
       </div>
-      <button
-        id={fid}
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={cx(
-          "relative mt-0.5 h-7 w-12 shrink-0 rounded-[14px] border transition-colors",
-          checked ? "border-ink bg-ink" : "border-line-strong bg-line",
-        )}
-      >
-        <span
-          aria-hidden="true"
-          className={cx(
-            "absolute top-0.5 size-5 rounded-full bg-white transition-transform",
-            checked ? "translate-x-[22px]" : "translate-x-0.5",
-          )}
-        />
-      </button>
+      <Switch id={fid} checked={checked} onChange={onChange} className="mt-0.5" />
     </div>
+  );
+}
+
+/**
+ * Saklar gaya Stitch: track 44×24 bulat penuh, knob 20 px dengan jarak 2 px di semua sisi.
+ * Knob diposisikan dengan left/top eksplisit supaya tidak bergeser keluar track.
+ * Area sentuh 44 px datang dari pseudo-element ::before (track-nya tetap ramping).
+ */
+export function Switch({
+  checked,
+  onChange,
+  id,
+  label,
+  disabled,
+  className,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  id?: string;
+  /** Wajib bila tidak ada <label htmlFor> yang menamai saklar */
+  label?: string;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <button
+      id={id}
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={cx(
+        "relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors duration-150",
+        "before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-['']",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2",
+        "disabled:cursor-not-allowed disabled:opacity-50",
+        checked ? "bg-rose" : "bg-outline",
+        className,
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cx(
+          "pointer-events-none absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-150",
+          checked ? "translate-x-5" : "translate-x-0",
+        )}
+      />
+    </button>
   );
 }
 
