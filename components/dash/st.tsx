@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { CalendarDays, ChevronDown } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Info } from "lucide-react";
 import { PERIOD_LABEL, type PeriodKey } from "@/lib/format";
 import { cx } from "@/components/ui";
 import type { usePeriod } from "./page-head";
@@ -166,5 +166,233 @@ export function StError({ message, onRetry }: { message: string; onRetry?: () =>
         </button>
       ) : null}
     </div>
+  );
+}
+
+/* ---------- Tombol & tabel data (dipakai Barang atau Jasa, Manajemen Stok, Log Barang) ---------- */
+export const stBtn =
+  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-st)] px-4 text-sm font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-10";
+export const stBtnPrimary = cx(stBtn, "bg-ink font-semibold text-white hover:bg-ink-soft");
+export const stBtnOutline = cx(stBtn, "border border-line-strong bg-panel text-heading hover:bg-cream");
+/** Tombol aksi kecil di baris tabel (Detail, Ubah, Log) */
+export const stRowBtn =
+  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-line-strong bg-panel px-4 text-sm font-medium text-heading hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-9";
+export const stField =
+  "min-h-11 w-full rounded-[var(--radius-st)] border border-line-strong bg-panel text-sm text-heading focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25";
+export const stDataTh = "whitespace-nowrap border-b border-line bg-[#f3f4f6] px-2.5 py-3 text-left text-xs font-medium text-[#4b5563]";
+export const stDataTd = "border-b border-line px-2.5 py-3 align-middle";
+
+export type SortState<K extends string> = { key: K; dir: 1 | -1 };
+
+/** Kepala kolom yang bisa diurutkan (klik: naik, klik lagi: turun) */
+export function StSortTh<K extends string>({
+  k,
+  label,
+  sort,
+  onSort,
+  right,
+  className,
+  extra,
+}: {
+  k: K;
+  label: ReactNode;
+  sort: SortState<K>;
+  onSort: (s: SortState<K>) => void;
+  right?: boolean;
+  className?: string;
+  /** Isi tambahan setelah tombol urut, mis. ikon info */
+  extra?: ReactNode;
+}) {
+  const on = sort.key === k;
+  const Icon = on ? (sort.dir === 1 ? ArrowUp : ArrowDown) : ChevronsUpDown;
+  return (
+    <th className={cx(stDataTh, right && "text-right", className)} aria-sort={on ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
+      <span className={cx("inline-flex items-center gap-1", right && "flex-row-reverse")}>
+        <button
+          type="button"
+          onClick={() => onSort({ key: k, dir: on ? (sort.dir === 1 ? -1 : 1) : 1 })}
+          className={cx(
+            "inline-flex min-h-8 items-center gap-1 rounded-[6px] hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose",
+            right && "flex-row-reverse text-right",
+            on && "text-heading",
+          )}
+        >
+          {label}
+          <Icon className={cx("size-3.5 shrink-0", on ? "text-rose" : "text-[#9ca3af]")} aria-hidden="true" />
+        </button>
+        {extra}
+      </span>
+    </th>
+  );
+}
+
+/** Foto bulat 36 px, atau inisial nama bila belum ada foto */
+export function StAvatar({ nama, foto, size = "md" }: { nama: string; foto?: string | null; size?: "md" | "lg" }) {
+  const dim = size === "lg" ? "size-14 text-base" : "size-9 text-xs";
+  if (foto) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={foto} alt="" className={cx(dim, "shrink-0 rounded-full border border-line object-cover")} loading="lazy" />;
+  }
+  const initials = nama
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+  return (
+    <span aria-hidden="true" className={cx(dim, "inline-flex shrink-0 items-center justify-center rounded-full bg-[#f3f4f6] font-semibold text-[#4b5563]")}>
+      {initials || "?"}
+    </span>
+  );
+}
+
+/**
+ * Pop note: ikon info yang membuka catatan kecil (klik, fokus keyboard, atau arahkan kursor).
+ * Escape atau klik di luar menutupnya. Isi catatan juga terbaca pembaca layar lewat aria-describedby.
+ */
+export function StInfoTip({ label, children, align = "center" }: { label: string; children: ReactNode; align?: "center" | "end" | "start" }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onDown = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
+  const pos = align === "end" ? "right-0" : align === "start" ? "left-0" : "left-1/2 -translate-x-1/2";
+  return (
+    <span ref={box} className="relative inline-flex" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        aria-label={label}
+        aria-expanded={open}
+        aria-describedby={open ? id : undefined}
+        onClick={() => setOpen((o) => !o)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        className="inline-flex size-8 items-center justify-center rounded-full text-[#4b5563] hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+      >
+        <Info className="size-4" aria-hidden="true" />
+      </button>
+      {open ? (
+        <span
+          id={id}
+          role="tooltip"
+          className={cx(
+            "absolute top-full z-30 mt-1 w-[min(300px,calc(100vw-32px))] whitespace-normal rounded-[var(--radius-st)] bg-brand px-4 py-3 text-left text-xs font-normal leading-5 text-white shadow-[0_12px_32px_rgb(0_0_0/0.2)]",
+            pos,
+          )}
+        >
+          {children}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** Paginasi: info baris, pilihan jumlah baris, dan nomor halaman (maks. 5) */
+export function StPagination({
+  page,
+  pages,
+  total,
+  size,
+  noun,
+  onPage,
+  onSize,
+  sizes = [10, 25, 50, 100],
+}: {
+  page: number;
+  pages: number;
+  total: number;
+  size: number;
+  noun: string;
+  onPage: (n: number) => void;
+  onSize: (n: number) => void;
+  sizes?: number[];
+}) {
+  const from = total ? (page - 1) * size + 1 : 0;
+  const to = Math.min(page * size, total);
+  const start = Math.max(1, Math.min(page - 2, pages - 4));
+  const nums = Array.from({ length: Math.min(5, pages) }, (_, i) => start + i);
+  const pgBtn =
+    "inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose disabled:cursor-not-allowed disabled:opacity-40 lg:min-h-9 lg:min-w-9";
+  return (
+    <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+        <p aria-live="polite">
+          Menampilkan <span className="num font-medium text-heading">{from}</span>–<span className="num font-medium text-heading">{to}</span> dari{" "}
+          <span className="num font-medium text-heading">{total}</span> {noun}
+        </p>
+        <label className="flex items-center gap-2">
+          <span>Baris</span>
+          <select
+            value={size}
+            onChange={(e) => onSize(Number(e.target.value))}
+            className="select-chevron min-h-11 rounded-[8px] border border-line-strong bg-panel pl-3 pr-9 text-sm text-heading focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25 lg:min-h-9"
+          >
+            {sizes.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <nav aria-label="Halaman" className="flex items-center gap-1 self-end sm:self-auto">
+        <button type="button" onClick={() => onPage(page - 1)} disabled={page <= 1} className={cx(pgBtn, "gap-1 text-heading hover:bg-cream")}>
+          <ChevronLeft className="size-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Sebelumnya</span>
+          <span className="sr-only sm:hidden">Halaman sebelumnya</span>
+        </button>
+        {nums.map((n) => (
+          <button
+            key={n}
+            type="button"
+            onClick={() => onPage(n)}
+            aria-current={n === page ? "page" : undefined}
+            className={cx(pgBtn, n === page ? "bg-ink font-semibold text-white" : "text-heading hover:bg-cream")}
+          >
+            {n}
+          </button>
+        ))}
+        <button type="button" onClick={() => onPage(page + 1)} disabled={page >= pages} className={cx(pgBtn, "gap-1 text-heading hover:bg-cream")}>
+          <span className="hidden sm:inline">Berikutnya</span>
+          <span className="sr-only sm:hidden">Halaman berikutnya</span>
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </button>
+      </nav>
+    </div>
+  );
+}
+
+/** Pilihan (select) bergaya Stitch dengan ikon panah */
+export function StSelect({
+  label,
+  value,
+  onChange,
+  children,
+  className,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <label className={cx("relative block", className)}>
+      <span className="sr-only">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={cx(stField, "appearance-none pl-3 pr-9")}>
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+    </label>
   );
 }

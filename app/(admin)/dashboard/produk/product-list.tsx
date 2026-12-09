@@ -6,7 +6,6 @@ import {
   ArrowDown,
   ArrowUp,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   ChevronsUpDown,
   Download,
@@ -22,7 +21,7 @@ import { rp, variantLabel } from "@/lib/format";
 import type { Brand, Category, Product } from "@/lib/types";
 import { DataState, cx, toast } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
-import { StPill } from "@/components/dash/st";
+import { StAvatar, StPagination, StPill, StSelect, stBtnOutline as btnOutline, stBtnPrimary as btnPrimary, stField as field } from "@/components/dash/st";
 
 const SELECT =
   "id,nama,category_id,brand_id,foto_url,tipe,lacak_stok,favorit,diskon_tipe,diskon_nilai,aktif,lensa_indeks,lensa_jenis,letak_rak,keterangan,categories(nama),brands(nama),product_variants(id,product_id,warna,ukuran,sku,barcode,kode_lama,sph,cyl,is_rx,harga_jual,stok,stok_min,aktif,variant_costs(harga_beli))";
@@ -31,18 +30,11 @@ type Variant = NonNullable<Product["product_variants"]>[number];
 type SortKey = "kode" | "nama" | "kategori" | "jual" | "dasar" | "stok" | "diskon" | "tipe" | "skor";
 
 /* Kelas bersama (design system Stitch) */
-const field =
-  "min-h-11 w-full rounded-[var(--radius-st)] border border-line-strong bg-panel text-sm text-heading focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25";
-const btn =
-  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-st)] px-4 text-sm font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-10";
-const btnPrimary = cx(btn, "bg-ink font-semibold text-white hover:bg-ink-soft");
-const btnOutline = cx(btn, "border border-line-strong bg-panel text-heading hover:bg-cream");
 const th = "whitespace-nowrap border-b border-line bg-[#f3f4f6] px-2.5 py-3 text-left text-xs font-medium text-[#4b5563]";
 const td = "border-b border-line px-2.5 py-3 align-middle";
 const subTh = "whitespace-nowrap px-3 py-2 text-left text-[11px] font-medium text-[#4b5563]";
 
 const angka = (n: number) => new Intl.NumberFormat("id-ID").format(Math.round(n));
-const PAGE_SIZES = [10, 25, 50, 100];
 
 /** Ringkasan per produk yang dipakai tabel, pengurutan, dan ekspor */
 function summarize(p: Product, showInactive: boolean) {
@@ -327,27 +319,27 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
 
         <div className="mt-3 flex flex-col gap-3 border-t border-line pt-3 xl:flex-row xl:items-center xl:justify-between">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 xl:w-[560px]">
-            <SelectBox label="Filter kategori" value={cat} onChange={setCat}>
+            <StSelect label="Filter kategori" value={cat} onChange={setCat}>
               <option value="">Semua Kategori</option>
               {cats.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nama}
                 </option>
               ))}
-            </SelectBox>
-            <SelectBox label="Filter brand" value={brand} onChange={setBrand}>
+            </StSelect>
+            <StSelect label="Filter brand" value={brand} onChange={setBrand}>
               <option value="">Semua Brand</option>
               {brands.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.nama}
                 </option>
               ))}
-            </SelectBox>
-            <SelectBox label="Filter status" value={status} onChange={(v) => setStatus(v as typeof status)}>
+            </StSelect>
+            <StSelect label="Filter status" value={status} onChange={(v) => setStatus(v as typeof status)}>
               <option value="aktif">Status: Aktif</option>
               <option value="nonaktif">Status: Nonaktif</option>
               <option value="semua">Status: Semua</option>
-            </SelectBox>
+            </StSelect>
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter cepat">
             {chips.map((f) => (
@@ -466,7 +458,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                           />
                         </td>
                         <td className={cx(cell, "pr-0")}>
-                          <Avatar nama={p.nama} foto={p.foto_url} />
+                          <StAvatar nama={p.nama} foto={p.foto_url} />
                         </td>
                         <td className={cx(cell, "min-w-[120px] max-w-[140px]")}>
                           <span className="num block break-all text-heading">{s.kode || "-"}</span>
@@ -594,7 +586,8 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
             </table>
           </div>
 
-          <Pagination
+          <StPagination
+            noun="produk"
             page={current}
             pages={pages}
             total={filtered.length}
@@ -608,114 +601,3 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
   );
 }
 
-function Avatar({ nama, foto }: { nama: string; foto: string | null }) {
-  if (foto) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={foto} alt="" className="size-9 rounded-full border border-line object-cover" loading="lazy" />;
-  }
-  const initials = nama
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-  return (
-    <span aria-hidden="true" className="inline-flex size-9 items-center justify-center rounded-full bg-[#f3f4f6] text-xs font-semibold text-[#4b5563]">
-      {initials || "?"}
-    </span>
-  );
-}
-
-function Pagination({
-  page,
-  pages,
-  total,
-  size,
-  onPage,
-  onSize,
-}: {
-  page: number;
-  pages: number;
-  total: number;
-  size: number;
-  onPage: (n: number) => void;
-  onSize: (n: number) => void;
-}) {
-  const from = total ? (page - 1) * size + 1 : 0;
-  const to = Math.min(page * size, total);
-  // nomor halaman: maksimal 5, berpusat di halaman aktif
-  const start = Math.max(1, Math.min(page - 2, pages - 4));
-  const nums = Array.from({ length: Math.min(5, pages) }, (_, i) => start + i);
-  const pgBtn =
-    "inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose disabled:cursor-not-allowed disabled:opacity-40 lg:min-h-9 lg:min-w-9";
-  return (
-    <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
-        <p aria-live="polite">
-          Menampilkan <span className="num font-medium text-heading">{from}</span>–<span className="num font-medium text-heading">{to}</span> dari{" "}
-          <span className="num font-medium text-heading">{total}</span> produk
-        </p>
-        <label className="flex items-center gap-2">
-          <span>Baris</span>
-          <select
-            value={size}
-            onChange={(e) => onSize(Number(e.target.value))}
-            className="min-h-11 rounded-[8px] border border-line-strong bg-panel px-2 text-sm text-heading focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25 lg:min-h-9"
-          >
-            {PAGE_SIZES.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <nav aria-label="Halaman" className="flex items-center gap-1 self-end sm:self-auto">
-        <button type="button" onClick={() => onPage(page - 1)} disabled={page <= 1} className={cx(pgBtn, "gap-1 text-heading hover:bg-cream")}>
-          <ChevronLeft className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Sebelumnya</span>
-          <span className="sr-only sm:hidden">Halaman sebelumnya</span>
-        </button>
-        {nums.map((n) => (
-          <button
-            key={n}
-            type="button"
-            onClick={() => onPage(n)}
-            aria-current={n === page ? "page" : undefined}
-            className={cx(pgBtn, n === page ? "bg-ink font-semibold text-white" : "text-heading hover:bg-cream")}
-          >
-            {n}
-          </button>
-        ))}
-        <button type="button" onClick={() => onPage(page + 1)} disabled={page >= pages} className={cx(pgBtn, "gap-1 text-heading hover:bg-cream")}>
-          <span className="hidden sm:inline">Berikutnya</span>
-          <span className="sr-only sm:hidden">Halaman berikutnya</span>
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </button>
-      </nav>
-    </div>
-  );
-}
-
-function SelectBox({
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="relative block">
-      <span className="sr-only">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={cx(field, "appearance-none pl-3 pr-9")}>
-        {children}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-    </label>
-  );
-}

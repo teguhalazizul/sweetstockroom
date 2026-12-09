@@ -86,7 +86,7 @@ export function Textarea({ className, ...rest }: React.TextareaHTMLAttributes<HT
 
 export function Select({ className, children, ...rest }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cx(inputCls, "pr-8", className)} {...rest}>
+    <select className={cx(inputCls, "select-chevron pr-10", className)} {...rest}>
       {children}
     </select>
   );
