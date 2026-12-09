@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { rp, fmtDate } from "@/lib/format";
 
 /**
@@ -38,19 +38,30 @@ function niceMax(v: number) {
 export function DailyBarChart({
   data,
   label,
-  theme = "default",
+  theme = "stitch",
 }: {
   data: { tanggal: string; nilai: number }[];
   label: string;
   theme?: keyof typeof THEMES;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  // Lebar SVG mengikuti wadah agar teks sumbu tetap 11px di layar HP (tidak ikut diperkecil)
+  const box = useRef<HTMLElement>(null);
+  const [boxW, setBoxW] = useState(720);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setBoxW(Math.round(e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const t = THEMES[theme];
   const stitch = theme === "stitch";
   const last = data.length - 1;
-  const W = 720;
-  const H = 220;
-  const padL = 52;
+  const narrow = boxW < 480;
+  const W = Math.max(boxW, 260);
+  const H = narrow ? 190 : 220;
+  const padL = narrow ? 44 : 52;
   const padB = 26;
   const padT = 10;
   const plotW = W - padL - 8;
@@ -58,11 +69,11 @@ export function DailyBarChart({
   const max = niceMax(Math.max(...data.map((d) => d.nilai), 0));
   const slot = plotW / Math.max(data.length, 1);
   const barW = Math.max(Math.min(slot - 2, 36), 2);
-  const every = Math.ceil(data.length / 8);
+  const every = Math.ceil(data.length / Math.max(Math.floor(plotW / 44), 1));
   const ticks = [0, max / 2, max];
 
   return (
-    <figure className="relative">
+    <figure ref={box} className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={label}>
         {ticks.map((tick) => {
           const y = padT + plotH - (tick / max) * plotH;
@@ -102,11 +113,12 @@ export function DailyBarChart({
                 />
               ) : null}
               <rect x={padL + i * slot} y={padT} width={slot} height={plotH} fill="transparent" strokeWidth={2} />
-              {i % every === 0 || (stitch && i === last) ? (
+              {/* label terakhir selalu tampil (varian Stitch); label biasa yang terlalu dekat dengannya disembunyikan */}
+              {(i % every === 0 && !(stitch && i !== last && last - i < every)) || (stitch && i === last) ? (
                 <text
-                  x={padL + i * slot + slot / 2}
+                  x={i === last && padL + i * slot + slot / 2 > W - 22 ? W - 2 : padL + i * slot + slot / 2}
                   y={H - 8}
-                  textAnchor="middle"
+                  textAnchor={i === last && padL + i * slot + slot / 2 > W - 22 ? "end" : "middle"}
                   fontSize={11}
                   fontWeight={stitch && i === last ? 600 : 400}
                   fill={stitch && i === last ? t.textHi : t.text}

@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useId, useState } from "react";
 import {
   LayoutGrid,
-  Package,
-  Boxes,
-  Users,
+  Database,
   Glasses,
   ReceiptText,
   BarChart3,
@@ -17,24 +15,85 @@ import {
   LogOut,
   Menu,
   X,
+  ChevronDown,
+  type LucideIcon,
 } from "lucide-react";
 import { cx } from "@/components/ui";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Role } from "@/lib/types";
 
-const MENU = [
-  { href: "/dashboard", label: "Beranda", icon: LayoutGrid },
-  { href: "/dashboard/produk", label: "Produk", icon: Package },
-  { href: "/dashboard/stok", label: "Stok", icon: Boxes },
-  { href: "/dashboard/pelanggan", label: "Pelanggan", icon: Users },
-  { href: "/dashboard/pesanan", label: "Pesanan Kacamata", icon: Glasses },
-  { href: "/dashboard/transaksi", label: "Transaksi", icon: ReceiptText },
-  { href: "/dashboard/laporan", label: "Laporan", icon: BarChart3 },
-  { href: "/dashboard/user", label: "User", icon: UserCog },
-  { href: "/dashboard/pengaturan", label: "Pengaturan", icon: Settings },
+/**
+ * Struktur menu mengikuti menu Database di Kasir Pintar.
+ * Item `soon` belum punya halaman: tampil dengan label "Segera" dan tidak bisa diklik (bukan link mati).
+ */
+type Leaf = { label: string; href?: string; icon?: LucideIcon; soon?: boolean };
+type Group = { label: string; icon?: LucideIcon; children: Item[] };
+type Item = Leaf | Group;
+
+const MENU: Item[] = [
+  { label: "Beranda", href: "/dashboard", icon: LayoutGrid },
+  {
+    label: "Database",
+    icon: Database,
+    children: [
+      { label: "Barang atau Jasa", href: "/dashboard/produk" },
+      { label: "Manajemen Stok", href: "/dashboard/stok" },
+      { label: "Kategori", href: "/dashboard/produk/kategori" },
+      {
+        label: "Pelanggan & Supplier",
+        children: [
+          { label: "Pelanggan", href: "/dashboard/pelanggan" },
+          { label: "Tipe Pelanggan", soon: true },
+          { label: "Supplier", soon: true },
+        ],
+      },
+      {
+        label: "Diskon, Pajak, & Biaya",
+        children: [
+          { label: "Diskon", href: "/dashboard/pengaturan?tab=voucher" },
+          { label: "Pajak", soon: true },
+          { label: "Modul Biaya", soon: true },
+        ],
+      },
+    ],
+  },
+  { label: "Pesanan Kacamata", href: "/dashboard/pesanan", icon: Glasses },
+  { label: "Transaksi", href: "/dashboard/transaksi", icon: ReceiptText },
+  { label: "Laporan", href: "/dashboard/laporan", icon: BarChart3 },
+  { label: "User", href: "/dashboard/user", icon: UserCog },
+  { label: "Pengaturan", href: "/dashboard/pengaturan", icon: Settings },
 ];
 
 const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", kasir: "Kasir" };
+
+const isGroup = (i: Item): i is Group => "children" in i;
+
+/** Skor kecocokan href dengan URL sekarang; href terpanjang yang cocok jadi menu aktif. */
+function matchScore(href: string, path: string, query: URLSearchParams) {
+  const [base, qs] = href.split("?");
+  if (qs) {
+    const want = new URLSearchParams(qs);
+    for (const [k, v] of want) if (query.get(k) !== v) return 0;
+    return path === base ? href.length : 0;
+  }
+  if (base === "/dashboard") return path === base ? base.length : 0;
+  return path === base || path.startsWith(`${base}/`) ? base.length : 0;
+}
+
+function findActive(items: Item[], path: string, query: URLSearchParams) {
+  let best: { href: string; score: number; trail: string[] } = { href: "", score: 0, trail: [] };
+  const walk = (list: Item[], trail: string[]) => {
+    for (const it of list) {
+      if (isGroup(it)) walk(it.children, [...trail, it.label]);
+      else if (it.href) {
+        const s = matchScore(it.href, path, query);
+        if (s > best.score) best = { href: it.href, score: s, trail };
+      }
+    }
+  };
+  walk(items, []);
+  return best;
+}
 
 function Brand() {
   return (
@@ -54,16 +113,170 @@ function Brand() {
   );
 }
 
+const rowBase =
+  "flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-st)] pr-3 text-left text-sm transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose";
+const indent = ["pl-3", "pl-10", "pl-14"];
+
+function NavItems({
+  items,
+  depth,
+  activeHref,
+  activeTrail,
+  open,
+  toggle,
+  trail,
+}: {
+  items: Item[];
+  depth: number;
+  activeHref: string;
+  activeTrail: string[];
+  open: Record<string, boolean>;
+  toggle: (key: string) => void;
+  trail: string[];
+}) {
+  return (
+    <>
+      {items.map((it) => {
+        const key = [...trail, it.label].join(" / ");
+        if (isGroup(it)) {
+          return (
+            <GroupRow
+              key={key}
+              group={it}
+              depth={depth}
+              groupKey={key}
+              expanded={!!open[key]}
+              containsActive={activeTrail.join(" / ").startsWith(key)}
+              onToggle={() => toggle(key)}
+            >
+              <NavItems
+                items={it.children}
+                depth={depth + 1}
+                activeHref={activeHref}
+                activeTrail={activeTrail}
+                open={open}
+                toggle={toggle}
+                trail={[...trail, it.label]}
+              />
+            </GroupRow>
+          );
+        }
+        const Icon = it.icon;
+        if (it.soon || !it.href) {
+          return (
+            <li key={key}>
+              <span
+                aria-disabled="true"
+                className={cx(rowBase, indent[depth], "cursor-not-allowed text-subtle")}
+                title="Fitur ini belum tersedia"
+              >
+                {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
+                <span className="min-w-0 flex-1">{it.label}</span>
+                <span className="shrink-0 rounded-[6px] bg-[#f3f4f6] px-1.5 py-0.5 text-[11px] font-medium leading-4 text-[#4b5563]">
+                  Segera
+                </span>
+              </span>
+            </li>
+          );
+        }
+        const active = it.href === activeHref;
+        return (
+          <li key={key}>
+            <Link
+              href={it.href}
+              aria-current={active ? "page" : undefined}
+              className={cx(
+                rowBase,
+                indent[depth],
+                active ? "bg-[#ffecef] font-medium text-[#8f0045]" : "text-heading hover:bg-canvas",
+              )}
+            >
+              {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
+              <span className="min-w-0 flex-1">{it.label}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </>
+  );
+}
+
+function GroupRow({
+  group,
+  depth,
+  groupKey,
+  expanded,
+  containsActive,
+  onToggle,
+  children,
+}: {
+  group: Group;
+  depth: number;
+  groupKey: string;
+  expanded: boolean;
+  containsActive: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  const id = useId();
+  const Icon = group.icon;
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        aria-controls={id}
+        data-group={groupKey}
+        className={cx(
+          rowBase,
+          indent[depth],
+          "hover:bg-canvas",
+          containsActive && !expanded ? "font-medium text-[#8f0045]" : "text-heading",
+          depth === 0 ? "font-medium" : "",
+        )}
+      >
+        {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
+        <span className="min-w-0 flex-1">{group.label}</span>
+        <ChevronDown
+          className={cx("size-4 shrink-0 text-subtle transition-transform duration-[120ms]", expanded ? "rotate-180" : "")}
+          aria-hidden="true"
+        />
+      </button>
+      <ul id={id} hidden={!expanded} className="mt-1 flex flex-col gap-1">
+        {children}
+      </ul>
+    </li>
+  );
+}
+
 export function Sidebar({ nama, role }: { nama: string; role: Role }) {
   const path = usePathname();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [path]);
+  const query = useSearchParams();
+  const active = findActive(MENU, path, new URLSearchParams(query.toString()));
+  const activeTrailKey = active.trail.join(" / ");
+
+  const [drawer, setDrawer] = useState(false);
+  // Grup yang memuat halaman aktif terbuka otomatis; sisanya mengikuti klik pengguna
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    if (!activeTrailKey) return;
+    setOpen((o) => {
+      const next = { ...o };
+      const parts = activeTrailKey.split(" / ");
+      for (let i = 1; i <= parts.length; i++) next[parts.slice(0, i).join(" / ")] = true;
+      return next;
+    });
+  }, [activeTrailKey]);
+  const toggle = (key: string) => setOpen((o) => ({ ...o, [key]: !o[key] }));
+
+  useEffect(() => setDrawer(false), [path, query]);
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawer(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [drawer]);
 
   async function logout() {
     await supabaseBrowser().auth.signOut();
@@ -71,24 +284,18 @@ export function Sidebar({ nama, role }: { nama: string; role: Role }) {
   }
 
   const nav = (
-    <nav aria-label="Menu dashboard" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-2">
-      {MENU.map((m) => {
-        const active = m.href === "/dashboard" ? path === m.href : path.startsWith(m.href);
-        return (
-          <Link
-            key={m.href}
-            href={m.href}
-            aria-current={active ? "page" : undefined}
-            className={cx(
-              "flex min-h-11 items-center gap-3 rounded-[var(--radius-st)] px-3 text-sm transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose",
-              active ? "bg-[#ffecef] font-medium text-[#8f0045]" : "text-heading hover:bg-canvas",
-            )}
-          >
-            <m.icon className="size-4 shrink-0" aria-hidden="true" />
-            {m.label}
-          </Link>
-        );
-      })}
+    <nav aria-label="Menu dashboard" className="flex-1 overflow-y-auto overscroll-contain px-3 py-2">
+      <ul className="flex flex-col gap-1">
+        <NavItems
+          items={MENU}
+          depth={0}
+          activeHref={active.href}
+          activeTrail={active.trail}
+          open={open}
+          toggle={toggle}
+          trail={[]}
+        />
+      </ul>
     </nav>
   );
 
@@ -102,11 +309,9 @@ export function Sidebar({ nama, role }: { nama: string; role: Role }) {
         Buka Kasir
       </Link>
       <div className="flex items-center justify-between gap-2 rounded-[var(--radius-st)] border border-hairline py-1 pl-3 pr-1">
-        <div className="min-w-0">
-          <p className="truncate text-xs font-medium leading-4 text-heading">
-            {ROLE_LABEL[role]} · {nama}
-          </p>
-        </div>
+        <p className="min-w-0 truncate text-xs font-medium leading-4 text-heading">
+          {ROLE_LABEL[role]} · {nama}
+        </p>
         <button
           type="button"
           onClick={logout}
@@ -122,8 +327,8 @@ export function Sidebar({ nama, role }: { nama: string; role: Role }) {
   return (
     <>
       {/* Desktop */}
-      <aside className="no-print sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-hairline bg-white lg:flex">
-        <div className="flex h-[72px] items-center px-5">
+      <aside className="no-print sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-hairline bg-white lg:flex">
+        <div className="flex h-[72px] shrink-0 items-center px-5">
           <Brand />
         </div>
         {nav}
@@ -134,24 +339,24 @@ export function Sidebar({ nama, role }: { nama: string; role: Role }) {
       <div className="no-print sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-hairline bg-white/95 px-2 backdrop-blur-sm lg:hidden">
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => setDrawer(true)}
           aria-label="Buka menu"
-          aria-expanded={open}
+          aria-expanded={drawer}
           className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
         >
           <Menu className="size-5" aria-hidden="true" />
         </button>
         <Brand />
       </div>
-      {open ? (
+      {drawer ? (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu dashboard">
-          <button type="button" aria-label="Tutup menu" className="absolute inset-0 bg-brand/45" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-[8px_0_32px_rgb(0_0_0/0.2)]">
-            <div className="flex h-16 items-center justify-between pl-5 pr-2">
+          <button type="button" aria-label="Tutup menu" className="absolute inset-0 bg-brand/45" onClick={() => setDrawer(false)} />
+          <div className="absolute inset-y-0 left-0 flex h-dvh w-80 max-w-[88vw] flex-col bg-white shadow-[8px_0_32px_rgb(0_0_0/0.2)]">
+            <div className="flex h-16 shrink-0 items-center justify-between pl-5 pr-2">
               <Brand />
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => setDrawer(false)}
                 aria-label="Tutup menu"
                 autoFocus
                 className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"

@@ -116,10 +116,11 @@ export function Beranda() {
   const pct = (v: number) => `${v.toFixed(1).replace(".", ",")}%`;
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-6 sm:py-6">
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-[28px] font-bold leading-9 tracking-[-0.25px]">Beranda</h1>
+    <main className="w-full min-w-0 px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
+      {/* Bar kepala sama dengan PageHead di menu lain */}
+      <div className="-mx-3 -mt-5 mb-5 flex items-start justify-between gap-3 border-b border-hairline bg-white px-3 py-4 sm:-mx-6 sm:-mt-6 sm:mb-6 sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="min-w-0">
+          <h1 className="text-[22px] font-bold leading-8 tracking-[-0.2px] text-heading">Beranda</h1>
           <p className="text-sm text-subtle">{periodText(p.dates.from, p.dates.to)}</p>
         </div>
         <StPeriodChips p={p} />
@@ -128,19 +129,20 @@ export function Beranda() {
       {summary && summary.harga_beli_kosong > 0 ? (
         <div
           role="status"
-          className="mb-5 flex flex-col gap-3 rounded-[var(--radius-st-md)] border border-[#f6d9b8] bg-[#fdf1e4] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+          className="mb-5 flex items-center justify-between gap-3 rounded-[var(--radius-st-md)] border border-[#f6d9b8] bg-[#fdf1e4] py-1.5 pl-4 pr-1.5 sm:py-3 sm:pr-3"
         >
-          <p className="flex items-start gap-2.5 text-sm text-caution">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p className="flex min-w-0 items-start gap-2.5 text-sm text-caution">
+            <AlertTriangle className="mt-0.5 hidden size-4 shrink-0 sm:block" aria-hidden="true" />
             <span>
-              {num(summary.harga_beli_kosong)} varian belum memiliki harga beli. Laba kotor belum akurat sampai harga beli dilengkapi.
+              {num(summary.harga_beli_kosong)} varian belum ada harga beli
+              <span className="hidden sm:inline">. Laba kotor belum akurat sampai harga beli dilengkapi.</span>
             </span>
           </p>
           <Link
             href="/dashboard/produk?filter=harga_beli"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--radius-st)] border border-hairline bg-white px-4 text-xs font-semibold text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--radius-st)] px-3 text-xs font-semibold text-heading underline underline-offset-2 hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose sm:border sm:border-hairline sm:bg-white sm:px-4 sm:no-underline sm:hover:bg-canvas"
           >
-            Lengkapi sekarang
+            Lengkapi<span className="hidden sm:inline">&nbsp;sekarang</span>
           </Link>
         </div>
       ) : null}
@@ -177,7 +179,7 @@ export function Beranda() {
             </Kpi>
           </dl>
 
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <StPanel
               title={single ? "Penjualan Harian (7 Hari Terakhir)" : "Penjualan Harian"}
               aside="Dalam Rupiah"
@@ -210,11 +212,11 @@ export function Beranda() {
             </StPanel>
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-5">
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5">
             <StPanel
               title="Stok Menipis & Habis"
               aside={
-                <Link href="/dashboard/stok?filter=menipis" className="font-medium text-rose underline-offset-2 hover:underline">
+                <Link href="/dashboard/stok?filter=menipis" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
                   Lihat semua
                 </Link>
               }
@@ -243,7 +245,7 @@ export function Beranda() {
             <StPanel
               title="Transaksi Terbaru"
               aside={
-                <Link href="/dashboard/transaksi" className="font-medium text-rose underline-offset-2 hover:underline">
+                <Link href="/dashboard/transaksi" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
                   Semua transaksi
                 </Link>
               }
@@ -253,7 +255,7 @@ export function Beranda() {
                 <StEmpty>Belum ada transaksi.</StEmpty>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[480px] border-separate border-spacing-0">
+                  <table className="w-full min-w-[480px] border-separate border-spacing-0 [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
                     <thead>
                       <tr>
                         <th scope="col" className={stTh}>No. Nota</th>
@@ -313,7 +315,14 @@ function Kpi({
   return (
     <div className={cx("rounded-[var(--radius-st-md)] border border-hairline bg-white px-4 py-3.5", className)}>
       <dt className="text-xs text-subtle">{label}</dt>
-      <dd className={cx("num mt-1 text-[22px] font-bold leading-7 tracking-[-0.2px]", valueClass)}>{value}</dd>
+      <dd
+        className={cx(
+          "num mt-1 text-[clamp(16px,4.6vw,22px)] font-bold leading-7 tracking-[-0.2px] [overflow-wrap:anywhere]",
+          valueClass,
+        )}
+      >
+        {value}
+      </dd>
       {children ? <dd className="mt-1 text-xs text-subtle">{children}</dd> : null}
     </div>
   );

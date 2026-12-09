@@ -1,23 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import { PERIOD_LABEL, periodDates, wibRange, todayWIB, type PeriodKey } from "@/lib/format";
-import { Input, Segmented } from "@/components/ui";
+import { periodDates, wibRange, todayWIB, type PeriodKey } from "@/lib/format";
+import { StPeriodChips } from "./st";
 
+/**
+ * Kepala halaman Stitch: bar putih selebar konten (judul kiri, aksi kanan), garis tipis di bawah.
+ * Margin negatif menempelkan bar ke tepi <Shell>, jadi padding keduanya harus sama.
+ */
 export function PageHead({ title, children, desc }: { title: string; children?: React.ReactNode; desc?: string }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-xl font-semibold">{title}</h1>
-        {desc ? <p className="mt-0.5 text-sm text-muted">{desc}</p> : null}
+    <div className="-mx-3 -mt-5 mb-5 border-b border-line bg-panel px-3 py-4 sm:-mx-6 sm:-mt-6 sm:mb-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0">
+          <h1 className="text-[22px] font-bold leading-8 tracking-[-0.2px] text-heading">{title}</h1>
+          {desc ? <p className="mt-0.5 text-sm text-muted">{desc}</p> : null}
+        </div>
+        {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
       </div>
-      {children ? <div className="flex flex-wrap gap-2">{children}</div> : null}
     </div>
   );
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-6">{children}</main>;
+  return <main className="w-full min-w-0 px-3 py-5 sm:px-6 sm:py-6 lg:px-8">{children}</main>;
 }
 
 /** Filter periode DSB-02 */
@@ -28,22 +34,7 @@ export function usePeriod(initial: PeriodKey = "hari_ini") {
   return { key, setKey, custom, setCustom, dates, range: wibRange(dates.from, dates.to) };
 }
 
+/** Filter periode: chip Stitch yang sama dengan Beranda (dropdown di HP) */
 export function PeriodFilter({ p }: { p: ReturnType<typeof usePeriod> }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Segmented
-        label="Periode"
-        value={p.key}
-        onChange={p.setKey}
-        options={(Object.keys(PERIOD_LABEL) as PeriodKey[]).map((k) => ({ value: k, label: PERIOD_LABEL[k] }))}
-      />
-      {p.key === "custom" ? (
-        <div className="flex items-center gap-2">
-          <Input type="date" aria-label="Dari tanggal" value={p.custom.from} max={p.custom.to} onChange={(e) => p.setCustom({ ...p.custom, from: e.target.value })} className="w-auto" />
-          <span className="text-sm text-muted">s.d.</span>
-          <Input type="date" aria-label="Sampai tanggal" value={p.custom.to} min={p.custom.from} onChange={(e) => p.setCustom({ ...p.custom, to: e.target.value })} className="w-auto" />
-        </div>
-      ) : null}
-    </div>
-  );
+  return <StPeriodChips p={p} />;
 }

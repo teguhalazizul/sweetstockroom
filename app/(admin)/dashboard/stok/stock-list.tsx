@@ -83,7 +83,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
 
   return (
     <Shell>
-      <PageHead title="Stok" desc="Hanya produk barang yang dilacak stoknya. Lensa tanpa lacak stok dan varian RX tidak tampil di sini." />
+      <PageHead title="Manajemen Stok" desc="Hanya produk barang yang dilacak stoknya. Lensa tanpa lacak stok dan varian RX tidak tampil di sini." />
       <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_220px_auto]">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama, SKU, kode lama" aria-label="Cari stok" />
         <Select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Filter kategori">

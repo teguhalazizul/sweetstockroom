@@ -334,7 +334,7 @@ export function ProductForm({ id }: { id: string | null }) {
 
   return (
     <Shell>
-      <PageHead title={id ? `Ubah: ${form.nama || "produk"}` : "Tambah produk"}>
+      <PageHead title={id ? `Ubah: ${form.nama || "produk"}` : "Tambah Produk"}>
         <Link href="/dashboard/produk" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hover:bg-line/60">
           Batal
         </Link>

@@ -3,26 +3,27 @@
 @theme {
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 
-  --color-cream: #f4f1ea;
-  --color-ink: #1b1b1b;
-  --color-ink-soft: #2e2e2e;
-  --color-muted: #5b574f;
-  --color-line: #e2ddd2;
-  --color-line-strong: #c9c2b4;
+  /* Token lama dipetakan ke design system Stitch supaya semua halaman (menu & submenu) seragam */
+  --color-cream: #f8f9fb; /* canvas */
+  --color-ink: #1f2937; /* primary */
+  --color-ink-soft: #27313f; /* primary hover */
+  --color-muted: #6b7280; /* on-surface-variant */
+  --color-line: #e5e7eb; /* outline-variant */
+  --color-line-strong: #d1d5db;
   --color-panel: #ffffff;
-  --color-accent: #a13d24;
-  --color-accent-dark: #842f1a;
-  --color-ok: #2f6b3a;
-  --color-ok-bg: #e5f0e3;
-  --color-bad: #a3261e;
-  --color-bad-bg: #f8e3df;
-  --color-warn: #7a4f00;
-  --color-warn-bg: #fbefd5;
+  --color-accent: #e11d74; /* rose */
+  --color-accent-dark: #be185d;
+  --color-ok: #005320;
+  --color-ok-bg: #dcfce7;
+  --color-bad: #b3261e;
+  --color-bad-bg: #ffedea;
+  --color-warn: #653e00;
+  --color-warn-bg: #fff1d6;
 
-  --radius-ui: 8px;
+  --radius-ui: 10px;
   --radius-tag: 6px;
 
-  /* Token desain Stitch (proyek "Sweet Stockroom POS Design System"). Dipakai halaman login. */
+  /* Token desain Stitch (proyek "Sweet Stockroom POS Design System") */
   --color-brand: #1f2937;
   --color-brand-hover: #27313f;
   --color-rose: #e11d74;
@@ -68,14 +69,14 @@
     cursor: not-allowed;
   }
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-rose);
     outline-offset: 2px;
   }
   .num {
     font-variant-numeric: tabular-nums;
   }
   dialog::backdrop {
-    background: rgb(27 27 27 / 0.45);
+    background: rgb(31 41 55 / 0.45);
   }
   dialog[open] {
     animation: dialog-in 150ms ease-out;

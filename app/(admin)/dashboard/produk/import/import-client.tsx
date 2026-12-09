@@ -107,7 +107,7 @@ export function ImportClient() {
 
   return (
     <Shell>
-      <PageHead title="Import produk" desc="Dari file export Kasir Pintar (DATA_BARANG .xls/.xlsx) atau template Excel/CSV.">
+      <PageHead title="Import Produk" desc="Dari file export Kasir Pintar (DATA_BARANG .xls/.xlsx) atau template Excel/CSV.">
         <Link href="/dashboard/produk" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hover:bg-line/60">
           Kembali ke produk
         </Link>

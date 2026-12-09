@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Pesanan" };
 export default function PesananPage() {
   return (
     <Shell>
-      <PageHead title="Pesanan kacamata" desc="Pesanan dari transaksi kasir. Geser status sesuai progres lab." />
+      <PageHead title="Pesanan Kacamata" desc="Pesanan dari transaksi kasir. Geser status sesuai progres lab." />
       <OrdersBoard canCancel pelunasanHref="/kasir/pelunasan" />
     </Shell>
   );

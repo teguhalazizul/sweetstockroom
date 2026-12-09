@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 import { PERIOD_LABEL, type PeriodKey } from "@/lib/format";
 import { cx } from "@/components/ui";
 import type { usePeriod } from "./page-head";
@@ -24,7 +25,7 @@ export function StPanel({
   bodyClassName?: string;
 }) {
   return (
-    <section className={cx("rounded-[var(--radius-st-md)] border border-hairline bg-white", className)}>
+    <section className={cx("min-w-0 rounded-[var(--radius-st-md)] border border-hairline bg-white", className)}>
       {title ? (
         <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-5 pt-5">
           <h2 className="text-base font-semibold leading-6 text-heading">{title}</h2>
@@ -66,7 +67,24 @@ export function StPayStatus({ status, trxStatus }: { status: string; trxStatus?:
 export function StPeriodChips({ p }: { p: ReturnType<typeof usePeriod> }) {
   return (
     <div className="flex flex-col items-stretch gap-2 sm:items-end">
-      <div role="radiogroup" aria-label="Periode" className="flex flex-wrap gap-1.5">
+      {/* HP: satu dropdown ringkas (referensi Stitch mobile 375px) */}
+      <label className="relative block w-[150px] sm:hidden">
+        <span className="sr-only">Periode</span>
+        <CalendarDays className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden="true" />
+        <select
+          value={p.key}
+          onChange={(e) => p.setKey(e.target.value as PeriodKey)}
+          className="min-h-11 w-full appearance-none rounded-[var(--radius-st)] border border-hairline bg-white pl-9 pr-9 text-sm font-medium text-heading focus:border-brand focus:outline-none focus:ring-2 focus:ring-rose/30"
+        >
+          {(Object.keys(PERIOD_LABEL) as PeriodKey[]).map((k) => (
+            <option key={k} value={k}>
+              {PERIOD_LABEL[k]}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden="true" />
+      </label>
+      <div role="radiogroup" aria-label="Periode" className="hidden flex-wrap gap-1.5 sm:flex">
         {(Object.keys(PERIOD_LABEL) as PeriodKey[]).map((k) => {
           const on = p.key === k;
           return (
@@ -77,7 +95,7 @@ export function StPeriodChips({ p }: { p: ReturnType<typeof usePeriod> }) {
               aria-checked={on}
               onClick={() => p.setKey(k)}
               className={cx(
-                "inline-flex min-h-9 items-center rounded-[8px] border px-3 text-xs font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose",
+                "inline-flex min-h-11 items-center rounded-[8px] border px-3 text-xs lg:min-h-9 font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose",
                 on
                   ? "border-brand bg-brand text-white"
                   : "border-hairline bg-white text-heading hover:border-outline hover:bg-canvas",
@@ -89,14 +107,14 @@ export function StPeriodChips({ p }: { p: ReturnType<typeof usePeriod> }) {
         })}
       </div>
       {p.key === "custom" ? (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <input
             type="date"
             aria-label="Dari tanggal"
             value={p.custom.from}
             max={p.custom.to}
             onChange={(e) => p.setCustom({ ...p.custom, from: e.target.value })}
-            className="min-h-9 rounded-[8px] border border-hairline bg-white px-2.5 text-xs text-heading focus:border-brand focus:outline-none focus:ring-2 focus:ring-rose/30"
+            className="min-h-11 min-w-0 flex-1 rounded-[8px] border border-hairline bg-white px-2.5 text-xs text-heading focus:border-brand focus:outline-none focus:ring-2 focus:ring-rose/30 sm:flex-none lg:min-h-9"
           />
           <span className="text-xs text-subtle">s.d.</span>
           <input
@@ -105,7 +123,7 @@ export function StPeriodChips({ p }: { p: ReturnType<typeof usePeriod> }) {
             value={p.custom.to}
             min={p.custom.from}
             onChange={(e) => p.setCustom({ ...p.custom, to: e.target.value })}
-            className="min-h-9 rounded-[8px] border border-hairline bg-white px-2.5 text-xs text-heading focus:border-brand focus:outline-none focus:ring-2 focus:ring-rose/30"
+            className="min-h-11 min-w-0 flex-1 rounded-[8px] border border-hairline bg-white px-2.5 text-xs text-heading focus:border-brand focus:outline-none focus:ring-2 focus:ring-rose/30 sm:flex-none lg:min-h-9"
           />
         </div>
       ) : null}
@@ -114,10 +132,10 @@ export function StPeriodChips({ p }: { p: ReturnType<typeof usePeriod> }) {
 }
 
 /** Tabel bertema Stitch: kepala abu muda, garis tipis, angka rata kanan. */
-export const stTh = "bg-[#f3f4f6] px-3 py-2.5 text-left text-xs font-medium text-[#4b5563] first:rounded-l-[8px] last:rounded-r-[8px]";
+export const stTh = "whitespace-nowrap bg-[#f3f4f6] px-3 py-2.5 text-left text-xs font-medium text-[#4b5563] first:rounded-l-[8px] last:rounded-r-[8px]";
 export const stThR = cx(stTh, "text-right");
 export const stTd = "border-b border-hairline px-3 py-3 text-sm text-heading align-top";
-export const stTdR = cx(stTd, "num text-right");
+export const stTdR = cx(stTd, "num whitespace-nowrap text-right");
 
 export function StEmpty({ children }: { children: ReactNode }) {
   return <p className="py-8 text-center text-sm text-subtle">{children}</p>;

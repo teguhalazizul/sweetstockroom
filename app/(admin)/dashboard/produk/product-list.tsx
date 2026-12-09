@@ -2,16 +2,35 @@
 
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, Star } from "lucide-react";
+import { ChevronDown, ChevronRight, Plus, Search, Star, Upload } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { rp, variantLabel } from "@/lib/format";
 import type { Brand, Category, Product } from "@/lib/types";
-import { DataState, Input, Select, Tag, Toggle, cx, toast, td, tdR, th, thR } from "@/components/ui";
+import { DataState, cx, toast } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
+import { StPill } from "@/components/dash/st";
 
 const SELECT =
   "id,nama,category_id,brand_id,foto_url,tipe,lacak_stok,favorit,diskon_tipe,diskon_nilai,aktif,lensa_indeks,lensa_jenis,categories(nama),brands(nama),product_variants(id,product_id,warna,ukuran,sku,barcode,kode_lama,sph,cyl,is_rx,harga_jual,stok,stok_min,aktif,variant_costs(harga_beli))";
+
+type Variant = NonNullable<Product["product_variants"]>[number];
+
+/* Kelas bersama, mengikuti layar Stitch "16. Dashboard — Produk" */
+const field =
+  "min-h-11 w-full rounded-[var(--radius-st)] border border-line-strong bg-panel text-sm text-heading focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25";
+const headBtn =
+  "inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-st)] px-4 text-sm font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2 lg:min-h-10";
+const th = "whitespace-nowrap bg-[#f3f4f6] px-4 py-3 text-left text-xs font-medium text-[#4b5563]";
+const thR = cx(th, "text-right");
+const subTh = "whitespace-nowrap px-3 py-2 text-left text-[11px] font-medium text-[#4b5563]";
+const subThR = cx(subTh, "text-right");
+
+/** Pil stok: hijau aman, kuning di bawah/sama dengan stok minimum, merah habis */
+function StockPill({ stok, min, prefix = "" }: { stok: number; min: number; prefix?: string }) {
+  if (stok <= 0) return <StPill tone="bad">Habis</StPill>;
+  return <StPill tone={stok <= min ? "warn" : "ok"}>{`${prefix}${stok}`}</StPill>;
+}
 
 export function ProductList({ initialFilter }: { initialFilter: string }) {
   const [rows, setRows] = useState<Product[]>([]);
@@ -52,7 +71,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
     void load();
   }, []);
 
-  const cost = (v: NonNullable<Product["product_variants"]>[number]) => Number(v.variant_costs?.harga_beli ?? 0);
+  const cost = (v: Variant) => Number(v.variant_costs?.harga_beli ?? 0);
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return rows.filter((p) => {
@@ -82,64 +101,87 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
     setRows((rs) => rs.map((r) => (r.id === p.id ? { ...r, ...fields } : r)));
   }
 
+  const toggleOpen = (id: string) =>
+    setOpen((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+
+  const chips = [
+    { on: fav, set: setFav, label: "Favorit", tone: "brand" as const },
+    { on: noCost, set: setNoCost, label: loading ? "Harga beli belum diisi" : `Harga beli belum diisi (${noCostCount})`, tone: "warn" as const },
+    { on: low, set: setLow, label: "Stok menipis", tone: "brand" as const },
+  ];
+
   return (
     <Shell>
-      <PageHead title="Produk" desc={`${rows.length} produk`}>
-        <Link href="/dashboard/produk/kategori" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream">
-          Kategori & brand
-        </Link>
-        <Link href="/dashboard/produk/import" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream">
+      <PageHead title="Produk" desc={loading ? undefined : `${rows.length} produk`}>
+        <Link href="/dashboard/produk/import" className={cx(headBtn, "border border-line-strong bg-panel text-heading hover:bg-cream")}>
+          <Upload className="size-4" aria-hidden="true" />
           Import Kasir Pintar / Excel
         </Link>
-        <Link href="/dashboard/produk/baru" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] bg-ink px-4 text-sm font-medium text-white hover:bg-ink-soft">
-          Tambah produk
+        <Link href="/dashboard/produk/baru" className={cx(headBtn, "bg-ink font-semibold text-white hover:bg-ink-soft")}>
+          <Plus className="size-4" aria-hidden="true" />
+          Tambah Produk
         </Link>
       </PageHead>
 
-      <div className="mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama, SKU, kode lama, warna" aria-label="Cari produk" />
-        <Select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Filter kategori">
-          <option value="">Semua kategori</option>
-          {cats.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nama}
-            </option>
+      {/* Filter */}
+      <section aria-label="Filter produk" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
+          <label className="relative block">
+            <span className="sr-only">Cari produk</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Cari produk, SKU, atau kode lama"
+              className={cx(field, "pl-9 pr-3 placeholder:text-muted")}
+            />
+          </label>
+          <SelectBox label="Filter kategori" value={cat} onChange={setCat}>
+            <option value="">Semua Kategori</option>
+            {cats.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nama}
+              </option>
+            ))}
+          </SelectBox>
+          <SelectBox label="Filter brand" value={brand} onChange={setBrand}>
+            <option value="">Semua Brand</option>
+            {brands.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.nama}
+              </option>
+            ))}
+          </SelectBox>
+          <SelectBox label="Filter status" value={status} onChange={(v) => setStatus(v as typeof status)}>
+            <option value="aktif">Status: Aktif</option>
+            <option value="nonaktif">Status: Nonaktif</option>
+            <option value="semua">Status: Semua</option>
+          </SelectBox>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter cepat">
+          {chips.map((f) => (
+            <button
+              key={f.label}
+              type="button"
+              aria-pressed={f.on}
+              onClick={() => f.set(!f.on)}
+              className={cx(
+                "inline-flex min-h-11 items-center rounded-full border px-3.5 text-xs font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-8",
+                !f.on && "border-line bg-panel text-heading hover:border-line-strong hover:bg-cream",
+                f.on && f.tone === "warn" && "border-[#f5c46b] bg-warn-bg text-warn",
+                f.on && f.tone === "brand" && "border-ink bg-ink text-white",
+              )}
+            >
+              {f.label}
+            </button>
           ))}
-        </Select>
-        <Select value={brand} onChange={(e) => setBrand(e.target.value)} aria-label="Filter brand">
-          <option value="">Semua brand</option>
-          {brands.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.nama}
-            </option>
-          ))}
-        </Select>
-        <Select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label="Filter status">
-          <option value="aktif">Aktif</option>
-          <option value="nonaktif">Nonaktif</option>
-          <option value="semua">Semua status</option>
-        </Select>
-      </div>
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter cepat">
-        {[
-          { on: fav, set: setFav, label: "Favorit" },
-          { on: noCost, set: setNoCost, label: `Harga beli belum diisi (${noCostCount})` },
-          { on: low, set: setLow, label: "Stok menipis" },
-        ].map((f) => (
-          <button
-            key={f.label}
-            type="button"
-            aria-pressed={f.on}
-            onClick={() => f.set(!f.on)}
-            className={cx(
-              "min-h-10 rounded-[var(--radius-ui)] border px-3 text-sm",
-              f.on ? "border-ink bg-ink text-white" : "border-line-strong bg-panel hover:bg-cream",
-            )}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
+        </div>
+      </section>
 
       <DataState
         loading={loading}
@@ -150,27 +192,25 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
         emptyText={rows.length ? "Ubah filter atau kata kunci." : "Tambahkan produk satu per satu atau import dari file Kasir Pintar."}
         emptyAction={
           rows.length ? undefined : (
-            <Link href="/dashboard/produk/import" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] bg-ink px-4 text-sm font-medium text-white">
+            <Link href="/dashboard/produk/import" className={cx(headBtn, "bg-ink font-semibold text-white hover:bg-ink-soft")}>
               Import dari Kasir Pintar
             </Link>
           )
         }
       >
-        <div className="overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-panel">
-          <table className="w-full min-w-[860px] text-sm">
+        <div className="min-w-0 overflow-x-auto rounded-[var(--radius-st-md)] border border-line bg-panel">
+          <table className="w-full min-w-[880px] border-separate border-spacing-0 text-sm">
             <thead>
               <tr>
-                <th className={th}>
-                  <span className="sr-only">Buka varian</span>
-                </th>
                 <th className={th}>Produk</th>
                 <th className={th}>Kategori</th>
-                <th className={thR}>Varian</th>
-                <th className={thR}>Harga jual</th>
-                <th className={thR}>Total stok</th>
-                <th className={th}>Diskon</th>
-                <th className={th}>Favorit</th>
-                <th className={th}>Aktif</th>
+                <th className={th}>Varian</th>
+                <th className={thR}>Harga Jual</th>
+                <th className={th}>Total Stok</th>
+                <th className={th}>Status</th>
+                <th className={th}>
+                  <span className="sr-only">Favorit</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -179,94 +219,136 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                 const prices = vs.map((v) => Number(v.harga_jual));
                 const isOpen = open.has(p.id);
                 const tracked = p.tipe === "barang" && p.lacak_stok;
-                const missing = p.tipe === "barang" && vs.some((v) => v.aktif && cost(v) <= 1);
+                const stockVs = vs.filter((v) => v.aktif && !v.is_rx);
+                const total = stockVs.reduce((s, v) => s + v.stok, 0);
+                const anyLow = stockVs.some((v) => v.stok <= v.stok_min);
+                const disc = p.diskon_tipe && Number(p.diskon_nilai) ? (p.diskon_tipe === "persen" ? `-${Number(p.diskon_nilai)}%` : `-${rp(p.diskon_nilai)}`) : null;
+                const lensa = vs.some((v) => v.sph !== null && v.sph !== undefined);
+                const rowBg = isOpen ? "bg-[#fff5f8]" : "bg-panel";
+                const cell = cx("border-b border-line px-4 py-3 align-middle", rowBg);
                 return (
                   <Fragment key={p.id}>
                     <tr className={cx(!p.aktif && "text-muted")}>
-                      <td className={td}>
+                      <td className={cx(cell, "pl-2")}>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            aria-expanded={isOpen}
+                            aria-label={`${isOpen ? "Tutup" : "Buka"} varian ${p.nama}`}
+                            onClick={() => toggleOpen(p.id)}
+                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-[8px] hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:size-9"
+                          >
+                            {isOpen ? (
+                              <ChevronDown className="size-4 text-rose" aria-hidden="true" />
+                            ) : (
+                              <ChevronRight className="size-4 text-muted" aria-hidden="true" />
+                            )}
+                          </button>
+                          <div className="min-w-0">
+                            <Link href={`/dashboard/produk/${p.id}`} className="font-semibold text-heading underline-offset-2 hover:underline">
+                              {p.nama}
+                            </Link>
+                            {p.brands?.nama || p.tipe === "jasa" || !p.lacak_stok ? (
+                              <span className="block text-xs text-muted">
+                                {[p.brands?.nama, p.tipe === "jasa" ? "Jasa" : !p.lacak_stok ? "Tidak lacak stok" : null].filter(Boolean).join(" · ")}
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                      </td>
+                      <td className={cx(cell, "whitespace-nowrap")}>{p.categories?.nama ?? <span className="text-muted">Tanpa kategori</span>}</td>
+                      <td className={cx(cell, "whitespace-nowrap")}>
+                        {vs.length} varian{lensa ? <span className="text-muted"> (SPH/CYL)</span> : null}
+                      </td>
+                      <td className={cx(cell, "num whitespace-nowrap text-right font-semibold text-heading")}>
+                        {prices.length
+                          ? Math.min(...prices) === Math.max(...prices)
+                            ? rp(prices[0])
+                            : `${rp(Math.min(...prices))} s.d. ${rp(Math.max(...prices))}`
+                          : "-"}
+                        {disc ? <span className="ml-1 text-xs font-medium text-[#be185d]">({disc})</span> : null}
+                      </td>
+                      <td className={cell}>
+                        {tracked ? (total <= 0 ? <StPill tone="bad">Habis</StPill> : <StPill tone={anyLow ? "warn" : "ok"}>{`Stok ${total}`}</StPill>) : <span className="text-muted">-</span>}
+                      </td>
+                      <td className={cell}>
                         <button
                           type="button"
-                          aria-expanded={isOpen}
-                          aria-label={`${isOpen ? "Tutup" : "Buka"} varian ${p.nama}`}
-                          onClick={() => setOpen((s) => {
-                            const n = new Set(s);
-                            if (n.has(p.id)) n.delete(p.id);
-                            else n.add(p.id);
-                            return n;
-                          })}
-                          className="inline-flex size-9 items-center justify-center rounded hover:bg-line/60"
+                          role="switch"
+                          aria-checked={p.aktif}
+                          aria-label={`Status aktif ${p.nama}`}
+                          title={p.aktif ? "Klik untuk menonaktifkan" : "Klik untuk mengaktifkan"}
+                          onClick={() => patch(p, { aktif: !p.aktif })}
+                          className={cx(
+                            "inline-flex min-h-11 items-center gap-1.5 rounded-[8px] px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-8",
+                          )}
                         >
-                          {isOpen ? <ChevronDown className="size-4" aria-hidden="true" /> : <ChevronRight className="size-4" aria-hidden="true" />}
+                          <span
+                            aria-hidden="true"
+                            className={cx("relative h-4 w-7 rounded-full transition-colors", p.aktif ? "bg-[#12883e]" : "bg-line-strong")}
+                          >
+                            <span className={cx("absolute top-0.5 size-3 rounded-full bg-white transition-transform", p.aktif ? "translate-x-3.5" : "translate-x-0.5")} />
+                          </span>
+                          <StPill tone={p.aktif ? "ok" : "neutral"}>{p.aktif ? "Aktif" : "Nonaktif"}</StPill>
                         </button>
                       </td>
-                      <td className={td}>
-                        <Link href={`/dashboard/produk/${p.id}`} className="font-medium underline-offset-2 hover:underline">
-                          {p.nama}
-                        </Link>
-                        <span className="block text-xs text-muted">
-                          {p.brands?.nama ?? ""} {p.tipe === "jasa" ? "· Jasa" : !p.lacak_stok ? "· Tidak lacak stok" : ""}
-                        </span>
-                        {missing ? <Tag tone="warn" className="mt-1">Harga beli belum diisi</Tag> : null}
-                      </td>
-                      <td className={td}>{p.categories?.nama ?? <span className="text-muted">Tanpa kategori</span>}</td>
-                      <td className={tdR}>{vs.length}</td>
-                      <td className={tdR}>
-                        {prices.length ? (Math.min(...prices) === Math.max(...prices) ? rp(prices[0]) : `${rp(Math.min(...prices))} s.d. ${rp(Math.max(...prices))}`) : "-"}
-                      </td>
-                      <td className={tdR}>{tracked ? vs.filter((v) => !v.is_rx).reduce((s, v) => s + v.stok, 0) : "-"}</td>
-                      <td className={td}>
-                        {p.diskon_tipe && Number(p.diskon_nilai) ? <Tag tone="accent">{p.diskon_tipe === "persen" ? `${Number(p.diskon_nilai)}%` : rp(p.diskon_nilai)}</Tag> : "-"}
-                      </td>
-                      <td className={td}>
+                      <td className={cx(cell, "w-12 px-2")}>
                         <button
                           type="button"
                           aria-pressed={p.favorit}
                           aria-label={`${p.favorit ? "Hapus dari" : "Tandai"} favorit: ${p.nama}`}
+                          title={p.favorit ? "Hapus dari favorit" : "Tandai favorit"}
                           onClick={() => patch(p, { favorit: !p.favorit })}
-                          className="inline-flex size-10 items-center justify-center rounded hover:bg-line/60"
+                          className="inline-flex size-11 items-center justify-center rounded-[8px] hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:size-9"
                         >
-                          <Star className={cx("size-4", p.favorit ? "fill-ink text-ink" : "text-muted")} aria-hidden="true" />
+                          <Star className={cx("size-4", p.favorit ? "fill-rose text-rose" : "text-muted")} aria-hidden="true" />
                         </button>
-                      </td>
-                      <td className={td}>
-                        <Toggle checked={p.aktif} onChange={(v) => patch(p, { aktif: v })} label={`Aktif: ${p.nama}`} />
                       </td>
                     </tr>
                     {isOpen ? (
                       <tr>
-                        <td colSpan={9} className="border-b border-line bg-cream/50 px-3 py-2">
-                          <table className="w-full text-xs">
-                            <thead>
-                              <tr className="text-left text-muted">
-                                <th className="py-1 font-semibold">Varian</th>
-                                <th className="py-1 font-semibold">SKU</th>
-                                <th className="py-1 font-semibold">Kode lama</th>
-                                <th className="py-1 text-right font-semibold">Harga beli</th>
-                                <th className="py-1 text-right font-semibold">Harga jual</th>
-                                <th className="py-1 text-right font-semibold">Stok</th>
-                                <th className="py-1 text-right font-semibold">Stok min</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {vs.map((v) => (
-                                <tr key={v.id} className={cx("border-t border-line", !v.aktif && "text-muted")}>
-                                  <td className="py-1.5">
-                                    {variantLabel(v) || "-"} {v.is_rx ? <Tag tone="warn">RX</Tag> : null} {!v.aktif ? <Tag>Nonaktif</Tag> : null}
-                                  </td>
-                                  <td className="py-1.5">{v.sku}</td>
-                                  <td className="py-1.5">{v.kode_lama ?? "-"}</td>
-                                  <td className="num py-1.5 text-right">
-                                    {cost(v) <= 1 && p.tipe === "barang" ? <Tag tone="warn">{rp(cost(v))} belum diisi</Tag> : rp(cost(v))}
-                                  </td>
-                                  <td className="num py-1.5 text-right">{rp(v.harga_jual)}</td>
-                                  <td className="num py-1.5 text-right">{tracked && !v.is_rx ? v.stok : "-"}</td>
-                                  <td className="num py-1.5 text-right">{tracked && !v.is_rx ? v.stok_min : "-"}</td>
+                        <td colSpan={7} className="border-b border-line bg-[#fffafc] px-4 pb-4 pt-1 sm:pl-14">
+                          <div className="overflow-hidden rounded-[8px] border border-line bg-panel">
+                            <table className="w-full text-xs">
+                              <thead className="bg-[#f3f4f6]">
+                                <tr>
+                                  <th className={subTh}>Varian</th>
+                                  <th className={subTh}>SKU</th>
+                                  <th className={subTh}>Kode Lama</th>
+                                  <th className={subThR}>Harga Beli</th>
+                                  <th className={subThR}>Harga Jual</th>
+                                  <th className={subTh}>Stok</th>
+                                  <th className={subThR}>Stok Min</th>
                                 </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                          <Link href={`/dashboard/produk/${p.id}`} className="mt-2 inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-2">
-                            Ubah produk & varian
+                              </thead>
+                              <tbody>
+                                {vs.map((v) => (
+                                  <tr key={v.id} className={cx("border-t border-line", !v.aktif && "text-muted")}>
+                                    <td className="px-3 py-2 text-heading">
+                                      <span className="inline-flex flex-wrap items-center gap-1">
+                                        {variantLabel(v) || "Standar"}
+                                        {v.is_rx ? <StPill tone="warn">RX</StPill> : null}
+                                        {!v.aktif ? <StPill>Nonaktif</StPill> : null}
+                                      </span>
+                                    </td>
+                                    <td className="num whitespace-nowrap px-3 py-2">{v.sku}</td>
+                                    <td className="num whitespace-nowrap px-3 py-2 text-muted">{v.kode_lama ?? "-"}</td>
+                                    <td className="num whitespace-nowrap px-3 py-2 text-right">
+                                      {cost(v) <= 1 && p.tipe === "barang" ? <StPill tone="warn">Belum diisi</StPill> : rp(cost(v))}
+                                    </td>
+                                    <td className="num whitespace-nowrap px-3 py-2 text-right font-semibold text-heading">{rp(v.harga_jual)}</td>
+                                    <td className="px-3 py-2">{tracked && !v.is_rx ? <StockPill stok={v.stok} min={v.stok_min} /> : <span className="text-muted">-</span>}</td>
+                                    <td className="num px-3 py-2 text-right">{tracked && !v.is_rx ? v.stok_min : "-"}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                          <Link
+                            href={`/dashboard/produk/${p.id}`}
+                            className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-rose underline-offset-2 hover:underline lg:min-h-8"
+                          >
+                            Ubah produk &amp; varian
                           </Link>
                         </td>
                       </tr>
@@ -279,5 +361,27 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
         </div>
       </DataState>
     </Shell>
+  );
+}
+
+function SelectBox({
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="relative block">
+      <span className="sr-only">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={cx(field, "appearance-none pl-3 pr-9")}>
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+    </label>
   );
 }

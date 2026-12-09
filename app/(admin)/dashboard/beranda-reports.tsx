@@ -162,7 +162,7 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
       <StPanel
         title="Laporan Penjualan Barang"
         aside={
-          <Link href="/dashboard/laporan" className="font-medium text-rose underline-offset-2 hover:underline">
+          <Link href="/dashboard/laporan" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
             Laporan lengkap
           </Link>
         }
@@ -186,8 +186,8 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
               <tbody>
                 {barang.map((r) => (
                   <tr key={r.key}>
-                    <td className={`${stTd} num text-subtle`}>{r.kode}</td>
-                    <td className={stTd}>
+                    <td className={`${stTd} num whitespace-nowrap text-subtle`}>{r.kode}</td>
+                    <td className={`${stTd} min-w-[200px]`}>
                       <span className="font-medium">{r.nama}</span>
                       {r.label ? <span className="block text-xs text-subtle">{r.label}</span> : null}
                     </td>
@@ -239,7 +239,7 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
       <StPanel
         title="Laporan Manajemen Stok"
         aside={
-          <Link href="/dashboard/stok" className="font-medium text-rose underline-offset-2 hover:underline">
+          <Link href="/dashboard/stok" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
             Buka menu Stok
           </Link>
         }

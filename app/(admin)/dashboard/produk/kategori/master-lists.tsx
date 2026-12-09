@@ -93,7 +93,7 @@ function MasterList({ table, title, noun }: { table: "categories" | "brands"; ti
 export function MasterLists() {
   return (
     <Shell>
-      <PageHead title="Kategori & brand" desc="Nonaktifkan bila tidak dipakai lagi. Data lama tetap tersimpan.">
+      <PageHead title="Kategori & Brand" desc="Nonaktifkan bila tidak dipakai lagi. Data lama tetap tersimpan.">
         <Link href="/dashboard/produk" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream">
           Kembali ke produk
         </Link>
