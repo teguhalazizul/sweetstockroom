@@ -21,6 +21,23 @@
 
   --radius-ui: 8px;
   --radius-tag: 6px;
+
+  /* Token desain Stitch (proyek "Sweet Stockroom POS Design System"). Dipakai halaman login. */
+  --color-brand: #1f2937;
+  --color-brand-hover: #27313f;
+  --color-rose: #e11d74;
+  --color-canvas: #f8f9fb;
+  --color-heading: #111827;
+  --color-subtle: #6b7280;
+  --color-hairline: #e5e7eb;
+  --color-outline: #8f95a1;
+  --color-danger: #dc2626;
+  --color-caution: #653e00;
+  --color-caution-bg: #fffede;
+
+  --radius-st: 10px;
+  --radius-st-md: 12px;
+  --radius-st-lg: 16px;
 }
 
 @layer base {
