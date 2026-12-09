@@ -107,9 +107,13 @@ export function ImportClient() {
 
   return (
     <Shell>
-      <PageHead title="Import Produk" desc="Dari file export Kasir Pintar (DATA_BARANG .xls/.xlsx) atau template Excel/CSV.">
-        <Link href="/dashboard/produk" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hover:bg-line/60">
-          Kembali ke produk
+      <PageHead
+        title="Import Data Barang atau Jasa"
+        crumbs={["Database", "Barang atau Jasa"]}
+        desc="Unggah file .xls, .xlsx, atau .csv dengan kolom sesuai template."
+      >
+        <Link href="/dashboard/produk" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hover:bg-cream">
+          Kembali ke Barang atau Jasa
         </Link>
         <Button onClick={() => downloadTemplate().catch((e) => toast.bad(errMsg(e)))}>
           <Download className="size-4" aria-hidden="true" />
@@ -152,7 +156,7 @@ export function ImportClient() {
             >
               <FileUp className="size-6 text-muted" aria-hidden="true" />
               <span className="text-sm font-medium">{parsing ? "Membaca file..." : fileName ? `Ganti file (${fileName})` : "Pilih file .xls, .xlsx, atau .csv"}</span>
-              <span className="text-xs text-muted">Baris petunjuk di file Kasir Pintar dilewati otomatis. Belum ada yang disimpan sampai Anda menekan Simpan.</span>
+              <span className="text-xs text-muted">Baris petunjuk di dalam file dilewati otomatis. Belum ada yang disimpan sampai Anda menekan Simpan.</span>
               <input type="file" accept=".xls,.xlsx,.csv" className="sr-only" disabled={parsing} onChange={(e) => onFile(e.target.files?.[0])} />
             </label>
             {parseError ? (
