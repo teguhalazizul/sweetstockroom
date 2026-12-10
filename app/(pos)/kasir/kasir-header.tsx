@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ShoppingCart, ReceiptText, HandCoins, Glasses, LayoutDashboard, LogOut } from "lucide-react";
+import { ShoppingCart, ReceiptText, Glasses, LayoutDashboard, LogOut } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { cx } from "@/components/ui";
 import { usePosData } from "@/lib/pos-data";
@@ -14,7 +14,6 @@ import type { Role } from "@/lib/types";
 
 const NAV = [
   { href: "/kasir", label: "Kasir", icon: ShoppingCart },
-  { href: "/kasir/pelunasan", label: "Pelunasan", icon: HandCoins },
   { href: "/kasir/riwayat", label: "Riwayat", icon: ReceiptText },
   { href: "/kasir/pesanan", label: "Pesanan", icon: Glasses },
 ];

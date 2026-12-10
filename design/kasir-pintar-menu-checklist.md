@@ -50,7 +50,7 @@ Tandai kolom **Pakai?** dengan `ya` / `tidak` / `nanti` (opsional, dikerjakan be
 |---|---|---|
 | Pemasukan & pengeluaran lain | ✅ `/dashboard/keuangan` | ya |
 | Hutang (ke supplier) | ✅ Pembelian (filter Hutang) + Laporan › Hutang | ya |
-| Piutang (pelanggan) + cicilan | ⬜ | ya |
+| Piutang (pelanggan) + cicilan | ❌ dihapus: transaksi wajib lunas, tanpa DP | tidak |
 
 ## Shift
 | Menu | Status repo | Pakai? |

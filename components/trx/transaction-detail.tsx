@@ -42,13 +42,11 @@ export function TransactionDetail({
   id,
   onClose,
   canCancel,
-  pelunasanHref,
   onChanged,
 }: {
   id: string | null;
   onClose: () => void;
   canCancel: boolean;
-  pelunasanHref?: string;
   onChanged?: () => void;
 }) {
   const [d, setD] = useState<Detail | null>(null);
@@ -219,14 +217,6 @@ export function TransactionDetail({
                   <MessageCircle className="size-4" aria-hidden="true" />
                   Kirim WhatsApp
                 </a>
-                {pelunasanHref && d.status === "selesai" && Number(d.sisa) > 0 ? (
-                  <Link
-                    href={`${pelunasanHref}?nota=${encodeURIComponent(d.no_nota)}`}
-                    className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] bg-ink px-4 text-sm font-medium text-white hover:bg-ink-soft"
-                  >
-                    Terima pelunasan
-                  </Link>
-                ) : null}
                 {canCancel && d.status === "selesai" ? (
                   <Button variant="danger" onClick={() => setCancelOpen(true)} className="sm:ml-auto">
                     Batalkan transaksi

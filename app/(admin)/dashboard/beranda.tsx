@@ -294,7 +294,7 @@ export function Beranda() {
 
       <BerandaReports from={from} to={to} periodText={periodText(p.dates.from, p.dates.to)} />
 
-      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel pelunasanHref="/kasir/pelunasan" onChanged={load} />
+      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel onChanged={load} />
     </main>
   );
 }

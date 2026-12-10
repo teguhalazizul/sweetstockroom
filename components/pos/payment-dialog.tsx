@@ -53,7 +53,7 @@ export function mergeDraft(lines: PayLine[], draft: Draft, methods: PaymentMetho
   return [...lines, { method_id: m.id, nama: m.nama, tipe: m.tipe, jumlah, diterima: m.tipe === "tunai" ? draft.amount : null, referensi: draft.ref.trim() }];
 }
 
-/** Form satu pembayaran + daftar split payment. Dipakai di kasir dan pelunasan. */
+/** Form satu pembayaran + daftar split payment. */
 export function PaymentForm({
   methods,
   tagihan,
@@ -206,11 +206,10 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
   async function submit(adminPin?: string) {
     if (submitting.current) return; // cegah klik ganda (AC-06)
     setError(null);
-    if (sisa > 0 && !pos.customer) {
-      setError("Pembayaran sebagian (DP) wajib memilih pelanggan. Tutup jendela ini lalu pilih pelanggan.");
+    if (sisa > 0) {
+      setError(`Pembayaran belum lunas. Kurang ${rp(sisa)}.`);
       return;
     }
-    if (paid === 0 && totals.total > 0 && !window.confirm("Belum ada pembayaran. Simpan seluruh tagihan sebagai piutang?")) return;
     if (needPin && !adminPin) {
       setPinOpen(true);
       return;
@@ -277,11 +276,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
           <CheckCircle2 className="size-10 text-ok" aria-hidden="true" />
           <p className="num text-sm text-muted">{result.no_nota}</p>
           <p className="num text-2xl font-bold">{rp(result.total)}</p>
-          {result.sisa > 0 ? (
-            <p className="rounded-[var(--radius-ui)] bg-warn-bg px-3 py-1.5 text-sm font-medium text-warn">
-              Sisa tagihan {rp(result.sisa)} (Belum Lunas)
-            </p>
-          ) : result.kembalian > 0 ? (
+          {result.kembalian > 0 ? (
             <p className="text-lg font-semibold text-ok">Kembalian {rp(result.kembalian)}</p>
           ) : (
             <p className="text-sm text-ok">Lunas</p>
@@ -329,7 +324,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
           <>
             <Button onClick={onClose}>Kembali</Button>
             <Button variant="accent" onClick={() => submit(pin || undefined)} loading={busy} className="min-w-48">
-              {sisa > 0 && paid > 0 ? "Simpan DP & Cetak Struk" : "Simpan & Cetak Struk"}
+              Simpan & Cetak Struk
             </Button>
           </>
         }
@@ -350,11 +345,6 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
         </div>
         {pos.customer ? <p className="mb-3 text-sm">Pelanggan: {pos.customer.nama}</p> : null}
         <PaymentForm methods={methods} tagihan={totals.total} lines={lines} setLines={setLines} draft={draft} setDraft={setDraft} />
-        {sisa > 0 && paid > 0 ? (
-          <p className="mt-3 rounded-[var(--radius-ui)] bg-warn-bg px-3 py-2 text-sm text-warn">
-            Pembayaran sebagian (DP). Sisa {rp(sisa)} dicatat sebagai piutang, status Belum Lunas.
-          </p>
-        ) : null}
         {error ? (
           <p role="alert" className="mt-3 rounded-[var(--radius-ui)] bg-bad-bg px-3 py-2 text-sm text-bad">
             {error}

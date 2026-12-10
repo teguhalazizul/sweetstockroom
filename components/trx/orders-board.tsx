@@ -23,7 +23,7 @@ type Order = {
 
 const COLS: Order["status"][] = ["diproses", "siap", "selesai", "batal"];
 
-export function OrdersBoard({ canCancel, pelunasanHref }: { canCancel: boolean; pelunasanHref: string }) {
+export function OrdersBoard({ canCancel }: { canCancel: boolean }) {
   const [rows, setRows] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -103,18 +103,9 @@ export function OrdersBoard({ canCancel, pelunasanHref }: { canCancel: boolean; 
                           </Button>
                         ) : null}
                         {o.status === "siap" ? (
-                          unpaid ? (
-                            <a
-                              href={`${pelunasanHref}?nota=${encodeURIComponent(o.transactions.no_nota)}`}
-                              className="inline-flex min-h-10 items-center rounded-[var(--radius-ui)] bg-ink px-3 text-sm font-medium text-white hover:bg-ink-soft"
-                            >
-                              Terima pelunasan dulu
-                            </a>
-                          ) : (
-                            <Button variant="primary" className="min-h-10" loading={busy === o.id} onClick={() => move(o, "selesai")}>
-                              Tandai selesai
-                            </Button>
-                          )
+                          <Button variant="primary" className="min-h-10" loading={busy === o.id} onClick={() => move(o, "selesai")}>
+                            Tandai selesai
+                          </Button>
                         ) : null}
                         {o.status === "siap" ? (
                           <Button className="min-h-10" onClick={() => move(o, "diproses")} disabled={busy === o.id}>
@@ -141,7 +132,7 @@ export function OrdersBoard({ canCancel, pelunasanHref }: { canCancel: boolean; 
           })}
         </div>
       </DataState>
-      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel={canCancel} pelunasanHref={pelunasanHref} onChanged={load} />
+      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel={canCancel} onChanged={load} />
     </>
   );
 }

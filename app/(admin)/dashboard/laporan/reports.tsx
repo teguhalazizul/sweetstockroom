@@ -366,7 +366,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
       >
         {body}
       </DataState>
-      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel pelunasanHref="/kasir/pelunasan" onChanged={load} />
+      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel onChanged={load} />
     </Shell>
   );
 }

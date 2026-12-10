@@ -8,7 +8,7 @@ export default function PesananPage() {
   return (
     <Shell>
       <PageHead title="Pesanan Kacamata" desc="Pesanan dari transaksi kasir. Geser status sesuai progres lab." />
-      <OrdersBoard canCancel pelunasanHref="/kasir/pelunasan" />
+      <OrdersBoard canCancel />
     </Shell>
   );
 }
