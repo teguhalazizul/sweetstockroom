@@ -32,7 +32,7 @@ const neg = (n: number) => (n < 0 ? `-${rp(-n)}` : rp(n));
  * Penjualan & HPP dari kasir. Bawaan (basis kas): pemasukan dihitung saat uang diterima; pembayaran sebagian
  * dan pelunasan piutang masuk di tanggal pembayarannya, dengan HPP sebanding porsi yang dibayar.
  * "Tampilkan pemasukan sebelum piutang dibayar": seluruh nilai transaksi masuk di tanggal transaksi.
- * Pemasukan & pengeluaran lain dari Transaksi > Keuangan (cash_entries).
+ * Pemasukan & pengeluaran lain dari Database > Keuangan (cash_entries).
  */
 export function LabaRugi() {
   const p = usePeriod("hari_ini");
@@ -278,7 +278,7 @@ export function LabaRugi() {
             <p>
               <strong>Pemasukan dan Pengeluaran Lain</strong> diambil dari{" "}
               <Link href="/dashboard/keuangan" className="font-medium text-rose underline-offset-2 hover:underline">
-                Transaksi &gt; Keuangan
+                Database &gt; Keuangan
               </Link>
               . Pembelian barang ke supplier tidak dihitung sebagai pengeluaran di sini; biayanya masuk lewat HPP saat barang terjual.
             </p>

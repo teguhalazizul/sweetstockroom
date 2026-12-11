@@ -27,7 +27,7 @@ type Entry = { id: string; purchaseId: string; no: string; tanggal: string; supp
 
 const angka = (n: number) => new Intl.NumberFormat("id-ID").format(Math.round(n));
 
-/** Laporan > Pembelian: rincian barang dari pembelian ke supplier (Transaksi > Pembelian) yang tidak dibatalkan */
+/** Laporan > Pembelian: rincian barang dari pembelian ke supplier (Database > Pembelian) yang tidak dibatalkan */
 export function Pembelian() {
   const p = usePeriod("bulan_ini");
   const { from, to } = p.dates;
@@ -146,7 +146,7 @@ export function Pembelian() {
           <p className="text-xs leading-5 text-muted">
             Sumber data:{" "}
             <Link href="/dashboard/pembelian" className="font-medium text-rose underline-offset-2 hover:underline">
-              Transaksi &gt; Pembelian
+              Database &gt; Pembelian
             </Link>
             . Pembelian yang dibatalkan tidak dihitung.
           </p>
@@ -179,7 +179,7 @@ export function Pembelian() {
           empty={!list.length}
           onRetry={load}
           emptyTitle={entries.length ? "Tidak ada data yang cocok" : "Belum ada pembelian di periode ini"}
-          emptyText={entries.length ? "Ubah pencarian atau pilihan supplier." : "Catat pembelian ke supplier lewat Transaksi > Pembelian, atau pilih periode lain."}
+          emptyText={entries.length ? "Ubah pencarian atau pilihan supplier." : "Catat pembelian ke supplier lewat Database > Pembelian, atau pilih periode lain."}
         >
           <div className="min-w-0 overflow-x-auto border-t border-line">
             <table className="w-full min-w-[960px] border-separate border-spacing-0 text-sm">

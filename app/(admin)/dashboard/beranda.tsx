@@ -245,7 +245,7 @@ export function Beranda() {
             <StPanel
               title="Transaksi Terbaru"
               aside={
-                <Link href="/dashboard/transaksi" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
+                <Link href="/dashboard/laporan?tab=transaksi" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
                   Semua transaksi
                 </Link>
               }

@@ -102,7 +102,7 @@ export function PurchaseForm() {
 
   return (
     <Shell>
-      <PageHead title="Tambah Pembelian" crumbs={["Transaksi", "Pembelian"]} />
+      <PageHead title="Tambah Pembelian" crumbs={["Database", "Pembelian"]} />
       <form onSubmit={submit} className="flex flex-col gap-4">
         <section aria-label="Data pembelian" className="grid gap-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5">

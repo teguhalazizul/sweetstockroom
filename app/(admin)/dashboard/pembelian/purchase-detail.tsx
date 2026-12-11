@@ -266,7 +266,7 @@ function BatalForm({ d, onCancel, onDone }: { d: Detail; onCancel: () => void; o
       </p>
       {d.dibayar > 0 ? (
         <p className="rounded-[var(--radius-st)] bg-[#fff1d6] px-3 py-2 text-sm text-[#653e00]">
-          Sudah dibayar {rp(d.dibayar)} ke supplier. Bila uangnya dikembalikan, catat di Transaksi › Keuangan sebagai pemasukan.
+          Sudah dibayar {rp(d.dibayar)} ke supplier. Bila uangnya dikembalikan, catat di Database › Keuangan sebagai pemasukan.
         </p>
       ) : null}
       <div className="flex flex-col gap-1.5">

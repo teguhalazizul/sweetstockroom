@@ -106,7 +106,7 @@ export function PurchaseList({ initialFilter, openId }: { initialFilter: string;
 
   return (
     <Shell>
-      <PageHead title="Pembelian" crumbs={["Transaksi"]}>
+      <PageHead title="Pembelian" crumbs={["Database"]}>
         {hutangMode ? null : <PeriodFilter p={p} />}
       </PageHead>
 

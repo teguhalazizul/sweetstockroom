@@ -7,7 +7,6 @@ import {
   LayoutGrid,
   Database,
   Glasses,
-  ReceiptText,
   BarChart3,
   Store,
   Settings,
@@ -56,18 +55,11 @@ const MENU: Item[] = [
         ],
       },
       { label: "Stok Opname", href: "/dashboard/stok-opname" },
-    ],
-  },
-  { label: "Pesanan Kacamata", href: "/dashboard/pesanan", icon: Glasses },
-  {
-    label: "Transaksi",
-    icon: ReceiptText,
-    children: [
-      { label: "Penjualan", href: "/dashboard/transaksi" },
       { label: "Pembelian", href: "/dashboard/pembelian" },
       { label: "Keuangan", href: "/dashboard/keuangan" },
     ],
   },
+  { label: "Pesanan Kacamata", href: "/dashboard/pesanan", icon: Glasses },
   {
     label: "Laporan",
     icon: BarChart3,

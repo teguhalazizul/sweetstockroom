@@ -79,7 +79,7 @@ export function CashList() {
 
   return (
     <Shell>
-      <PageHead title="Keuangan" crumbs={["Transaksi"]} desc="Pemasukan dan pengeluaran di luar penjualan dan pembelian barang">
+      <PageHead title="Keuangan" crumbs={["Database"]} desc="Pemasukan dan pengeluaran di luar penjualan dan pembelian barang">
         <PeriodFilter p={p} />
       </PageHead>
 

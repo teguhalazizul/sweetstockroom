@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { TransactionList } from "./transaction-list";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Transaksi" };
-
+/** Menu Transaksi dihapus: daftar nota ada di Laporan > Penjualan > Data Transaksi */
 export default function TransaksiPage() {
-  return <TransactionList />;
+  redirect("/dashboard/laporan?tab=transaksi");
 }
