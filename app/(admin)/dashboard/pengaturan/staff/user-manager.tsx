@@ -35,7 +35,7 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
 
   return (
     <Shell>
-      <PageHead title="User" desc="Owner dan Admin mengelola akun. Admin tidak bisa mengubah akun Owner.">
+      <PageHead title="Data Staff" crumbs={["Pengaturan", "Manajemen Staff"]} desc="Owner dan Admin mengelola akun staff. Admin tidak bisa mengubah akun Owner.">
         <Button variant="primary" onClick={() => setCreate(true)} disabled={!hasServiceKey}>
           Tambah user
         </Button>

@@ -10,7 +10,6 @@ import {
   ReceiptText,
   BarChart3,
   Store,
-  UserCog,
   Settings,
   Monitor,
   LogOut,
@@ -118,8 +117,36 @@ const MENU: Item[] = [
       { label: "Pengaturan Cabang", href: "/dashboard/cabang/pengaturan" },
     ],
   },
-  { label: "User", href: "/dashboard/user", icon: UserCog },
-  { label: "Pengaturan", href: "/dashboard/pengaturan", icon: Settings },
+  {
+    label: "Pengaturan",
+    icon: Settings,
+    children: [
+      { label: "Profil", href: "/dashboard/pengaturan?tab=profil" },
+      {
+        label: "Toko",
+        children: [
+          { label: "Toko Fisik", href: "/dashboard/pengaturan?tab=toko" },
+          { label: "Struk", href: "/dashboard/pengaturan?tab=struk" },
+          { label: "Sistem", href: "/dashboard/pengaturan?tab=sistem" },
+        ],
+      },
+      {
+        label: "Pembayaran",
+        children: [
+          { label: "Metode Pembayaran", href: "/dashboard/pengaturan?tab=metode" },
+          { label: "Batas Diskon", href: "/dashboard/pengaturan?tab=diskon" },
+        ],
+      },
+      {
+        label: "Manajemen Staff",
+        children: [
+          { label: "Data Staff", href: "/dashboard/pengaturan/staff" },
+          { label: "Shift Kasir", href: "/dashboard/pengaturan?tab=shift" },
+          { label: "Absensi Staff", soon: true },
+        ],
+      },
+    ],
+  },
 ];
 
 const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", kasir: "Kasir" };
@@ -129,6 +156,7 @@ const isGroup = (i: Item): i is Group => "children" in i;
 /** Nilai query bawaan halaman, mis. /dashboard/laporan tanpa ?tab membuka laporan penjualan harian */
 const DEFAULT_QUERY: Record<string, Record<string, string>> = {
   "/dashboard/laporan": { tab: "penjualan" },
+  "/dashboard/pengaturan": { tab: "toko" },
 };
 
 /** Skor kecocokan href dengan URL sekarang; href terpanjang yang cocok jadi menu aktif. */

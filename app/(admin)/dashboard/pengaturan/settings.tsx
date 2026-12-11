@@ -1,27 +1,38 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Upload } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { uploadPhoto } from "@/lib/image";
 import { fmtDateTime, normalizeWa, rp, waDisplay } from "@/lib/format";
-import type { PaymentMethod, StoreSettings, Voucher } from "@/lib/types";
+import type { PaymentMethod, Role, StoreSettings, Voucher } from "@/lib/types";
 import { Button, Card, DataState, Dialog, ErrorState, Field, Input, LoadingRows, MoneyInput, Segmented, Select, Tag, Textarea, Toggle, cx, toast, td, tdR, th, thR, Table } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
 
-const TABS = [
-  { value: "toko", label: "Toko" },
-  { value: "struk", label: "Struk" },
-  { value: "kasir", label: "Kasir" },
-  { value: "metode", label: "Metode pembayaran" },
-  { value: "voucher", label: "Voucher" },
-  { value: "sistem", label: "Sistem" },
+/** Bagian pengaturan; setiap bagian punya submenu sendiri di sidebar (?tab=...) */
+const SECTIONS = [
+  { value: "profil", label: "Profil", crumbs: ["Pengaturan"] },
+  { value: "toko", label: "Toko Fisik", crumbs: ["Pengaturan", "Toko"] },
+  { value: "struk", label: "Struk", crumbs: ["Pengaturan", "Toko"] },
+  { value: "sistem", label: "Sistem", crumbs: ["Pengaturan", "Toko"] },
+  { value: "metode", label: "Metode Pembayaran", crumbs: ["Pengaturan", "Pembayaran"] },
+  { value: "diskon", label: "Batas Diskon", crumbs: ["Pengaturan", "Pembayaran"] },
+  // Voucher dibuka dari Database > Diskon, Pajak, & Biaya > Diskon
+  { value: "voucher", label: "Diskon", crumbs: ["Database", "Diskon, Pajak, & Biaya"] },
+  { value: "shift", label: "Shift Kasir", crumbs: ["Pengaturan", "Manajemen Staff"] },
 ] as const;
-type Tab = (typeof TABS)[number]["value"];
+type Tab = (typeof SECTIONS)[number]["value"];
+/** Tautan lama: ?tab=kasir dulu berisi batas diskon, shift, dan PIN */
+const ALIAS: Record<string, Tab> = { kasir: "diskon" };
+const toTab = (v: string | null): Tab | null => (v ? (ALIAS[v] ?? SECTIONS.find((t) => t.value === v)?.value ?? null) : null);
 
 export function Settings({ initialTab }: { initialTab: string }) {
-  const [tab, setTab] = useState<Tab>((TABS.find((t) => t.value === initialTab)?.value ?? "toko") as Tab);
+  // Sidebar berpindah bagian lewat ?tab=, jadi bagian aktif selalu dibaca dari URL
+  const tab = toTab(useSearchParams().get("tab")) ?? toTab(initialTab) ?? "toko";
+  const sec = SECTIONS.find((t) => t.value === tab)!;
   const [s, setS] = useState<StoreSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,18 +46,18 @@ export function Settings({ initialTab }: { initialTab: string }) {
     void load();
   }, []);
 
-  function changeTab(t: Tab) {
-    setTab(t);
-    window.history.replaceState(null, "", `?tab=${t}`);
-  }
-
   return (
     <Shell>
-      <PageHead title="Pengaturan" />
-      <div className="mb-4 overflow-x-auto">
-        <Segmented label="Bagian pengaturan" value={tab} onChange={changeTab} options={[...TABS]} />
-      </div>
-      {error ? (
+      <PageHead title={sec.label} crumbs={[...sec.crumbs]} />
+      {tab === "profil" ? (
+        <ProfileTab />
+      ) : tab === "metode" ? (
+        <MethodsTab />
+      ) : tab === "voucher" ? (
+        <VouchersTab />
+      ) : tab === "sistem" ? (
+        <SystemTab />
+      ) : error ? (
         <ErrorState message={error} onRetry={load} />
       ) : !s ? (
         <LoadingRows rows={4} />
@@ -54,14 +65,10 @@ export function Settings({ initialTab }: { initialTab: string }) {
         <StoreTab s={s} onSaved={setS} />
       ) : tab === "struk" ? (
         <ReceiptTab s={s} onSaved={setS} />
-      ) : tab === "kasir" ? (
-        <CashierTab s={s} onSaved={setS} />
-      ) : tab === "metode" ? (
-        <MethodsTab />
-      ) : tab === "voucher" ? (
-        <VouchersTab />
+      ) : tab === "diskon" ? (
+        <DiscountTab s={s} onSaved={setS} />
       ) : (
-        <SystemTab />
+        <ShiftTab s={s} onSaved={setS} />
       )}
     </Shell>
   );
@@ -218,22 +225,9 @@ function ReceiptTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettin
   );
 }
 
-function CashierTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings) => void }) {
+function DiscountTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings) => void }) {
   const [batas, setBatas] = useState(String(Number(s.batas_diskon)));
   const [busy, setBusy] = useState(false);
-  const [pin, setPin] = useState("");
-  const [pin2, setPin2] = useState("");
-  const [pinBusy, setPinBusy] = useState(false);
-  const [hasPin, setHasPin] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    const sb = supabaseBrowser();
-    void sb.auth.getUser().then(async ({ data }) => {
-      if (!data.user) return;
-      const { data: p } = await sb.from("profiles").select("pin_hash").eq("id", data.user.id).single();
-      setHasPin(!!p?.pin_hash);
-    });
-  }, []);
 
   async function saveBatas() {
     const n = Number(batas.replace(",", "."));
@@ -249,6 +243,21 @@ function CashierTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettin
     }
   }
 
+  return (
+    <Card title="Batas diskon kasir" className="max-w-2xl">
+      <div className="flex flex-col gap-4">
+        <Field label="Batas diskon (%)" htmlFor="k-batas" hint="Diskon di atas batas ini butuh PIN persetujuan Owner atau Admin. PIN diatur di menu Profil.">
+          <div className="flex gap-2">
+            <Input id="k-batas" inputMode="decimal" className="num w-28" value={batas} onChange={(e) => setBatas(e.target.value)} />
+            <Button onClick={saveBatas} loading={busy}>Simpan</Button>
+          </div>
+        </Field>
+      </div>
+    </Card>
+  );
+}
+
+function ShiftTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings) => void }) {
   async function toggleShift(v: boolean) {
     try {
       onSaved(await saveSettings({ shift_aktif: v }));
@@ -256,6 +265,77 @@ function CashierTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettin
     } catch (err) {
       toast.bad(errMsg(err));
     }
+  }
+  return (
+    <Card title="Shift kasir" className="max-w-2xl">
+      <div className="flex flex-col gap-4">
+        <Toggle checked={s.shift_aktif} onChange={toggleShift} label="Wajib buka shift" description="Kasir mengisi kas awal sebelum transaksi dan menutup shift dengan hitung uang laci." />
+        <p className="text-sm text-muted">
+          Rekap setiap shift ada di{" "}
+          <Link href="/dashboard/laporan?tab=shift" className="font-medium text-rose underline-offset-2 hover:underline">
+            Laporan &gt; Shift Kasir
+          </Link>
+          .
+        </p>
+      </div>
+    </Card>
+  );
+}
+
+const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", kasir: "Kasir" };
+
+/** Akun yang sedang masuk: nama, password, dan PIN persetujuan */
+function ProfileTab() {
+  const [me, setMe] = useState<{ id: string; nama: string; email: string; role: Role } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [nama, setNama] = useState("");
+  const [namaBusy, setNamaBusy] = useState(false);
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pin, setPin] = useState("");
+  const [pin2, setPin2] = useState("");
+  const [pinBusy, setPinBusy] = useState(false);
+  const [hasPin, setHasPin] = useState(false);
+
+  async function load() {
+    setError(null);
+    const sb = supabaseBrowser();
+    const { data } = await sb.auth.getUser();
+    if (!data.user) return setError("Sesi berakhir. Silakan masuk lagi.");
+    const { data: p, error } = await sb.from("profiles").select("id,nama,email,role,pin_hash").eq("id", data.user.id).single();
+    if (error) return setError(errMsg(error));
+    setMe({ id: p.id, nama: p.nama, email: p.email ?? data.user.email ?? "", role: p.role as Role });
+    setNama(p.nama);
+    setHasPin(!!p.pin_hash);
+  }
+  useEffect(() => {
+    void load();
+  }, []);
+
+  async function saveNama(e: React.FormEvent) {
+    e.preventDefault();
+    if (!me) return;
+    if (!nama.trim()) return toast.bad("Nama wajib diisi.");
+    setNamaBusy(true);
+    const { error } = await supabaseBrowser().rpc("update_user", { p_id: me.id, p_nama: nama.trim(), p_role: me.role, p_aktif: true });
+    setNamaBusy(false);
+    if (error) return toast.bad(errMsg(error));
+    setMe({ ...me, nama: nama.trim() });
+    toast.ok("Nama disimpan. Muat ulang halaman untuk melihatnya di sidebar.");
+  }
+
+  async function savePassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (pw.length < 8) return toast.bad("Password minimal 8 karakter.");
+    if (pw !== pw2) return toast.bad("Konfirmasi password tidak sama.");
+    setPwBusy(true);
+    const { error } = await supabaseBrowser().auth.updateUser({ password: pw });
+    setPwBusy(false);
+    if (error) return toast.bad(errMsg(error));
+    setPw("");
+    setPw2("");
+    toast.ok("Password diganti.");
   }
 
   async function savePin(e: React.FormEvent) {
@@ -272,23 +352,45 @@ function CashierTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettin
     toast.ok("PIN persetujuan disimpan.");
   }
 
+  if (error) return <ErrorState message={error} onRetry={load} />;
+  if (!me) return <LoadingRows rows={4} />;
+
   return (
-    <div className="grid max-w-3xl gap-4 md:grid-cols-2">
-      <Card title="Diskon & shift">
-        <div className="flex flex-col gap-4">
-          <Field label="Batas diskon kasir (%)" htmlFor="k-batas" hint="Diskon di atas batas ini butuh PIN Owner/Admin.">
-            <div className="flex gap-2">
-              <Input id="k-batas" inputMode="decimal" className="num w-28" value={batas} onChange={(e) => setBatas(e.target.value)} />
-              <Button onClick={saveBatas} loading={busy}>Simpan</Button>
-            </div>
+    <div className="grid max-w-4xl gap-4 md:grid-cols-2">
+      <Card title="Data akun" className="md:col-span-2">
+        <form onSubmit={saveNama} className="grid gap-4 sm:grid-cols-2">
+          <Field label="Nama" htmlFor="p-nama">
+            <Input id="p-nama" value={nama} onChange={(e) => setNama(e.target.value)} autoComplete="name" />
           </Field>
-          <Toggle checked={s.shift_aktif} onChange={toggleShift} label="Wajib buka shift" description="Kasir mengisi kas awal sebelum transaksi dan menutup shift dengan hitung uang laci." />
-        </div>
+          <Field label="Email" htmlFor="p-email" hint="Email dipakai untuk masuk dan tidak bisa diubah di sini.">
+            <Input id="p-email" value={me.email} readOnly className="bg-cream text-muted" />
+          </Field>
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+            <span className="text-sm text-muted">Role:</span>
+            <Tag tone={me.role === "owner" ? "ink" : "neutral"}>{ROLE_LABEL[me.role]}</Tag>
+            <Button type="submit" variant="primary" loading={namaBusy} className="ml-auto">
+              Simpan Nama
+            </Button>
+          </div>
+        </form>
       </Card>
-      <Card title="PIN persetujuan saya">
+      <Card title="Ganti password">
+        <form onSubmit={savePassword} className="flex flex-col gap-4">
+          <Field label="Password baru" htmlFor="p-pw" hint="Minimal 8 karakter.">
+            <Input id="p-pw" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+          </Field>
+          <Field label="Ulangi password" htmlFor="p-pw2">
+            <Input id="p-pw2" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+          </Field>
+          <div>
+            <Button type="submit" variant="primary" loading={pwBusy}>Simpan Password</Button>
+          </div>
+        </form>
+      </Card>
+      <Card title="PIN persetujuan">
         <form onSubmit={savePin} className="flex flex-col gap-4">
           <p className="text-sm text-muted">
-            Dipakai saat kasir memberi diskon melebihi batas. {hasPin === null ? "" : hasPin ? "PIN Anda sudah diatur; isi untuk menggantinya." : "Anda belum punya PIN."}
+            Dipakai saat kasir memberi diskon melebihi batas. {hasPin ? "PIN Anda sudah diatur; isi untuk menggantinya." : "Anda belum punya PIN."}
           </p>
           <Field label="PIN baru (6 digit)" htmlFor="k-pin">
             <Input id="k-pin" type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" className="num" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
