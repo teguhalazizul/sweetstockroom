@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { LabaKotor } from "./laba-kotor";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Laba Kotor" };
-
+/** Laba Kotor digabung ke Laporan Laba Rugi */
 export default function LabaKotorPage() {
-  return <LabaKotor />;
+  redirect("/dashboard/laporan/laba-rugi");
 }

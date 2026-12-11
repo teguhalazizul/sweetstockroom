@@ -72,8 +72,7 @@ const MENU: Item[] = [
     label: "Laporan",
     icon: BarChart3,
     children: [
-      { label: "Laba Kotor", href: "/dashboard/laporan/laba-kotor" },
-      { label: "Laba Rugi", href: "/dashboard/laporan?tab=labarugi" },
+      { label: "Laba Rugi", href: "/dashboard/laporan/laba-rugi" },
       {
         label: "Penjualan",
         children: [

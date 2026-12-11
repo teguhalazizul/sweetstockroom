@@ -8,32 +8,38 @@ import { errMsg } from "@/lib/errors";
 import { fmtDate, rp } from "@/lib/format";
 import { DataState, cx, toast } from "@/components/ui";
 import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page-head";
-import { StInfoTip, StPagination, StSortTh, stBtnOutline, stBtnPrimary, stDataTd, type SortState } from "@/components/dash/st";
+import { StPagination, StSortTh, stBtnOutline, stBtnPrimary, stDataTd, type SortState } from "@/components/dash/st";
 import { TransactionDetail } from "@/components/trx/transaction-detail";
 
 type Items = { qty: number; total: number; transaction_item_costs: { harga_beli: number } | null }[];
 type Trx = { id: string; no_nota: string; created_at: string; total: number; sisa: number; status: string; transaction_items: Items };
 type Pay = { id: string; jenis: "bayar" | "pelunasan" | "refund"; jumlah: number; created_at: string; transactions: Trx };
+type Cash = { id: string; tanggal: string; jenis: "masuk" | "keluar"; kategori: string; nominal: number; catatan: string | null };
 
-type Kategori = "Penjualan" | "Pelunasan Piutang" | "Refund";
-type Row = { id: string; trxId: string; waktu: string; kategori: Kategori; nominal: number; hpp: number; nota: string; belumLunas: boolean };
-type SortKey = "waktu" | "kategori" | "nominal" | "hpp" | "nota";
+type Kategori = "Penjualan" | "Pelunasan Piutang" | "Refund" | "Pemasukan Lain" | "Pengeluaran Lain";
+/** Satu baris rincian: pembayaran/transaksi kasir, atau catatan Keuangan (trxId null) */
+type Row = { id: string; trxId: string | null; waktu: string; kategori: Kategori; nominal: number; hpp: number; catatan: string; belumLunas: boolean };
+type SortKey = "waktu" | "kategori" | "nominal" | "hpp" | "catatan";
 
-const KATEGORI: Kategori[] = ["Penjualan", "Pelunasan Piutang", "Refund"];
+const KATEGORI: Kategori[] = ["Penjualan", "Pelunasan Piutang", "Refund", "Pemasukan Lain", "Pengeluaran Lain"];
+const PENJUALAN = new Set<Kategori>(["Penjualan", "Pelunasan Piutang", "Refund"]);
 const hppOf = (items: Items) => items.reduce((s, i) => s + Number(i.transaction_item_costs?.harga_beli ?? 0) * i.qty, 0);
 const angka = (n: number) => new Intl.NumberFormat("id-ID").format(Math.round(n));
+const neg = (n: number) => (n < 0 ? `-${rp(-n)}` : rp(n));
 
 /**
- * Laporan Laba Kotor.
- * Bawaan (basis kas): pemasukan dihitung saat uang diterima. Pembayaran sebagian dan pelunasan piutang
- * masuk di tanggal pembayarannya, dengan HPP sebanding porsi yang dibayar.
+ * Laporan Laba Rugi.
+ * Penjualan & HPP dari kasir. Bawaan (basis kas): pemasukan dihitung saat uang diterima; pembayaran sebagian
+ * dan pelunasan piutang masuk di tanggal pembayarannya, dengan HPP sebanding porsi yang dibayar.
  * "Tampilkan pemasukan sebelum piutang dibayar": seluruh nilai transaksi masuk di tanggal transaksi.
+ * Pemasukan & pengeluaran lain dari Transaksi > Keuangan (cash_entries).
  */
-export function LabaKotor() {
+export function LabaRugi() {
   const p = usePeriod("hari_ini");
   const { from, to } = p.range;
   const [akrual, setAkrual] = useState(false);
   const [rows, setRows] = useState<Row[]>([]);
+  const [hargaKosong, setHargaKosong] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pilih, setPilih] = useState<Set<Kategori>>(new Set(KATEGORI));
@@ -67,7 +73,7 @@ export function LabaKotor() {
       const data = (res.data ?? []) as unknown[];
       if (akrual) {
         for (const t of data as Trx[]) {
-          out.push({ id: t.id, trxId: t.id, waktu: t.created_at, kategori: "Penjualan", nominal: Number(t.total), hpp: hppOf(t.transaction_items), nota: t.no_nota, belumLunas: Number(t.sisa) > 0 });
+          out.push({ id: t.id, trxId: t.id, waktu: t.created_at, kategori: "Penjualan", nominal: Number(t.total), hpp: hppOf(t.transaction_items), catatan: t.no_nota, belumLunas: Number(t.sisa) > 0 });
         }
       } else {
         for (const pay of data as Pay[]) {
@@ -81,13 +87,36 @@ export function LabaKotor() {
             kategori: pay.jenis === "pelunasan" ? "Pelunasan Piutang" : pay.jenis === "refund" ? "Refund" : "Penjualan",
             nominal,
             hpp: total > 0 ? (hppOf(t.transaction_items) * nominal) / total : 0,
-            nota: t.no_nota,
+            catatan: t.no_nota,
             belumLunas: Number(t.sisa) > 0,
           });
         }
       }
       if (data.length < 1000) break;
     }
+
+    const [cash, sum] = await Promise.all([
+      sb.from("cash_entries").select("id,tanggal,jenis,kategori,nominal,catatan").gte("tanggal", p.dates.from).lte("tanggal", p.dates.to).order("tanggal").limit(10000),
+      sb.rpc("report_summary", { p_from: from, p_to: to }),
+    ]);
+    if (cash.error) {
+      setLoading(false);
+      return setError(errMsg(cash.error));
+    }
+    for (const c of (cash.data ?? []) as Cash[]) {
+      const n = Number(c.nominal);
+      out.push({
+        id: `kas-${c.id}`,
+        trxId: null,
+        waktu: c.tanggal,
+        kategori: c.jenis === "masuk" ? "Pemasukan Lain" : "Pengeluaran Lain",
+        nominal: c.jenis === "masuk" ? n : -n,
+        hpp: 0,
+        catatan: [c.kategori, c.catatan].filter(Boolean).join(": "),
+        belumLunas: false,
+      });
+    }
+    setHargaKosong(Number((sum.data as { harga_beli_kosong?: number } | null)?.harga_beli_kosong ?? 0));
     setRows(out);
     setLoading(false);
   }
@@ -96,16 +125,32 @@ export function LabaKotor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to, akrual]);
 
-  const penjualan = rows.reduce((s, r) => s + r.nominal, 0);
-  const hpp = rows.reduce((s, r) => s + r.hpp, 0);
-  const laba = penjualan - hpp;
-  const margin = penjualan > 0 ? `${((laba / penjualan) * 100).toFixed(1).replace(".", ",")}%` : "-";
+  const jual = rows.filter((r) => PENJUALAN.has(r.kategori));
+  const penjualan = jual.reduce((s, r) => s + r.nominal, 0);
+  const hpp = jual.reduce((s, r) => s + r.hpp, 0);
+  const labaKotor = penjualan - hpp;
+  const pemasukanLain = rows.filter((r) => r.kategori === "Pemasukan Lain").reduce((s, r) => s + r.nominal, 0);
+  const pengeluaranLain = -rows.filter((r) => r.kategori === "Pengeluaran Lain").reduce((s, r) => s + r.nominal, 0);
+  const totalPemasukan = penjualan + pemasukanLain;
+  const totalPengeluaran = hpp + pengeluaranLain;
+  const labaBersih = totalPemasukan - totalPengeluaran;
+  const margin = penjualan > 0 ? `${((labaKotor / penjualan) * 100).toFixed(1).replace(".", ",")}%` : "-";
   const adaKategori = KATEGORI.filter((k) => rows.some((r) => r.kategori === k) || k === "Penjualan");
+
+  // Rincian pemasukan/pengeluaran lain per kategori Keuangan
+  const perKategori = (k: Kategori) => {
+    const m = new Map<string, number>();
+    for (const r of rows.filter((x) => x.kategori === k)) {
+      const nama = r.catatan.split(": ")[0];
+      m.set(nama, (m.get(nama) ?? 0) + Math.abs(r.nominal));
+    }
+    return [...m].sort((a, b) => b[1] - a[1]);
+  };
 
   const filtered = useMemo(() => {
     const list = rows.filter((r) => pilih.has(r.kategori));
     const val = (r: Row): string | number =>
-      sort.key === "waktu" ? r.waktu : sort.key === "kategori" ? r.kategori : sort.key === "nominal" ? r.nominal : sort.key === "hpp" ? r.hpp : r.nota;
+      sort.key === "waktu" ? r.waktu : sort.key === "kategori" ? r.kategori : sort.key === "nominal" ? r.nominal : sort.key === "hpp" ? r.hpp : r.catatan;
     return [...list].sort((a, b) => {
       const x = val(a);
       const y = val(b);
@@ -123,20 +168,25 @@ export function LabaKotor() {
     try {
       const XLSX = await import("xlsx");
       const ringkas = [
-        ["Laporan Laba Kotor", periode],
+        ["Laporan Laba Rugi", periode],
         ["Basis", akrual ? "Pemasukan dihitung saat transaksi (termasuk piutang)" : "Pemasukan dihitung saat dibayar"],
         [],
         ["Penjualan", Math.round(penjualan)],
+        ["Pemasukan Lain", Math.round(pemasukanLain)],
+        ["Total Pemasukan", Math.round(totalPemasukan)],
         ["Harga Pokok Penjualan", Math.round(hpp)],
-        ["Laba Kotor", Math.round(laba)],
+        ["Pengeluaran Lain", Math.round(pengeluaranLain)],
+        ["Total Pengeluaran", Math.round(totalPengeluaran)],
+        ["Laba Kotor", Math.round(labaKotor)],
+        ["Laba Bersih", Math.round(labaBersih)],
         [],
-        ["Tanggal", "Kategori", "Nominal", "HPP", "No. Nota"],
-        ...filtered.map((r) => [fmtDate(r.waktu), r.kategori, Math.round(r.nominal), Math.round(r.hpp), r.nota]),
+        ["Tanggal", "Kategori", "Nominal", "HPP", "Catatan"],
+        ...filtered.map((r) => [fmtDate(r.waktu), r.kategori, Math.round(r.nominal), Math.round(r.hpp), r.catatan]),
       ];
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ringkas), "LABA KOTOR");
-      XLSX.writeFile(wb, `laba-kotor-${from.slice(0, 10)}_${to.slice(0, 10)}.xlsx`);
-      toast.ok("Laporan laba kotor diunduh.");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ringkas), "LABA RUGI");
+      XLSX.writeFile(wb, `laba-rugi-${from.slice(0, 10)}_${to.slice(0, 10)}.xlsx`);
+      toast.ok("Laporan laba rugi diunduh.");
     } catch (e) {
       toast.bad(errMsg(e));
     }
@@ -151,9 +201,11 @@ export function LabaKotor() {
     });
   }
 
+  const v = (n: number) => (loading ? "–" : rp(n));
+
   return (
     <Shell>
-      <PageHead title="Laba Kotor" crumbs={["Laporan"]}>
+      <PageHead title="Laba Rugi" crumbs={["Laporan"]}>
         <PeriodFilter p={p} />
       </PageHead>
 
@@ -171,11 +223,20 @@ export function LabaKotor() {
         </label>
       </section>
 
+      {!loading && hargaKosong > 0 ? (
+        <p role="note" className="mb-4 rounded-[var(--radius-st-md)] border border-[#f5d9a8] bg-[#fff8eb] px-4 py-3 text-sm text-[#653e00]">
+          {angka(hargaKosong)} barang belum punya harga dasar, jadi HPP bisa lebih kecil dan laba terlihat lebih besar dari aslinya.{" "}
+          <Link href="/dashboard/produk?filter=harga_beli" className="font-semibold underline underline-offset-2">
+            Lengkapi harga dasar
+          </Link>
+        </p>
+      ) : null}
+
       {/* Ringkasan */}
-      <section aria-label="Ringkasan laba kotor" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4 sm:p-5">
+      <section aria-label="Ringkasan laba rugi" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted">{periode}</p>
-          <button type="button" aria-expanded={rincian} onClick={() => setRincian((v) => !v)} className={stBtnOutline}>
+          <button type="button" aria-expanded={rincian} onClick={() => setRincian((x) => !x)} className={stBtnOutline}>
             <Info className="size-4" aria-hidden="true" />
             Rincian Perhitungan
             <ChevronDown className={cx("size-4 transition-transform", rincian && "rotate-180")} aria-hidden="true" />
@@ -183,21 +244,26 @@ export function LabaKotor() {
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(220px,1fr)_3fr]">
           <div className="rounded-[var(--radius-st-md)] bg-[#f3f4f6] px-4 py-4">
-            <p className="text-sm text-[#4b5563]">Laba Kotor</p>
-            <p className={cx("num mt-1 text-[clamp(22px,5vw,28px)] font-bold leading-9", laba < 0 ? "text-[#b3261e]" : "text-heading")}>{loading ? "–" : rp(laba)}</p>
-            <p className="mt-1 text-xs text-muted">Margin {loading ? "–" : margin}</p>
+            <p className="text-sm text-[#4b5563]">Laba Bersih</p>
+            <p className={cx("num mt-1 text-[clamp(22px,5vw,28px)] font-bold leading-9", labaBersih < 0 ? "text-[#b3261e]" : "text-heading")}>{loading ? "–" : neg(labaBersih)}</p>
+            <p className="mt-1 text-xs text-muted">
+              Laba kotor {loading ? "–" : neg(labaKotor)} · Margin {loading ? "–" : margin}
+            </p>
           </div>
           <dl className="grid grid-flow-col grid-cols-2 grid-rows-3 gap-x-6 gap-y-4 sm:grid-flow-row sm:grid-cols-3 sm:grid-rows-none">
-            <Stat label="Total Pemasukan" value={loading ? "–" : rp(penjualan)} />
-            <Stat label="Penjualan" value={loading ? "–" : rp(penjualan)} tone="ok" />
-            <Stat label="Pemasukan Lain" value="Belum tersedia" muted tip="Belum ada fitur pencatatan pemasukan lain. Penjualan menjadi satu-satunya pemasukan." />
-            <Stat label="Total Pengeluaran" value={loading ? "–" : rp(hpp)} />
-            <Stat label="Harga Pokok Penjualan" value={loading ? "–" : rp(hpp)} tone="bad" />
-            <Stat label="Pengeluaran Lain" value="Belum tersedia" muted tip="Modul Biaya belum tersedia, jadi biaya operasional (sewa, gaji, listrik) belum dikurangkan. Karena itu angka di sini adalah laba kotor, bukan laba bersih." />
+            <Stat label="Total Pemasukan" value={v(totalPemasukan)} />
+            <Stat label="Penjualan" value={v(penjualan)} tone="ok" />
+            <Stat label="Pemasukan Lain" value={v(pemasukanLain)} tone="ok" />
+            <Stat label="Total Pengeluaran" value={v(totalPengeluaran)} />
+            <Stat label="Harga Pokok Penjualan" value={v(hpp)} tone="bad" />
+            <Stat label="Pengeluaran Lain" value={v(pengeluaranLain)} tone="bad" />
           </dl>
         </div>
         {rincian ? (
           <div className="mt-4 rounded-[var(--radius-st)] border border-line bg-cream px-4 py-3 text-sm leading-6 text-heading">
+            <p>
+              <strong>Laba Bersih</strong> = Total Pemasukan - Total Pengeluaran = Laba Kotor + Pemasukan Lain - Pengeluaran Lain.
+            </p>
             <p>
               <strong>Laba Kotor</strong> = Penjualan - Harga Pokok Penjualan (HPP).
             </p>
@@ -209,22 +275,39 @@ export function LabaKotor() {
               <strong>HPP</strong> = harga dasar barang yang tercatat saat transaksi
               {akrual ? "." : ", sebanding dengan porsi tagihan yang dibayar."} Transaksi yang dibatalkan tidak dihitung.
             </p>
-            <p className="mt-1 text-muted">
-              Harga dasar yang masih kosong membuat laba terlihat lebih besar.{" "}
-              <Link href="/dashboard/produk" className="font-medium text-rose underline-offset-2 hover:underline">
-                Cek Barang atau Jasa
+            <p>
+              <strong>Pemasukan dan Pengeluaran Lain</strong> diambil dari{" "}
+              <Link href="/dashboard/keuangan" className="font-medium text-rose underline-offset-2 hover:underline">
+                Transaksi &gt; Keuangan
               </Link>
+              . Pembelian barang ke supplier tidak dihitung sebagai pengeluaran di sini; biayanya masuk lewat HPP saat barang terjual.
             </p>
+            {(["Pemasukan Lain", "Pengeluaran Lain"] as const).map((k) => {
+              const list = perKategori(k);
+              return list.length ? (
+                <div key={k} className="mt-2">
+                  <p className="font-semibold">{k}</p>
+                  <ul className="mt-0.5">
+                    {list.map(([nama, n]) => (
+                      <li key={nama} className="flex justify-between gap-4 pl-3 text-[#4b5563]">
+                        <span>{nama}</span>
+                        <span className="num">{rp(n)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null;
+            })}
           </div>
         ) : null}
       </section>
 
       {/* Rincian data */}
-      <section aria-label="Data laba kotor" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+      <section aria-label="Data laba rugi" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
         <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
           <div>
             <p className="text-sm font-semibold text-heading">{periode}</p>
-            <p className="mt-0.5 text-sm text-muted">Data berasal dari transaksi dan pembayaran di menu Kasir.</p>
+            <p className="mt-0.5 text-sm text-muted">Data berasal dari transaksi kasir dan menu Keuangan.</p>
             <fieldset className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
               <legend className="sr-only">Tampilkan kategori</legend>
               {adaKategori.map((k) => (
@@ -256,7 +339,7 @@ export function LabaKotor() {
                   <StSortTh k="kategori" label="Kategori" sort={sort} onSort={setSort} />
                   <StSortTh k="nominal" label="Nominal (Rp)" sort={sort} onSort={setSort} right />
                   <StSortTh k="hpp" label="HPP (Rp)" sort={sort} onSort={setSort} right />
-                  <StSortTh k="nota" label="Catatan" sort={sort} onSort={setSort} className="pr-4 sm:pr-5" />
+                  <StSortTh k="catatan" label="Catatan" sort={sort} onSort={setSort} className="pr-4 sm:pr-5" />
                 </tr>
               </thead>
               <tbody>
@@ -265,16 +348,22 @@ export function LabaKotor() {
                     <td className={cx(stDataTd, "num whitespace-nowrap pl-4 text-heading sm:pl-5")}>{fmtDate(r.waktu)}</td>
                     <td className={cx(stDataTd, "whitespace-nowrap")}>{r.kategori}</td>
                     <td className={cx(stDataTd, "num text-right font-medium", r.nominal < 0 ? "text-[#b3261e]" : "text-[#005320]")}>{angka(r.nominal)}</td>
-                    <td className={cx(stDataTd, "num text-right text-[#b3261e]")}>{angka(r.hpp)}</td>
+                    <td className={cx(stDataTd, "num text-right", r.trxId ? "text-[#b3261e]" : "text-muted")}>{r.trxId ? angka(r.hpp) : "-"}</td>
                     <td className={cx(stDataTd, "pr-4 sm:pr-5")}>
-                      <button
-                        type="button"
-                        onClick={() => setDetail(r.trxId)}
-                        className="num min-h-11 whitespace-nowrap font-medium text-rose underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-0"
-                      >
-                        {r.nota}
-                      </button>
-                      {akrual && r.belumLunas ? <span className="ml-2 text-xs text-[#653e00]">belum lunas</span> : null}
+                      {r.trxId ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setDetail(r.trxId)}
+                            className="num min-h-11 whitespace-nowrap font-medium text-rose underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-0"
+                          >
+                            {r.catatan}
+                          </button>
+                          {akrual && r.belumLunas ? <span className="ml-2 text-xs text-[#653e00]">belum lunas</span> : null}
+                        </>
+                      ) : (
+                        <span className="text-heading">{r.catatan}</span>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -284,8 +373,8 @@ export function LabaKotor() {
                   <td colSpan={2} className="border-t border-line bg-[#f9fafb] py-3 pl-4 sm:pl-5">
                     Total
                   </td>
-                  <td className="num border-t border-line bg-[#f9fafb] px-2.5 py-3 text-right">Rp{angka(filtered.reduce((s, r) => s + r.nominal, 0))}</td>
-                  <td className="num border-t border-line bg-[#f9fafb] px-2.5 py-3 text-right">Rp{angka(filtered.reduce((s, r) => s + r.hpp, 0))}</td>
+                  <td className="num border-t border-line bg-[#f9fafb] px-2.5 py-3 text-right">{neg(filtered.reduce((s, r) => s + r.nominal, 0))}</td>
+                  <td className="num border-t border-line bg-[#f9fafb] px-2.5 py-3 text-right">{rp(filtered.reduce((s, r) => s + r.hpp, 0))}</td>
                   <td className="border-t border-line bg-[#f9fafb] py-3 pr-4 sm:pr-5" />
                 </tr>
               </tfoot>
@@ -300,20 +389,11 @@ export function LabaKotor() {
   );
 }
 
-function Stat({ label, value, tone, muted, tip }: { label: string; value: string; tone?: "ok" | "bad"; muted?: boolean; tip?: string }) {
+function Stat({ label, value, tone }: { label: string; value: string; tone?: "ok" | "bad" }) {
   return (
     <div className="min-w-0">
       <dt className="text-sm text-[#4b5563]">{label}</dt>
-      <dd className={cx("num mt-1 flex items-center gap-0.5 text-base font-semibold [overflow-wrap:anywhere]", muted ? "text-sm font-normal text-muted" : tone === "ok" ? "text-[#005320]" : tone === "bad" ? "text-[#b3261e]" : "text-heading")}>
-        {value}
-        {tip ? (
-          <span className="-my-2 inline-flex">
-            <StInfoTip label={`Tentang ${label.toLowerCase()}`} align="end">
-              {tip}
-            </StInfoTip>
-          </span>
-        ) : null}
-      </dd>
+      <dd className={cx("num mt-1 text-base font-semibold [overflow-wrap:anywhere]", tone === "ok" ? "text-[#005320]" : tone === "bad" ? "text-[#b3261e]" : "text-heading")}>{value}</dd>
     </div>
   );
 }

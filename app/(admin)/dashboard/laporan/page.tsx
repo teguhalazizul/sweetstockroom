@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Laporan" };
 
 export default async function LaporanPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const sp = await searchParams;
-  // Laba Kotor sudah dipisah ke halaman sendiri; tautan lama ?tab=laba tetap berfungsi
-  if (sp.tab === "laba") redirect("/dashboard/laporan/laba-kotor");
+  // Laba kotor dan laba rugi digabung di halaman sendiri; tautan lama ?tab=laba / ?tab=labarugi tetap berfungsi
+  if (sp.tab === "laba" || sp.tab === "labarugi") redirect("/dashboard/laporan/laba-rugi");
   return <Reports initialTab={sp.tab ?? "penjualan"} />;
 }

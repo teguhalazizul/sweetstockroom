@@ -20,7 +20,6 @@ const TABS = [
   { value: "kategori", label: "Penjualan per Kategori" },
   { value: "kasir", label: "Penjualan per Kasir" },
   { value: "metode", label: "Penjualan per Metode Bayar" },
-  { value: "labarugi", label: "Laba Rugi" },
   { value: "piutang", label: "Piutang Pelanggan" },
   { value: "hutang", label: "Hutang Supplier" },
   { value: "shift", label: "Shift Kasir" },
@@ -77,8 +76,6 @@ type Method = { metode: string; jenis: string; transaksi: number; jumlah: number
 type Cashier = { kasir_id: string; nama: string | null; transaksi: number; bersih: number };
 type Debt = { id: string; no_nota: string; created_at: string; total: number; dibayar: number; sisa: number; customers: { nama: string; whatsapp: string | null } | null };
 type Hutang = { id: string; no_pembelian: string; tanggal: string; jatuh_tempo: string | null; total: number; dibayar: number; sisa: number; suppliers: { nama: string } | null };
-type Summary = { penjualan_bersih: number; hpp: number; laba_kotor: number; transaksi: number; harga_beli_kosong: number };
-type LabaRugi = { s: Summary; c: { jenis: "masuk" | "keluar"; kategori: string; nominal: number }[] };
 type Shift = {
   id: string;
   dibuka: string;
@@ -118,16 +115,6 @@ export function Reports({ initialTab }: { initialTab: string }) {
     setError(null);
     const sb = supabaseBrowser();
     const args = { p_from: from, p_to: to };
-    if (tab === "labarugi") {
-      const [s, c] = await Promise.all([
-        sb.rpc("report_summary", args),
-        sb.from("cash_entries").select("jenis,kategori,nominal").gte("tanggal", p.dates.from).lte("tanggal", p.dates.to).limit(10000),
-      ]);
-      setLoading(false);
-      const e = s.error ?? c.error;
-      if (e) return setError(errMsg(e));
-      return setData([{ s: s.data, c: c.data ?? [] } as LabaRugi]);
-    }
     const res =
       tab === "hutang"
         ? await sb
@@ -261,8 +248,6 @@ export function Reports({ initialTab }: { initialTab: string }) {
         ]}
       />
     );
-  } else if (tab === "labarugi") {
-    body = <LabaRugiView d={data[0] as LabaRugi} />;
   } else if (tab === "hutang") {
     const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
     body = (
@@ -370,76 +355,5 @@ export function Reports({ initialTab }: { initialTab: string }) {
       )}
       <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel onChanged={load} />
     </Shell>
-  );
-}
-
-function LabaRugiView({ d }: { d: LabaRugi }) {
-  const group = (jenis: "masuk" | "keluar") => {
-    const m = new Map<string, number>();
-    for (const e of d.c.filter((x) => x.jenis === jenis)) m.set(e.kategori, (m.get(e.kategori) ?? 0) + Number(e.nominal));
-    return [...m].sort((a, b) => b[1] - a[1]);
-  };
-  const masuk = group("masuk");
-  const keluar = group("keluar");
-  const totMasuk = masuk.reduce((s, [, n]) => s + n, 0);
-  const totKeluar = keluar.reduce((s, [, n]) => s + n, 0);
-  const bersih = Number(d.s.laba_kotor) + totMasuk - totKeluar;
-  const neg = (n: number) => (n < 0 ? `-${rp(-n)}` : rp(n));
-  return (
-    <div className="flex flex-col gap-4">
-      {Number(d.s.harga_beli_kosong) > 0 ? (
-        <p className="rounded-[var(--radius-ui)] bg-warn-bg px-4 py-3 text-sm text-warn">
-          {num(d.s.harga_beli_kosong)} barang belum punya harga beli, jadi HPP bisa lebih kecil dari aslinya.{" "}
-          <Link href="/dashboard/produk?filter=harga_beli" className="font-semibold underline">
-            Lengkapi harga beli
-          </Link>
-        </p>
-      ) : null}
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[
-          { label: "Laba kotor", value: Number(d.s.laba_kotor) },
-          { label: "Pemasukan lain - pengeluaran lain", value: totMasuk - totKeluar },
-          { label: "Laba bersih", value: bersih },
-        ].map((c) => (
-          <div key={c.label} className="rounded-[var(--radius-ui)] border border-line bg-panel p-4">
-            <p className="text-xs font-medium text-muted">{c.label}</p>
-            <p className={`num mt-1 text-xl font-bold ${c.value < 0 ? "text-bad" : "text-heading"}`}>{neg(c.value)}</p>
-          </div>
-        ))}
-      </div>
-      <div className="overflow-hidden rounded-[var(--radius-ui)] border border-line bg-panel">
-        <LrRow label={`Penjualan bersih (${num(d.s.transaksi)} transaksi)`} value={rp(d.s.penjualan_bersih)} />
-        <LrRow label="Harga pokok penjualan (HPP)" value={`-${rp(d.s.hpp)}`} />
-        <LrRow label="Laba kotor" value={neg(Number(d.s.laba_kotor))} strong />
-        <LrRow label="Pemasukan lain" value={rp(totMasuk)} />
-        {masuk.map(([k, n]) => (
-          <LrRow key={`m-${k}`} label={k} value={rp(n)} indent />
-        ))}
-        <LrRow label="Pengeluaran lain" value={`-${rp(totKeluar)}`} />
-        {keluar.map(([k, n]) => (
-          <LrRow key={`k-${k}`} label={k} value={`-${rp(n)}`} indent />
-        ))}
-        <div className="flex justify-between gap-4 bg-canvas px-4 py-3 text-base font-bold">
-          <span>Laba bersih</span>
-          <span className={`num ${bersih < 0 ? "text-bad" : ""}`}>{neg(bersih)}</span>
-        </div>
-      </div>
-      <p className="text-sm text-muted">
-        Pemasukan dan pengeluaran lain diambil dari menu{" "}
-        <Link href="/dashboard/keuangan" className="font-medium underline">
-          Transaksi › Keuangan
-        </Link>
-        . Pembelian barang tidak dihitung sebagai biaya di sini; biayanya masuk lewat HPP saat barang terjual.
-      </p>
-    </div>
-  );
-}
-
-function LrRow({ label, value, strong, indent }: { label: string; value: string; strong?: boolean; indent?: boolean }) {
-  return (
-    <div className={`flex justify-between gap-4 border-b border-line px-4 py-2.5 text-sm ${strong ? "font-semibold" : ""}`}>
-      <span className={indent ? "pl-4 text-muted" : ""}>{label}</span>
-      <span className="num whitespace-nowrap">{value}</span>
-    </div>
   );
 }
