@@ -205,11 +205,13 @@ export function CatalogResults({
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+    // Daftar tanpa foto supaya layar kasir ringan
+    <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-ui)] border border-line bg-panel">
       {results.map(({ product: p, variants }) => {
         const out = isTracked(p) && variants.every((v) => !v.is_rx && v.stok <= 0);
         const { min, max } = priceRange(p);
         const one = variants.length === 1 ? variants[0] : null;
+        const sub = one ? [one.warna, one.ukuran].filter(Boolean).join(" / ") || one.sku : `${variants.length} varian`;
         return (
           <li key={p.id}>
             <button
@@ -217,30 +219,18 @@ export function CatalogResults({
               disabled={out}
               onClick={() => onPick(p, variants)}
               className={cx(
-                "flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-ui)] border border-line bg-panel text-left transition-colors hover:border-ink active:bg-cream",
+                "flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-cream active:bg-cream focus-visible:relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink",
                 out && "opacity-55",
               )}
             >
-              <div className="aspect-[4/3] w-full bg-cream">
-                {p.foto_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.foto_url} alt="" width={400} height={300} loading="lazy" className="size-full object-cover" />
-                ) : (
-                  <div className="flex size-full items-center justify-center px-2 text-center text-xs text-muted">{p.kategori || "Tanpa foto"}</div>
-                )}
-              </div>
-              <div className="flex flex-1 flex-col gap-1 p-3">
+              <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 text-sm font-medium leading-snug">{p.nama}</span>
-                <span className="text-xs text-muted">
-                  {one ? [one.warna, one.ukuran].filter(Boolean).join(" / ") || one.sku : `${variants.length} varian`}
-                </span>
-                <div className="mt-auto flex flex-col gap-1.5 pt-1">
-                  {min === max ? <PriceView product={p} harga={min} /> : <span className="num text-sm font-semibold">{rp(min)} s.d. {rp(max)}</span>}
-                  <span>
-                    <StockTag product={p} variant={one ?? undefined} />
-                  </span>
-                </div>
-              </div>
+                <span className="block truncate text-xs text-muted">{[p.kategori, sub].filter(Boolean).join(" · ")}</span>
+              </span>
+              <span className="flex shrink-0 flex-col items-end gap-1 text-right">
+                {min === max ? <PriceView product={p} harga={min} /> : <span className="num text-sm font-semibold">{rp(min)} s.d. {rp(max)}</span>}
+                <StockTag product={p} variant={one ?? undefined} />
+              </span>
             </button>
           </li>
         );
