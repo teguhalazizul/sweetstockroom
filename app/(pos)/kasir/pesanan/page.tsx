@@ -9,7 +9,7 @@ export default async function PesananKasirPage() {
   return (
     <main className="w-full p-3 sm:p-4">
       <h1 className="mb-3 text-lg font-semibold">Pesanan kacamata</h1>
-      <OrdersBoard canCancel={p.role !== "kasir"} pelunasanHref="/kasir/pelunasan" />
+      <OrdersBoard canCancel={p.role !== "kasir"} />
     </main>
   );
 }

@@ -79,13 +79,6 @@ export function CustomerDetail({ id }: { id: string }) {
           </div>
         ))}
       </dl>
-      {sisa > 0 ? (
-        <p className="mb-4 text-sm">
-          <Link href={`/kasir/pelunasan?nota=${encodeURIComponent(ok.find((t) => Number(t.sisa) > 0)?.no_nota ?? "")}`} className="font-medium underline underline-offset-2">
-            Terima pelunasan di layar kasir
-          </Link>
-        </p>
-      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Resep" action={<Button className="min-h-10" onClick={() => setRxEdit({ tanggal: todayWIB(), sumber: "toko" })}>Tambah resep</Button>}>
@@ -160,7 +153,7 @@ export function CustomerDetail({ id }: { id: string }) {
         </Table>
       </DataState>
 
-      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel pelunasanHref="/kasir/pelunasan" onChanged={load} />
+      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel onChanged={load} />
       <EditCustomer c={c} form={edit} setForm={setEdit} onSaved={load} />
       <RxDialog customerId={c.id} rx={rxEdit} onClose={() => setRxEdit(null)} onSaved={load} />
     </Shell>

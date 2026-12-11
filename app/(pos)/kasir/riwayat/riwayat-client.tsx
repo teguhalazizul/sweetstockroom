@@ -130,7 +130,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
           </tbody>
         </Table>
       </DataState>
-      <TransactionDetail id={open} onClose={() => setOpen(null)} canCancel={canCancel} pelunasanHref="/kasir/pelunasan" onChanged={load} />
+      <TransactionDetail id={open} onClose={() => setOpen(null)} canCancel={canCancel} onChanged={load} />
     </main>
   );
 }

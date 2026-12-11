@@ -12,6 +12,7 @@ export function errMsg(error: unknown): string {
     return "Data yang sama sudah ada.";
   }
   if (e.code === "23514" && msg.includes("stok")) return "Stok tidak cukup.";
+  if (e.code === "PGRST205") return "Tabel database untuk menu ini belum dibuat. Jalankan migrasi Supabase terbaru.";
   if (e.code === "23503") return "Data masih dipakai di transaksi, tidak bisa dihapus. Nonaktifkan saja.";
   if (e.code === "42501") return msg.startsWith("new row") ? "Anda tidak punya akses untuk ini." : msg;
   if (msg === "Failed to fetch" || msg.includes("NetworkError")) return "Koneksi terputus. Periksa internet lalu coba lagi.";

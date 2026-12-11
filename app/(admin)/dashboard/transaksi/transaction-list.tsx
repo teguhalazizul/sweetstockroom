@@ -159,7 +159,7 @@ export function TransactionList() {
           </div>
         ) : null}
       </DataState>
-      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel pelunasanHref="/kasir/pelunasan" onChanged={() => load(0)} />
+      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel onChanged={() => load(0)} />
     </Shell>
   );
 }

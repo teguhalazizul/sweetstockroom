@@ -45,7 +45,7 @@ const MENU: Item[] = [
         children: [
           { label: "Pelanggan", href: "/dashboard/pelanggan" },
           { label: "Tipe Pelanggan", soon: true },
-          { label: "Supplier", soon: true },
+          { label: "Supplier", href: "/dashboard/supplier" },
         ],
       },
       {
@@ -56,15 +56,25 @@ const MENU: Item[] = [
           { label: "Modul Biaya", soon: true },
         ],
       },
+      { label: "Stok Opname", href: "/dashboard/stok-opname" },
     ],
   },
   { label: "Pesanan Kacamata", href: "/dashboard/pesanan", icon: Glasses },
-  { label: "Transaksi", href: "/dashboard/transaksi", icon: ReceiptText },
+  {
+    label: "Transaksi",
+    icon: ReceiptText,
+    children: [
+      { label: "Penjualan", href: "/dashboard/transaksi" },
+      { label: "Pembelian", href: "/dashboard/pembelian" },
+      { label: "Keuangan", href: "/dashboard/keuangan" },
+    ],
+  },
   {
     label: "Laporan",
     icon: BarChart3,
     children: [
       { label: "Laba Kotor", href: "/dashboard/laporan/laba-kotor" },
+      { label: "Laba Rugi", href: "/dashboard/laporan?tab=labarugi" },
       {
         label: "Penjualan",
         children: [
@@ -89,7 +99,7 @@ const MENU: Item[] = [
         label: "Hutang & Piutang",
         children: [
           { label: "Piutang Pelanggan", href: "/dashboard/laporan?tab=piutang" },
-          { label: "Hutang Supplier", soon: true },
+          { label: "Hutang Supplier", href: "/dashboard/laporan?tab=hutang" },
         ],
       },
       { label: "Shift Kasir", href: "/dashboard/laporan?tab=shift" },
