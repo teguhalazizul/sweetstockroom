@@ -9,6 +9,7 @@ import {
   Glasses,
   ReceiptText,
   BarChart3,
+  Store,
   UserCog,
   Settings,
   Monitor,
@@ -59,7 +60,54 @@ const MENU: Item[] = [
   },
   { label: "Pesanan Kacamata", href: "/dashboard/pesanan", icon: Glasses },
   { label: "Transaksi", href: "/dashboard/transaksi", icon: ReceiptText },
-  { label: "Laporan", href: "/dashboard/laporan", icon: BarChart3 },
+  {
+    label: "Laporan",
+    icon: BarChart3,
+    children: [
+      { label: "Laba Kotor", href: "/dashboard/laporan/laba-kotor" },
+      {
+        label: "Penjualan",
+        children: [
+          { label: "Harian", href: "/dashboard/laporan?tab=penjualan" },
+          { label: "Data Transaksi", href: "/dashboard/laporan?tab=transaksi" },
+          { label: "Per Barang", href: "/dashboard/laporan?tab=produk" },
+          { label: "Per Kategori", href: "/dashboard/laporan?tab=kategori" },
+          { label: "Per Kasir", href: "/dashboard/laporan?tab=kasir" },
+          { label: "Per Metode Bayar", href: "/dashboard/laporan?tab=metode" },
+        ],
+      },
+      { label: "Pembelian", href: "/dashboard/laporan/pembelian" },
+      {
+        label: "Poin",
+        children: [
+          { label: "Per Pelanggan", href: "/dashboard/laporan/poin/pelanggan" },
+          { label: "Penukaran Barang Berpoin", href: "/dashboard/laporan/poin/penukaran" },
+          { label: "Penjualan Barang Berpoin", href: "/dashboard/laporan/poin/penjualan" },
+        ],
+      },
+      {
+        label: "Hutang & Piutang",
+        children: [
+          { label: "Piutang Pelanggan", href: "/dashboard/laporan?tab=piutang" },
+          { label: "Hutang Supplier", soon: true },
+        ],
+      },
+      { label: "Shift Kasir", href: "/dashboard/laporan?tab=shift" },
+      { label: "Biaya", soon: true },
+      { label: "Pajak", soon: true },
+    ],
+  },
+  {
+    label: "Cabang",
+    icon: Store,
+    children: [
+      { label: "Ringkasan Cabang", href: "/dashboard/cabang" },
+      { label: "Barang per Cabang", href: "/dashboard/cabang/barang" },
+      { label: "Transfer Barang", href: "/dashboard/cabang/transfer" },
+      { label: "Laporan Transfer", href: "/dashboard/cabang/laporan-transfer" },
+      { label: "Pengaturan Cabang", href: "/dashboard/cabang/pengaturan" },
+    ],
+  },
   { label: "User", href: "/dashboard/user", icon: UserCog },
   { label: "Pengaturan", href: "/dashboard/pengaturan", icon: Settings },
 ];
@@ -68,12 +116,18 @@ const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", kasir
 
 const isGroup = (i: Item): i is Group => "children" in i;
 
+/** Nilai query bawaan halaman, mis. /dashboard/laporan tanpa ?tab membuka laporan penjualan harian */
+const DEFAULT_QUERY: Record<string, Record<string, string>> = {
+  "/dashboard/laporan": { tab: "penjualan" },
+};
+
 /** Skor kecocokan href dengan URL sekarang; href terpanjang yang cocok jadi menu aktif. */
 function matchScore(href: string, path: string, query: URLSearchParams) {
   const [base, qs] = href.split("?");
   if (qs) {
     const want = new URLSearchParams(qs);
-    for (const [k, v] of want) if (query.get(k) !== v) return 0;
+    const fallback = DEFAULT_QUERY[base] ?? {};
+    for (const [k, v] of want) if ((query.get(k) ?? fallback[k]) !== v) return 0;
     return path === base ? href.length : 0;
   }
   if (base === "/dashboard") return path === base ? base.length : 0;
@@ -271,6 +325,13 @@ export function Sidebar({ nama, role }: { nama: string; role: Role }) {
   const toggle = (key: string) => setOpen((o) => ({ ...o, [key]: !o[key] }));
 
   useEffect(() => setDrawer(false), [path, query]);
+  // Menu aktif digulir agar terlihat bila daftar menu panjang (mis. submenu Laporan)
+  useEffect(() => {
+    const id = requestAnimationFrame(() =>
+      document.querySelectorAll('nav[aria-label="Menu dashboard"] a[aria-current="page"]').forEach((el) => el.scrollIntoView({ block: "nearest" })),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [active.href, drawer]);
   useEffect(() => {
     if (!drawer) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawer(false);

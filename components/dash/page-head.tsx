@@ -27,7 +27,7 @@ export function PageHead({
           {crumbs?.length ? (
             <nav aria-label="Jejak halaman" className="mb-0.5 text-xs text-muted">
               {[...crumbs, title].map((c, i, all) => (
-                <span key={c}>
+                <span key={i}>
                   {i ? <span aria-hidden="true" className="mx-1.5">/</span> : null}
                   <span aria-current={i === all.length - 1 ? "page" : undefined} className={i === all.length - 1 ? "font-medium text-heading" : ""}>
                     {c}

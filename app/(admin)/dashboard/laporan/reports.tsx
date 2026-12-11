@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { addDays, fmtDate, fmtDateTime, num, rp } from "@/lib/format";
@@ -9,16 +9,18 @@ import { DataState, Segmented, Table, Tag, td, tdR, th, thR } from "@/components
 import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page-head";
 import { DailyBarChart } from "@/components/dash/bar-chart";
 import { TransactionDetail } from "@/components/trx/transaction-detail";
+import { DataTransaksi } from "./data-transaksi";
+import { StSelect } from "@/components/dash/st";
 
 const TABS = [
-  { value: "penjualan", label: "Penjualan" },
-  { value: "produk", label: "Produk" },
-  { value: "kategori", label: "Kategori" },
-  { value: "metode", label: "Metode bayar" },
-  { value: "kasir", label: "Kasir" },
-  { value: "laba", label: "Laba kotor" },
-  { value: "piutang", label: "Piutang" },
-  { value: "shift", label: "Rekap shift" },
+  { value: "penjualan", label: "Penjualan Harian" },
+  { value: "transaksi", label: "Data Transaksi" },
+  { value: "produk", label: "Penjualan per Barang" },
+  { value: "kategori", label: "Penjualan per Kategori" },
+  { value: "kasir", label: "Penjualan per Kasir" },
+  { value: "metode", label: "Penjualan per Metode Bayar" },
+  { value: "piutang", label: "Piutang Pelanggan" },
+  { value: "shift", label: "Shift Kasir" },
 ] as const;
 type Tab = (typeof TABS)[number]["value"];
 
@@ -93,13 +95,25 @@ export function Reports({ initialTab }: { initialTab: string }) {
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
 
+  // Pindah laporan lewat sidebar (?tab=...) tanpa memuat ulang halaman
+  const urlTab = useSearchParams().get("tab") ?? initialTab;
+  useEffect(() => {
+    const t = TABS.find((x) => x.value === urlTab)?.value;
+    if (t && t !== tab) {
+      setTab(t);
+      setData([]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlTab]);
+
   const load = useCallback(async () => {
+    if (tab === "transaksi") return; // dimuat sendiri oleh <DataTransaksi>
     setLoading(true);
     setError(null);
     const sb = supabaseBrowser();
     const args = { p_from: from, p_to: to };
     const res =
-      tab === "penjualan" || tab === "laba"
+      tab === "penjualan"
         ? await sb.rpc("report_daily", args)
         : tab === "produk"
           ? await sb.rpc("report_items", args)
@@ -162,30 +176,6 @@ export function Reports({ initialTab }: { initialTab: string }) {
             { label: "Penjualan kotor", right: true, cell: (r) => rp(r.kotor), total: (x) => rp(sum(x, (r) => r.kotor)) },
             { label: "Diskon", right: true, cell: (r) => rp(r.diskon), total: (x) => rp(sum(x, (r) => r.diskon)) },
             { label: "Penjualan bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
-          ]}
-        />
-      </>
-    );
-  } else if (tab === "laba") {
-    const rows = data as Daily[];
-    const pct = (laba: number, bersih: number) => (bersih > 0 ? `${((laba / bersih) * 100).toFixed(1).replace(".", ",")}%` : "-");
-    body = (
-      <>
-        <p className="mb-3 rounded-[var(--radius-ui)] bg-warn-bg px-4 py-3 text-sm text-warn">
-          Laba kotor = penjualan bersih dikurangi harga beli saat transaksi terjadi. Produk yang harga belinya masih 0 atau 1 membuat laba terlihat lebih besar dari aslinya.{" "}
-          <Link href="/dashboard/produk?filter=harga_beli" className="font-semibold underline">
-            Lengkapi harga beli
-          </Link>
-        </p>
-        <ReportTable<Daily>
-          rows={rows}
-          rowKey={(r) => r.tanggal}
-          cols={[
-            { label: "Tanggal", cell: (r) => fmtDate(r.tanggal) },
-            { label: "Penjualan bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
-            { label: "HPP", right: true, cell: (r) => rp(r.hpp), total: (x) => rp(sum(x, (r) => r.hpp)) },
-            { label: "Laba kotor", right: true, cell: (r) => rp(r.laba), total: (x) => rp(sum(x, (r) => r.laba)) },
-            { label: "Margin", right: true, cell: (r) => pct(Number(r.laba), Number(r.bersih)), total: (x) => pct(sum(x, (r) => r.laba), sum(x, (r) => r.bersih)) },
           ]}
         />
       </>
@@ -299,12 +289,22 @@ export function Reports({ initialTab }: { initialTab: string }) {
 
   return (
     <Shell>
-      <PageHead title="Laporan">{periodic ? <PeriodFilter p={p} /> : null}</PageHead>
-      <div className="mb-4 overflow-x-auto">
+      <PageHead title={TABS.find((t) => t.value === tab)?.label ?? "Laporan"} crumbs={["Laporan"]}>{periodic ? <PeriodFilter p={p} /> : null}</PageHead>
+      <div className="mb-4 hidden lg:block">
         <Segmented label="Jenis laporan" value={tab} onChange={changeTab} options={[...TABS]} />
       </div>
+      <StSelect label="Jenis laporan" value={tab} onChange={(v) => changeTab(v as Tab)} className="mb-4 lg:hidden">
+        {TABS.map((t) => (
+          <option key={t.value} value={t.value}>
+            {t.label}
+          </option>
+        ))}
+      </StSelect>
       {tab === "piutang" ? <p className="mb-3 text-sm text-muted">Semua transaksi yang belum lunas, tanpa batas periode.</p> : null}
-      <DataState
+      {tab === "transaksi" ? (
+        <DataTransaksi from={from} to={to} onDetail={setDetail} />
+      ) : (
+        <DataState
         loading={loading}
         error={error}
         empty={!data.length}
@@ -314,6 +314,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
       >
         {body}
       </DataState>
+      )}
       <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel pelunasanHref="/kasir/pelunasan" onChanged={load} />
     </Shell>
   );

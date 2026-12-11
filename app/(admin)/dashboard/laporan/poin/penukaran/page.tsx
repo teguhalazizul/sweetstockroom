@@ -1,0 +1,8 @@
+import type { Metadata } from "next";
+import { PoinReport } from "../poin-report";
+
+export const metadata: Metadata = { title: "Penukaran Barang Berpoin" };
+
+export default function PenukaranPoinPage() {
+  return <PoinReport jenis="penukaran" />;
+}

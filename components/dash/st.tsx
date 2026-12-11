@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Info } from "lucide-react";
 import { PERIOD_LABEL, type PeriodKey } from "@/lib/format";
 import { cx } from "@/components/ui";
@@ -255,6 +255,16 @@ export function StInfoTip({ label, children, align = "center" }: { label: string
   const [open, setOpen] = useState(false);
   const id = useId();
   const box = useRef<HTMLSpanElement>(null);
+  const tip = useRef<HTMLSpanElement>(null);
+  const [shift, setShift] = useState(0);
+  // Geser catatan agar tetap di dalam layar (mis. ikon di kolom kiri pada HP)
+  useLayoutEffect(() => {
+    if (!open || !tip.current) return setShift(0);
+    const r = tip.current.getBoundingClientRect();
+    const gap = 8;
+    setShift(r.left - shift < gap ? gap - (r.left - shift) : r.right - shift > window.innerWidth - gap ? window.innerWidth - gap - (r.right - shift) : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -277,14 +287,16 @@ export function StInfoTip({ label, children, align = "center" }: { label: string
         onClick={() => setOpen((o) => !o)}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        className="inline-flex size-8 items-center justify-center rounded-full text-[#4b5563] hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+        className="relative inline-flex size-8 items-center before:absolute before:-inset-1.5 before:content-[''] lg:before:hidden justify-center rounded-full text-[#4b5563] hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
       >
         <Info className="size-4" aria-hidden="true" />
       </button>
       {open ? (
         <span
+          ref={tip}
           id={id}
           role="tooltip"
+          style={shift ? { transform: `translateX(${shift}px)` } : undefined}
           className={cx(
             "absolute top-full z-30 mt-1 w-[min(300px,calc(100vw-32px))] whitespace-normal rounded-[var(--radius-st)] bg-brand px-4 py-3 text-left text-xs font-normal leading-5 text-white shadow-[0_12px_32px_rgb(0_0_0/0.2)]",
             pos,
@@ -379,17 +391,19 @@ export function StSelect({
   onChange,
   children,
   className,
+  disabled,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   children: ReactNode;
   className?: string;
+  disabled?: boolean;
 }) {
   return (
     <label className={cx("relative block", className)}>
       <span className="sr-only">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={cx(stField, "appearance-none pl-3 pr-9")}>
+      <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className={cx(stField, "appearance-none pl-3 pr-9 disabled:cursor-not-allowed disabled:bg-cream disabled:text-muted")}>
         {children}
       </select>
       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
