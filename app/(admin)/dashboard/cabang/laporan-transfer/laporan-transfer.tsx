@@ -9,7 +9,7 @@ import { fmtDateTime } from "@/lib/format";
 import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page-head";
 import { StPagination, StSelect, stBtnOutline, stBtnPrimary, stDataTd, stDataTh, stField, stRowBtn } from "@/components/dash/st";
 import { useCabang, type Transfer } from "@/lib/cabang";
-import { PratinjauNote, angka } from "../shared";
+import { angka } from "../shared";
 import { useCan } from "@/components/access";
 
 export function LaporanTransfer() {
@@ -62,7 +62,6 @@ export function LaporanTransfer() {
       <PageHead title="Laporan Transfer" crumbs={["Cabang"]}>
         <PeriodFilter p={p} />
       </PageHead>
-      <PratinjauNote />
 
       <section aria-label="Ringkasan transfer" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">

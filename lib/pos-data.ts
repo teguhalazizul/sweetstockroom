@@ -7,6 +7,8 @@ import type { CatalogProduct } from "./search";
 import type { PaymentMethod, StoreSettings } from "./types";
 
 type Shift = { id: string; kas_awal: number; dibuka: string } | null;
+/** Lokasi jualan kasir: Toko Utama (id null) atau cabang/bazar */
+export type Lokasi = { id: string | null; nama: string };
 
 type PosData = {
   catalog: CatalogProduct[];
@@ -18,7 +20,9 @@ type PosData = {
   loading: boolean;
   error: string | null;
   loadedAt: number | null;
+  lokasi: Lokasi;
   load: () => Promise<void>;
+  setLokasi: (id: string | null) => Promise<void>;
   refreshCatalog: () => Promise<void>;
   loadShift: () => Promise<void>;
 };
@@ -32,7 +36,22 @@ type Row = Omit<CatalogProduct, "kategori" | "brand" | "variants"> & {
   product_variants: (CatalogProduct["variants"][number] & { aktif: boolean })[];
 };
 
-async function fetchCatalog(): Promise<CatalogProduct[]> {
+/**
+ * Katalog dengan stok sesuai lokasi jualan user. Di cabang, stok = stok di cabang itu;
+ * di Toko Utama, stok total dikurangi barang yang sedang berada di cabang.
+ */
+async function fetchCatalog(): Promise<{ catalog: CatalogProduct[]; lokasi: Lokasi }> {
+  const [catalog, loc] = await Promise.all([fetchProducts(), supabaseBrowser().rpc("my_location_stock")]);
+  if (loc.error) throw loc.error;
+  const l = loc.data as { branch_id: string | null; nama: string; stok: Record<string, number> };
+  for (const p of catalog) {
+    if (p.tipe !== "barang" || !p.lacak_stok) continue;
+    for (const v of p.variants) v.stok = l.branch_id ? (l.stok[v.id] ?? 0) : (l.stok[v.id] ?? v.stok);
+  }
+  return { catalog, lokasi: { id: l.branch_id, nama: l.nama } };
+}
+
+async function fetchProducts(): Promise<CatalogProduct[]> {
   const sb = supabaseBrowser();
   const out: CatalogProduct[] = [];
   const page = 500;
@@ -82,11 +101,12 @@ export const usePosData = create<PosData>((set, get) => ({
   loading: false,
   error: null,
   loadedAt: null,
+  lokasi: { id: null, nama: "Toko Utama" },
   load: async () => {
     set({ loading: true, error: null });
     try {
       const sb = supabaseBrowser();
-      const [catalog, cats, methods, settings] = await Promise.all([
+      const [{ catalog, lokasi }, cats, methods, settings] = await Promise.all([
         fetchCatalog(),
         sb.from("categories").select("id,nama").eq("aktif", true).order("nama"),
         sb.from("payment_methods").select("*").eq("aktif", true).order("urutan"),
@@ -97,6 +117,7 @@ export const usePosData = create<PosData>((set, get) => ({
       if (settings.error) throw settings.error;
       set({
         catalog,
+        lokasi,
         categories: cats.data ?? [],
         methods: (methods.data ?? []) as PaymentMethod[],
         settings: { ...(settings.data as StoreSettings), batas_diskon: Number(settings.data.batas_diskon) },
@@ -110,11 +131,17 @@ export const usePosData = create<PosData>((set, get) => ({
   },
   refreshCatalog: async () => {
     try {
-      const catalog = await fetchCatalog();
-      set({ catalog, loadedAt: Date.now() });
+      const { catalog, lokasi } = await fetchCatalog();
+      set({ catalog, lokasi, loadedAt: Date.now() });
     } catch {
       // katalog lama tetap dipakai; error koneksi ditampilkan saat aksi berikutnya
     }
+  },
+  setLokasi: async (id) => {
+    const { error } = await supabaseBrowser().rpc("set_my_branch", { p_branch: id });
+    if (error) throw new Error(errMsg(error));
+    const { catalog, lokasi } = await fetchCatalog();
+    set({ catalog, lokasi, loadedAt: Date.now() });
   },
   loadShift: async () => {
     const sb = supabaseBrowser();

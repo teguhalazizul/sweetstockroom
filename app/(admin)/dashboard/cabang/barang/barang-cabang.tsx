@@ -7,14 +7,14 @@ import { DataState, cx } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
 import { StPagination, StSelect, stBtnPrimary, stDataTd, stDataTh, stField } from "@/components/dash/st";
 import { hitungStok, useBarang, useCabang } from "@/lib/cabang";
-import { PratinjauNote, angka } from "../shared";
+import { angka } from "../shared";
 
 /** Stok setiap barang di setiap cabang aktif */
 export function BarangCabang({ initialCabang }: { initialCabang: string }) {
-  const { cabang, transfer } = useCabang();
+  const { cabang, transfer, stokCabang } = useCabang();
   const { barang, loading, error, reload } = useBarang();
   const aktif = cabang.filter((c) => c.aktif);
-  const stok = useMemo(() => hitungStok(barang, transfer), [barang, transfer]);
+  const stok = useMemo(() => hitungStok(barang, stokCabang), [barang, stokCabang]);
   const [filter, setFilter] = useState(initialCabang);
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
@@ -38,7 +38,6 @@ export function BarangCabang({ initialCabang }: { initialCabang: string }) {
           Transfer Barang
         </Link>
       </PageHead>
-      <PratinjauNote />
 
       <section aria-label="Stok per cabang" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
         <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">

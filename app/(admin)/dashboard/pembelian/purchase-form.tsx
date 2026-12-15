@@ -11,6 +11,7 @@ import { Button, ErrorState, LoadingRows, MoneyInput, cx, toast } from "@/compon
 import { PageHead, Shell } from "@/components/dash/page-head";
 import { stDataTd, stDataTh, stField } from "@/components/dash/st";
 import { VariantPicker, pickCost, pickLabel, useStockVariants, type PickVariant } from "@/components/dash/variant-picker";
+import { pushWithProgress } from "@/components/nav-progress";
 
 type Line = { v: PickVariant; qty: number; harga: number };
 type Supplier = { id: string; nama: string };
@@ -95,7 +96,7 @@ export function PurchaseForm() {
     setBusy(false);
     if (error) return setErr(errMsg(error));
     toast.ok("Pembelian disimpan. Stok dan harga beli sudah diperbarui.");
-    router.push(`/dashboard/pembelian?baru=${data as string}`);
+    pushWithProgress(router, `/dashboard/pembelian?baru=${data as string}`);
   }
 
   const label = "text-sm font-medium text-heading";
@@ -304,7 +305,7 @@ export function PurchaseForm() {
               </p>
             ) : null}
             <div className="mt-auto flex justify-end gap-2 pt-2">
-              <Button variant="ghost" onClick={() => router.push("/dashboard/pembelian")}>
+              <Button variant="ghost" onClick={() => pushWithProgress(router, "/dashboard/pembelian")}>
                 Batal
               </Button>
               <Button type="submit" variant="primary" loading={busy} disabled={!lines.length}>

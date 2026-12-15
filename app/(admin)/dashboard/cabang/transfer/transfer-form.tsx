@@ -4,22 +4,24 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, PackagePlus, Search, Send, Trash2 } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { cx, toast } from "@/components/ui";
+import { cx, toast, Spinner } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
 import { StSelect, StSkeleton, stBtnOutline, stBtnPrimary, stDataTd, stDataTh, stField } from "@/components/dash/st";
 import { UTAMA_ID, hitungStok, useBarang, useCabang, type Barang } from "@/lib/cabang";
-import { PratinjauNote, angka } from "../shared";
+import { angka } from "../shared";
+import { pushWithProgress } from "@/components/nav-progress";
 
 type Baris = { variantId: string; qty: number };
 
 export function TransferForm({ initial }: { initial: { dari?: string; ke?: string; semua?: boolean } }) {
   const router = useRouter();
-  const { cabang, transfer, kirimTransfer } = useCabang();
+  const { cabang, transfer, stokCabang, kirimTransfer } = useCabang();
   const { barang, loading } = useBarang();
   const aktif = cabang.filter((c) => c.aktif);
-  const stok = useMemo(() => hitungStok(barang, transfer), [barang, transfer]);
+  const stok = useMemo(() => hitungStok(barang, stokCabang), [barang, stokCabang]);
   const byId = useMemo(() => new Map(barang.map((b) => [b.id, b])), [barang]);
 
+  const [sending, setSending] = useState(false);
   const [dari, setDari] = useState(initial.dari ?? UTAMA_ID);
   const [ke, setKe] = useState(initial.ke ?? "");
   const [catatan, setCatatan] = useState("");
@@ -70,13 +72,17 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
   const totalQty = rows.reduce((s, r) => s + (r.qty || 0), 0);
   const namaCabang = (id: string) => cabang.find((c) => c.id === id)?.nama ?? "-";
 
-  function kirim() {
+  async function kirim() {
     setTried(true);
     if (errKe || errKosong || errRows.some(Boolean)) {
       toast.bad("Periksa lagi isian transfer.");
       return;
     }
-    const t = kirimTransfer({
+    if (sending) return;
+    setSending(true);
+    let t: { no: string };
+    try {
+      t = await kirimTransfer({
       dari,
       ke,
       catatan: catatan.trim(),
@@ -85,21 +91,25 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
         const b = byId.get(r.variantId)!;
         return { variantId: b.id, kode: b.kode, nama: b.nama, varian: b.varian, qty: r.qty };
       }),
-    });
+      });
+    } catch (e) {
+      setSending(false);
+      toast.bad(e instanceof Error ? e.message : "Transfer gagal disimpan.");
+      return;
+    }
     toast.ok(`${t.no} tercatat: ${angka(totalQty)} barang ke ${namaCabang(ke)}.`);
-    router.push("/dashboard/cabang/laporan-transfer");
+    pushWithProgress(router, "/dashboard/cabang/laporan-transfer");
   }
 
   return (
     <Shell>
       <PageHead title="Transfer Barang" crumbs={["Cabang"]} />
-      <PratinjauNote />
 
       {aktif.length < 2 ? (
         <div className="rounded-[var(--radius-st-md)] border border-dashed border-line-strong bg-panel px-4 py-5 text-sm text-muted">
           <p className="font-medium text-heading">Belum ada cabang tujuan.</p>
           <p className="mt-1">Tambahkan bazar atau cabang dulu di Pengaturan Cabang.</p>
-          <button type="button" onClick={() => router.push("/dashboard/cabang/pengaturan")} className={cx(stBtnPrimary, "mt-3")}>
+          <button type="button" onClick={() => pushWithProgress(router, "/dashboard/cabang/pengaturan")} className={cx(stBtnPrimary, "mt-3")}>
             Buka Pengaturan Cabang
           </button>
         </div>
@@ -304,9 +314,9 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
               placeholder="Opsional, mis. dibawa oleh Rina"
               className={cx(stField, "mt-1.5 px-3 py-2 placeholder:text-muted")}
             />
-            <button type="button" onClick={kirim} disabled={loading} className={cx(stBtnPrimary, "mt-4 w-full")}>
-              <Send className="size-4" aria-hidden="true" />
-              Kirim Transfer
+            <button type="button" onClick={kirim} disabled={loading || sending} aria-busy={sending || undefined} className={cx(stBtnPrimary, "mt-4 w-full")}>
+              {sending ? <Spinner /> : <Send className="size-4" aria-hidden="true" />}
+              {sending ? "Mengirim..." : "Kirim Transfer"}
             </button>
           </aside>
         </div>

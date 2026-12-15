@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ShoppingCart, ReceiptText, LayoutDashboard, LogOut, Printer } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { Dialog, cx } from "@/components/ui";
+import { Dialog, Spinner, cx } from "@/components/ui";
 import { PrinterSettings } from "@/components/printer-settings";
 import { strukPrinter, usePrinterConfig } from "@/lib/printers";
 import { usePosData } from "@/lib/pos-data";
@@ -13,7 +13,14 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { fmtTime } from "@/lib/format";
 import { ShiftDialogs } from "@/components/pos/shift-dialogs";
 import type { Role } from "@/lib/types";
-import { useCan } from "@/components/access";
+import { useAccess, useCan } from "@/components/access";
+import { GantiAkun, PilihLokasi } from "@/components/pos/kasir-akun";
+
+/** Ikon menu berganti putaran selama halaman tujuan dimuat */
+function NavIcon({ icon: Icon }: { icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }> }) {
+  const { pending } = useLinkStatus();
+  return pending ? <Spinner className="size-4" /> : <Icon className="size-4" aria-hidden />;
+}
 
 const NAV = [
   { href: "/kasir", label: "Kasir", icon: ShoppingCart },
@@ -23,6 +30,7 @@ const NAV = [
 export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
   const path = usePathname();
   const canRiwayat = useCan("kasir.riwayat");
+  const { peran } = useAccess();
   const { settings, shift, shiftLoaded, loadedAt, load } = usePosData();
   const [shiftOpen, setShiftOpen] = useState<"buka" | "tutup" | null>(null);
   const [printerOpen, setPrinterOpen] = useState(false);
@@ -62,7 +70,7 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
                   active ? "bg-ink text-white" : "text-ink hover:bg-line/60",
                 )}
               >
-                <n.icon className="size-4" aria-hidden="true" />
+                <NavIcon icon={n.icon} />
                 <span className="hidden md:inline">{n.label}</span>
               </Link>
             );
@@ -73,7 +81,7 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
               aria-label="Dashboard"
               className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm text-ink hover:bg-line/60"
             >
-              <LayoutDashboard className="size-4" aria-hidden="true" />
+              <NavIcon icon={LayoutDashboard} />
               <span className="hidden lg:inline">Dashboard</span>
             </Link>
           ) : null}
@@ -106,9 +114,8 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
           <span className="hidden max-w-28 truncate xl:inline">{printer ? printer.nama : "Atur printer"}</span>
         </button>
 
-        <span className="hidden max-w-32 truncate text-sm text-muted lg:inline" title={nama}>
-          {nama}
-        </span>
+        <PilihLokasi />
+        <GantiAkun nama={nama} peran={role === "owner" ? "Owner" : (peran ?? "Staf")} />
         <button
           type="button"
           onClick={logout}

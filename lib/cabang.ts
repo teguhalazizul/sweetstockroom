@@ -6,10 +6,10 @@ import { errMsg } from "@/lib/errors";
 import { variantLabel } from "@/lib/format";
 
 /**
- * Cabang & transfer barang, MODE PRATINJAU (frontend saja).
- * Database belum punya tabel cabang/stok per cabang, jadi daftar cabang dan riwayat transfer
- * disimpan di localStorage browser ini. Stok asli, kasir, dan laporan penjualan tidak berubah.
- * Saat backend cabang dibuat, ganti isi modul ini dengan query Supabase; bentuk datanya sudah disiapkan sama.
+ * Cabang & transfer barang, tersimpan di Supabase (migrasi 20261215000006_cabang).
+ * - Stok di product_variants = stok total semua lokasi.
+ * - branch_stock = stok yang sedang berada di cabang/bazar.
+ * - Toko Utama tidak punya baris di tabel branches; di aplikasi diwakili UTAMA_ID (null di database).
  */
 
 export type JenisCabang = "utama" | "bazar" | "cabang";
@@ -27,92 +27,110 @@ export type Cabang = {
 export type TransferItem = { variantId: string; kode: string; nama: string; varian: string; qty: number };
 export type Transfer = { id: string; no: string; dari: string; ke: string; waktu: string; catatan: string; staf: string; items: TransferItem[] };
 export type Barang = { id: string; kode: string; nama: string; varian: string; kategori: string; stok: number; hargaJual: number };
+/** Stok di cabang: kunci `${branchId}|${variantId}` */
+export type StokCabang = Map<string, number>;
 
 export const JENIS_LABEL: Record<JenisCabang, string> = { utama: "Toko Utama", bazar: "Bazar / Event", cabang: "Cabang Tetap" };
 export const UTAMA_ID = "utama";
+const toDb = (id: string) => (id === UTAMA_ID ? null : id);
+const fromDb = (id: string | null) => id ?? UTAMA_ID;
 
-type State = { cabang: Cabang[]; transfer: Transfer[] };
-const KEY = "sweet-cabang-pratinjau-v1";
-const EMPTY: State = { cabang: [], transfer: [] };
-
-let cache: State = EMPTY;
-let raw: string | null = null;
+type State = { cabang: Cabang[]; transfer: Transfer[]; stokCabang: StokCabang; alamat: string; loading: boolean; error: string | null; loaded: boolean };
+let state: State = { cabang: [], transfer: [], stokCabang: new Map(), alamat: "", loading: false, error: null, loaded: false };
 const subs = new Set<() => void>();
-
-function read(): State {
-  const r = localStorage.getItem(KEY);
-  if (r === raw) return cache;
-  raw = r;
-  try {
-    const s = r ? (JSON.parse(r) as Partial<State>) : EMPTY;
-    cache = { cabang: s.cabang ?? [], transfer: s.transfer ?? [] };
-  } catch {
-    cache = EMPTY;
-  }
-  return cache;
-}
-function write(next: State) {
-  localStorage.setItem(KEY, JSON.stringify(next));
+const setState = (patch: Partial<State>) => {
+  state = { ...state, ...patch };
   subs.forEach((f) => f());
-}
-function subscribe(f: () => void) {
+};
+const subscribe = (f: () => void) => {
   subs.add(f);
-  const onStorage = (e: StorageEvent) => e.key === KEY && f();
-  window.addEventListener("storage", onStorage);
-  return () => {
-    subs.delete(f);
-    window.removeEventListener("storage", onStorage);
-  };
+  return () => subs.delete(f);
+};
+const SERVER: State = state;
+
+type BranchRow = { id: string; nama: string; jenis: "bazar" | "cabang"; alamat: string; mulai: string | null; selesai: string | null; aktif: boolean; created_at: string };
+type TransferRow = {
+  id: string;
+  no: string;
+  dari: string | null;
+  ke: string | null;
+  catatan: string;
+  staf: string;
+  created_at: string;
+  stock_transfer_items: { variant_id: string | null; kode: string; nama: string; varian: string; qty: number }[];
+};
+
+async function loadAll() {
+  setState({ loading: true, error: null });
+  const sb = supabaseBrowser();
+  const [b, t, st, toko] = await Promise.all([
+    sb.from("branches").select("*").order("created_at"),
+    sb.from("stock_transfers").select("id,no,dari,ke,catatan,staf,created_at,stock_transfer_items(variant_id,kode,nama,varian,qty)").order("created_at", { ascending: false }).limit(1000),
+    sb.from("branch_stock").select("branch_id,variant_id,qty").gt("qty", 0),
+    sb.from("store_settings").select("alamat").eq("id", 1).maybeSingle(),
+  ]);
+  const err = b.error ?? t.error ?? st.error;
+  if (err) return setState({ loading: false, error: errMsg(err) });
+  const stokCabang: StokCabang = new Map();
+  for (const r of (st.data ?? []) as { branch_id: string; variant_id: string; qty: number }[]) stokCabang.set(`${r.branch_id}|${r.variant_id}`, r.qty);
+  setState({
+    loading: false,
+    loaded: true,
+    alamat: (toko.data?.alamat as string | null) ?? "",
+    cabang: ((b.data ?? []) as BranchRow[]).map((r) => ({ id: r.id, nama: r.nama, jenis: r.jenis, alamat: r.alamat, mulai: r.mulai, selesai: r.selesai, aktif: r.aktif, dibuat: r.created_at })),
+    transfer: ((t.data ?? []) as TransferRow[]).map((r) => ({
+      id: r.id,
+      no: r.no,
+      dari: fromDb(r.dari),
+      ke: fromDb(r.ke),
+      waktu: r.created_at,
+      catatan: r.catatan,
+      staf: r.staf,
+      items: r.stock_transfer_items.map((i) => ({ variantId: i.variant_id ?? "", kode: i.kode, nama: i.nama, varian: i.varian, qty: i.qty })),
+    })),
+    stokCabang,
+  });
 }
-const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
-let alamatToko: string | null = null;
-
-/** Daftar cabang (Toko Utama selalu pertama) + riwayat transfer + aksi pratinjau */
+/** Daftar cabang (Toko Utama selalu pertama) + riwayat transfer + stok cabang, dari database */
 export function useCabang() {
-  const s = useSyncExternalStore(subscribe, read, () => EMPTY);
-  const [alamat, setAlamat] = useState(alamatToko ?? "");
+  const s = useSyncExternalStore(subscribe, () => state, () => SERVER);
   useEffect(() => {
-    if (alamatToko !== null) return;
-    void supabaseBrowser()
-      .from("store_settings")
-      .select("alamat")
-      .eq("id", 1)
-      .maybeSingle()
-      .then(({ data }) => {
-        alamatToko = (data?.alamat as string | null) ?? "";
-        setAlamat(alamatToko);
-      });
+    if (!state.loaded && !state.loading) void loadAll();
   }, []);
 
-  const utama: Cabang = { id: UTAMA_ID, nama: "Toko Utama", jenis: "utama", alamat, mulai: null, selesai: null, aktif: true, dibuat: "" };
+  const utama: Cabang = { id: UTAMA_ID, nama: "Toko Utama", jenis: "utama", alamat: s.alamat, mulai: null, selesai: null, aktif: true, dibuat: "" };
   const cabang = [utama, ...s.cabang];
 
-  const simpanCabang = useCallback((c: Omit<Cabang, "id" | "dibuat" | "aktif"> & { id?: string }) => {
-    const cur = read();
-    if (c.id) write({ ...cur, cabang: cur.cabang.map((x) => (x.id === c.id ? { ...x, ...c, id: x.id } : x)) });
-    else write({ ...cur, cabang: [...cur.cabang, { ...c, id: uid(), aktif: true, dibuat: new Date().toISOString() }] });
+  /** Tambah atau ubah cabang. Melempar error bila gagal (mis. nama sudah dipakai). */
+  const simpanCabang = useCallback(async (c: Omit<Cabang, "id" | "dibuat" | "aktif" | "jenis"> & { id?: string; jenis: Exclude<JenisCabang, "utama"> }) => {
+    const sb = supabaseBrowser();
+    const row = { nama: c.nama, jenis: c.jenis, alamat: c.alamat, mulai: c.mulai, selesai: c.selesai };
+    const { error } = c.id ? await sb.from("branches").update(row).eq("id", c.id) : await sb.from("branches").insert(row);
+    if (error) throw new Error(/duplicate|unique/i.test(error.message) ? "Nama cabang sudah dipakai." : errMsg(error));
+    await loadAll();
   }, []);
-  const setAktif = useCallback((id: string, aktif: boolean) => {
-    const cur = read();
-    write({ ...cur, cabang: cur.cabang.map((x) => (x.id === id ? { ...x, aktif } : x)) });
+  const setAktif = useCallback(async (id: string, aktif: boolean) => {
+    const { error } = await supabaseBrowser().from("branches").update({ aktif }).eq("id", id);
+    if (error) throw new Error(errMsg(error));
+    await loadAll();
   }, []);
-  const hapusCabang = useCallback((id: string) => {
-    const cur = read();
-    write({ ...cur, cabang: cur.cabang.filter((x) => x.id !== id) });
+  const hapusCabang = useCallback(async (id: string) => {
+    const { error } = await supabaseBrowser().from("branches").delete().eq("id", id);
+    if (error) throw new Error(error.code === "23503" ? "Cabang ini sudah punya riwayat transfer atau penjualan. Arsipkan saja." : errMsg(error));
+    await loadAll();
   }, []);
-  const kirimTransfer = useCallback((t: Omit<Transfer, "id" | "no" | "waktu">) => {
-    const cur = read();
-    const now = new Date();
-    const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(now).replaceAll("-", "");
-    const urut = cur.transfer.filter((x) => x.no.startsWith(`TRF-${ymd}`)).length + 1;
-    const baru: Transfer = { ...t, id: uid(), no: `TRF-${ymd}-${String(urut).padStart(3, "0")}`, waktu: now.toISOString() };
-    write({ ...cur, transfer: [baru, ...cur.transfer] });
-    return baru;
+  /** Catat transfer di database (stok dipindah saat itu juga). Mengembalikan nomor transfer. */
+  const kirimTransfer = useCallback(async (t: Omit<Transfer, "id" | "no" | "waktu">) => {
+    const { data, error } = await supabaseBrowser().rpc("create_transfer", {
+      p: { dari: toDb(t.dari), ke: toDb(t.ke), catatan: t.catatan, staf: t.staf, items: t.items.map((i) => ({ variant_id: i.variantId, qty: i.qty })) },
+    });
+    if (error) throw new Error(errMsg(error));
+    await loadAll();
+    return { no: (data as { no: string }).no };
   }, []);
-  const resetPratinjau = useCallback(() => write(EMPTY), []);
 
-  return { cabang, transfer: s.transfer, simpanCabang, setAktif, hapusCabang, kirimTransfer, resetPratinjau };
+  return { cabang, transfer: s.transfer, stokCabang: s.stokCabang, loading: s.loading && !s.loaded, error: s.error, reload: loadAll, simpanCabang, setAktif, hapusCabang, kirimTransfer };
 }
 
 /** Barang yang stoknya dilacak (stok asli di database = stok seluruh toko) */
@@ -157,19 +175,18 @@ export function useBarang() {
 }
 
 /**
- * Stok per cabang dalam pratinjau: Toko Utama = stok asli dikurangi yang dikirim keluar
- * ditambah yang kembali; cabang lain = transfer masuk dikurangi transfer keluar.
+ * Stok per lokasi. Toko Utama = stok total dikurangi semua stok yang ada di cabang;
+ * cabang = isi branch_stock.
  */
-export function hitungStok(barang: Barang[], transfer: Transfer[]) {
-  const delta = new Map<string, number>();
-  const add = (c: string, v: string, n: number) => delta.set(`${c}|${v}`, (delta.get(`${c}|${v}`) ?? 0) + n);
-  for (const t of transfer)
-    for (const it of t.items) {
-      add(t.dari, it.variantId, -it.qty);
-      add(t.ke, it.variantId, it.qty);
-    }
-  const asli = new Map(barang.map((b) => [b.id, b.stok]));
-  return (cabangId: string, variantId: string) => (cabangId === UTAMA_ID ? (asli.get(variantId) ?? 0) : 0) + (delta.get(`${cabangId}|${variantId}`) ?? 0);
+export function hitungStok(barang: Barang[], stokCabang: StokCabang) {
+  const diCabang = new Map<string, number>();
+  for (const [k, q] of stokCabang) {
+    const v = k.slice(k.indexOf("|") + 1);
+    diCabang.set(v, (diCabang.get(v) ?? 0) + q);
+  }
+  const total = new Map(barang.map((b) => [b.id, b.stok]));
+  return (cabangId: string, variantId: string) =>
+    cabangId === UTAMA_ID ? Math.max((total.get(variantId) ?? 0) - (diCabang.get(variantId) ?? 0), 0) : (stokCabang.get(`${cabangId}|${variantId}`) ?? 0);
 }
 
 /** Tanggal bazar: "12 Des – 14 Des 2026" */

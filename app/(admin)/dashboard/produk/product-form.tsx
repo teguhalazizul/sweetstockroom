@@ -26,6 +26,7 @@ import {
 } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
 import { useCan } from "@/components/access";
+import { pushWithProgress } from "@/components/nav-progress";
 
 type Row = {
   key: string;
@@ -324,7 +325,7 @@ export function ProductForm({ id }: { id: string | null }) {
         setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, id: savedId, stok: x.stok_awal } : x)));
       }
       toast.ok(id ? "Perubahan disimpan." : "Produk ditambahkan.");
-      router.push("/dashboard/produk");
+      pushWithProgress(router, "/dashboard/produk");
       router.refresh();
     } catch (e) {
       toast.bad(errMsg(e));

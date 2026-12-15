@@ -11,6 +11,7 @@ import { PageHead, Shell } from "@/components/dash/page-head";
 import { stBtnOutline, stDataTd, stDataTh, stField } from "@/components/dash/st";
 import { VariantPicker, pickCost, pickLabel, useStockVariants, type PickVariant } from "@/components/dash/variant-picker";
 import { SelisihPill } from "./opname-list";
+import { pushWithProgress } from "@/components/nav-progress";
 
 /** fisik null = belum dihitung */
 type Line = { v: PickVariant; fisik: number | null };
@@ -57,7 +58,7 @@ export function OpnameForm() {
       return setErr(errMsg(error));
     }
     toast.ok(beda.length ? `Stok opname disimpan. ${beda.length} barang disesuaikan.` : "Stok opname disimpan. Semua stok sesuai.");
-    router.push(`/dashboard/stok-opname?baru=${data as string}`);
+    pushWithProgress(router, `/dashboard/stok-opname?baru=${data as string}`);
   }
 
   return (
@@ -159,7 +160,7 @@ export function OpnameForm() {
             <span className={cx("num font-medium", nilaiSelisih < 0 ? "text-[#93000b]" : "text-heading")}>{nilaiSelisih < 0 ? `-${rp(-nilaiSelisih)}` : rp(nilaiSelisih)}</span>
           </p>
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => router.push("/dashboard/stok-opname")}>
+            <Button variant="ghost" onClick={() => pushWithProgress(router, "/dashboard/stok-opname")}>
               Batal
             </Button>
             <Button type="submit" variant="primary" disabled={!lines.length}>

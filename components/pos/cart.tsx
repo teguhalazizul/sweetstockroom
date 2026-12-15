@@ -6,6 +6,7 @@ import { Button, cx, Dialog, Field, IconButton, EmptyState, Input, Tag, toast } 
 import { useCan } from "@/components/access";
 import { rp, waDisplay } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { ResepDialog } from "./resep-dialog";
 import { usePos, computeTotals, needsAdminPin, lineUnitDisc, isPriceChanged, type CartLine } from "@/lib/pos-store";
 
 /** Potensi untung keranjang: hanya Owner dan peran dashboard yang boleh membaca harga beli (variant_costs) */
@@ -62,6 +63,7 @@ export function Cart({
   const canHarga = useCan("kasir.ubah_harga");
   const canTukar = useCan("kasir.tukar_poin");
   const [tukarOpen, setTukarOpen] = useState(false);
+  const [resepOpen, setResepOpen] = useState(false);
   const saldoPoin = customer?.poin ?? 0;
   const bisaTukar = poinNilai !== null && canTukar && !!customer && saldoPoin > 0;
   const pin = isKasir && needsAdminPin(t, batasDiskon);
@@ -79,6 +81,11 @@ export function Cart({
             </p>
           ) : null}
         </div>
+        {customer ? (
+          <Button onClick={() => setResepOpen(true)} className="min-h-10 px-3 text-xs">
+            Detail
+          </Button>
+        ) : null}
         {customer || customerName ? (
           <Button
             variant="ghost"
@@ -93,6 +100,8 @@ export function Cart({
           {customer || customerName ? "Ganti" : "Pilih pelanggan"}
         </Button>
       </div>
+
+      <ResepDialog customer={resepOpen ? customer : null} onClose={() => setResepOpen(false)} />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {lines.length === 0 ? (

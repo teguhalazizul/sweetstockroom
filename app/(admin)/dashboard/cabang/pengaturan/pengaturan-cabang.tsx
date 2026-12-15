@@ -6,19 +6,18 @@ import { Dialog, Segmented, cx, toast } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
 import { stBtnOutline, stBtnPrimary, stDataTd, stDataTh, stField, stRowBtn } from "@/components/dash/st";
 import { hitungStok, rentangAcara, useBarang, useCabang, type Cabang, type JenisCabang } from "@/lib/cabang";
-import { JenisPill, PratinjauNote, angka } from "../shared";
+import { JenisPill, angka } from "../shared";
 
 type Draft = { id?: string; nama: string; jenis: Exclude<JenisCabang, "utama">; alamat: string; mulai: string; selesai: string };
 const KOSONG: Draft = { nama: "", jenis: "bazar", alamat: "", mulai: "", selesai: "" };
 
 export function PengaturanCabang() {
-  const { cabang, transfer, simpanCabang, setAktif, hapusCabang, resetPratinjau } = useCabang();
+  const { cabang, transfer, stokCabang, simpanCabang, setAktif, hapusCabang, error, reload } = useCabang();
   const { barang } = useBarang();
-  const stok = useMemo(() => hitungStok(barang, transfer), [barang, transfer]);
+  const stok = useMemo(() => hitungStok(barang, stokCabang), [barang, stokCabang]);
   const sisa = (id: string) => barang.reduce((s, b) => s + stok(id, b.id), 0);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [hapus, setHapus] = useState<Cabang | null>(null);
-  const [reset, setReset] = useState(false);
 
   const dipakai = (id: string) => transfer.some((t) => t.dari === id || t.ke === id);
 
@@ -30,7 +29,6 @@ export function PengaturanCabang() {
           Tambah Cabang
         </button>
       </PageHead>
-      <PratinjauNote />
 
       <section aria-label="Daftar cabang" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
         <div className="min-w-0 overflow-x-auto">
@@ -75,9 +73,13 @@ export function PengaturanCabang() {
                             className={stRowBtn}
                             disabled={c.aktif && qty > 0}
                             title={c.aktif && qty > 0 ? "Tarik dulu sisa stok ke cabang lain" : undefined}
-                            onClick={() => {
-                              setAktif(c.id, !c.aktif);
-                              toast.ok(c.aktif ? `${c.nama} diarsipkan.` : `${c.nama} diaktifkan lagi.`);
+                            onClick={async () => {
+                              try {
+                                await setAktif(c.id, !c.aktif);
+                                toast.ok(c.aktif ? `${c.nama} diarsipkan.` : `${c.nama} diaktifkan lagi.`);
+                              } catch (e) {
+                                toast.bad(e instanceof Error ? e.message : "Gagal menyimpan.");
+                              }
                             }}
                           >
                             {c.aktif ? <Archive className="mr-1.5 size-3.5" aria-hidden="true" /> : <ArchiveRestore className="mr-1.5 size-3.5" aria-hidden="true" />}
@@ -103,20 +105,26 @@ export function PengaturanCabang() {
         </p>
       </section>
 
-      {cabang.length > 1 || transfer.length ? (
-        <div className="mt-4 flex justify-end">
-          <button type="button" onClick={() => setReset(true)} className={cx(stBtnOutline, "text-[#b3261e]")}>
-            Kosongkan data pratinjau
+      {error ? (
+        <p role="alert" className="mt-4 rounded-[var(--radius-st)] bg-[#ffedea] px-3 py-2 text-sm text-[#93000b]">
+          {error}{" "}
+          <button type="button" className="font-medium underline" onClick={() => void reload()}>
+            Coba lagi
           </button>
-        </div>
+        </p>
       ) : null}
 
       {draft ? (
         <FormCabang
           draft={draft}
           onClose={() => setDraft(null)}
-          onSave={(d) => {
-            simpanCabang({ id: d.id, nama: d.nama.trim(), jenis: d.jenis, alamat: d.alamat.trim(), mulai: d.jenis === "bazar" ? d.mulai || null : null, selesai: d.jenis === "bazar" ? d.selesai || d.mulai || null : null });
+          onSave={async (d) => {
+            try {
+              await simpanCabang({ id: d.id, nama: d.nama.trim(), jenis: d.jenis, alamat: d.alamat.trim(), mulai: d.jenis === "bazar" ? d.mulai || null : null, selesai: d.jenis === "bazar" ? d.selesai || d.mulai || null : null });
+            } catch (e) {
+              toast.bad(e instanceof Error ? e.message : "Cabang gagal disimpan.");
+              return;
+            }
             toast.ok(d.id ? "Cabang diperbarui." : `${d.nama.trim()} ditambahkan.`);
             setDraft(null);
           }}
@@ -137,9 +145,14 @@ export function PengaturanCabang() {
             <button
               type="button"
               className={cx(stBtnPrimary, "bg-[#b3261e] hover:bg-[#93000b]")}
-              onClick={() => {
-                if (hapus) hapusCabang(hapus.id);
-                toast.ok(`${hapus?.nama} dihapus.`);
+              onClick={async () => {
+                if (!hapus) return;
+                try {
+                  await hapusCabang(hapus.id);
+                  toast.ok(`${hapus.nama} dihapus.`);
+                } catch (e) {
+                  toast.bad(e instanceof Error ? e.message : "Cabang gagal dihapus.");
+                }
                 setHapus(null);
               }}
             >
@@ -153,37 +166,12 @@ export function PengaturanCabang() {
         </p>
       </Dialog>
 
-      <Dialog
-        open={reset}
-        onClose={() => setReset(false)}
-        title="Kosongkan data pratinjau?"
-        size="sm"
-        footer={
-          <>
-            <button type="button" className={stBtnOutline} onClick={() => setReset(false)}>
-              Batal
-            </button>
-            <button
-              type="button"
-              className={cx(stBtnPrimary, "bg-[#b3261e] hover:bg-[#93000b]")}
-              onClick={() => {
-                resetPratinjau();
-                toast.ok("Data pratinjau dikosongkan.");
-                setReset(false);
-              }}
-            >
-              Kosongkan
-            </button>
-          </>
-        }
-      >
-        <p className="text-sm text-heading">Semua cabang tambahan dan riwayat transfer di browser ini akan dihapus. Stok asli di database tidak terpengaruh.</p>
-      </Dialog>
     </Shell>
   );
 }
 
-function FormCabang({ draft, onClose, onSave, namaLain }: { draft: Draft; onClose: () => void; onSave: (d: Draft) => void; namaLain: string[] }) {
+function FormCabang({ draft, onClose, onSave, namaLain }: { draft: Draft; onClose: () => void; onSave: (d: Draft) => Promise<void>; namaLain: string[] }) {
+  const [saving, setSaving] = useState(false);
   const [d, setD] = useState(draft);
   const [tried, setTried] = useState(false);
   const nama = d.nama.trim();
@@ -193,7 +181,9 @@ function FormCabang({ draft, onClose, onSave, namaLain }: { draft: Draft; onClos
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setTried(true);
-    if (!errNama && !errTanggal) onSave(d);
+    if (errNama || errTanggal || saving) return;
+    setSaving(true);
+    void onSave(d).finally(() => setSaving(false));
   }
 
   return (
@@ -206,8 +196,8 @@ function FormCabang({ draft, onClose, onSave, namaLain }: { draft: Draft; onClos
           <button type="button" className={stBtnOutline} onClick={onClose}>
             Batal
           </button>
-          <button type="submit" form="form-cabang" className={stBtnPrimary}>
-            Simpan
+          <button type="submit" form="form-cabang" disabled={saving} className={stBtnPrimary}>
+            {saving ? "Menyimpan..." : "Simpan"}
           </button>
         </>
       }

@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Glasses, Monitor, LogOut, Menu, X, ChevronDown } from "lucide-react";
-import { cx } from "@/components/ui";
+import { Spinner, cx } from "@/components/ui";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Access, Role } from "@/lib/types";
 import { MENU, filterMenu, findActive, isGroup, type NavGroup as Group, type NavItem as Item } from "@/lib/nav";
@@ -27,6 +27,17 @@ function Brand() {
       </span>
     </Link>
   );
+}
+
+/** Putaran kecil di menu yang baru diklik, selama halamannya dimuat */
+function PendingMark() {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <>
+      <Spinner className="size-3.5 shrink-0 text-rose" />
+      <span className="sr-only">Memuat</span>
+    </>
+  ) : null;
 }
 
 const rowBase =
@@ -92,6 +103,7 @@ function NavItems({
             >
               {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
               <span className="min-w-0 flex-1">{it.label}</span>
+              <PendingMark />
             </Link>
           </li>
         );

@@ -122,3 +122,17 @@
     background-size: 16px 16px;
   }
 }
+
+/* Garis loading saat pindah menu: cepat di awal, melambat mendekati ujung sampai halaman siap */
+@keyframes nav-progress {
+  0% { transform: scaleX(0); }
+  20% { transform: scaleX(0.45); }
+  60% { transform: scaleX(0.75); }
+  100% { transform: scaleX(0.92); }
+}
+.nav-progress-run {
+  animation: nav-progress 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress-run { animation: none; transform: scaleX(0.6); }
+}
