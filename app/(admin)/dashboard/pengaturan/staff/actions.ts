@@ -16,7 +16,7 @@ async function guard() {
   return { me, error: null };
 }
 
-export async function createUser(input: { nama: string; email: string; password: string; role: Role }): Promise<Result> {
+export async function createUser(input: { nama: string; email: string; password: string; role: Role; accessRoleId?: string | null }): Promise<Result> {
   const { me, error } = await guard();
   if (!me) return { ok: false, error: error! };
   const nama = input.nama.trim();
@@ -29,6 +29,15 @@ export async function createUser(input: { nama: string; email: string; password:
 
   const admin = supabaseAdmin();
   if (!admin) return { ok: false, error: NO_KEY };
+  let role = input.role;
+  let accessRoleId: string | null = null;
+  if (input.accessRoleId) {
+    if (role === "owner") return { ok: false, error: "Owner tidak memakai peran buatan." };
+    const { data: peran } = await admin.from("access_roles").select("id,dasar").eq("id", input.accessRoleId).maybeSingle();
+    if (!peran) return { ok: false, error: "Peran tidak ditemukan. Muat ulang halaman." };
+    role = peran.dasar as Role;
+    accessRoleId = peran.id as string;
+  }
   const { data, error: e1 } = await admin.auth.admin.createUser({
     email,
     password: input.password,
@@ -40,7 +49,7 @@ export async function createUser(input: { nama: string; email: string; password:
     return { ok: false, error: /already|registered|exists/i.test(msg) ? "Email ini sudah terdaftar." : msg };
   }
   // trigger handle_new_user membuat profil kasir nonaktif; set role & aktifkan
-  const { error: e2 } = await admin.from("profiles").update({ nama, role: input.role, aktif: true }).eq("id", data.user.id);
+  const { error: e2 } = await admin.from("profiles").update({ nama, role, aktif: true, access_role_id: accessRoleId }).eq("id", data.user.id);
   if (e2) return { ok: false, error: e2.message };
   return { ok: true };
 }

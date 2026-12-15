@@ -12,6 +12,33 @@ import type { AccessRole } from "../peran/peran-manager";
 type Peran = Pick<AccessRole, "id" | "nama" | "dasar">;
 
 const ROLE: Record<Role, string> = { owner: "Owner", admin: "Admin", kasir: "Kasir" };
+const DASAR_LABEL = { admin: "dashboard + kasir", kasir: "kasir saja" } as const;
+
+/** Satu pilihan gabungan: role bawaan (owner/admin/kasir) atau peran buatan sendiri ("p:<id>") */
+function PeranSelect({ id, value, onChange, roleOptions, peran, disabled }: { id: string; value: string; onChange: (v: string) => void; roleOptions: Role[]; peran: Peran[]; disabled?: boolean }) {
+  return (
+    <Select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+      <optgroup label="Bawaan">
+        {roleOptions.map((r) => (
+          <option key={r} value={r}>
+            {ROLE[r]}
+            {r === "owner" ? " (semua akses)" : r === "admin" ? " (akses penuh dashboard + kasir)" : " (akses penuh kasir)"}
+          </option>
+        ))}
+      </optgroup>
+      {peran.length ? (
+        <optgroup label="Peran buatan">
+          {peran.map((x) => (
+            <option key={x.id} value={`p:${x.id}`}>
+              {x.nama} ({DASAR_LABEL[x.dasar]})
+            </option>
+          ))}
+        </optgroup>
+      ) : null}
+    </Select>
+  );
+}
+const toPick = (p: { role: Role; access_role_id?: string | null }) => (p.role !== "owner" && p.access_role_id ? `p:${p.access_role_id}` : p.role);
 
 export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Role }; hasServiceKey: boolean }) {
   const [rows, setRows] = useState<Profile[]>([]);
@@ -78,10 +105,20 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
                 </td>
                 <td className={td}>{p.email ?? "-"}</td>
                 <td className={td}>
-                  <Tag tone={p.role === "owner" ? "ink" : "neutral"}>{ROLE[p.role]}</Tag>
-                  {p.role !== "owner" ? (
-                    <span className="ml-1.5 text-xs text-muted">{peran.find((x) => x.id === p.access_role_id)?.nama ?? "Akses penuh"}</span>
-                  ) : null}
+                  {(() => {
+                    const pr = p.role !== "owner" ? peran.find((x) => x.id === p.access_role_id) : undefined;
+                    return pr ? (
+                      <>
+                        <Tag tone="accent">{pr.nama}</Tag>
+                        <span className="ml-1.5 text-xs text-muted">dasar {ROLE[p.role]}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Tag tone={p.role === "owner" ? "ink" : "neutral"}>{ROLE[p.role]}</Tag>
+                        <span className="ml-1.5 text-xs text-muted">{p.role === "owner" ? "semua akses" : "akses penuh"}</span>
+                      </>
+                    );
+                  })()}
                 </td>
                 <td className={td}>{p.aktif ? <Tag tone="ok">Aktif</Tag> : <Tag tone="warn">Nonaktif</Tag>}</td>
                 <td className={td}>
@@ -103,7 +140,7 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
       </DataState>
 
       <EditDialog p={edit} me={me} roleOptions={roleOptions} peran={peran} onClose={() => setEdit(null)} onSaved={load} />
-      <CreateDialog open={create} roleOptions={roleOptions} onClose={() => setCreate(false)} onSaved={load} />
+      <CreateDialog open={create} roleOptions={roleOptions} peran={peran} onClose={() => setCreate(false)} onSaved={load} />
       <ResetDialog p={reset} onClose={() => setReset(null)} />
     </Shell>
   );
@@ -125,17 +162,15 @@ function EditDialog({
   onSaved: () => void;
 }) {
   const [nama, setNama] = useState("");
-  const [roleId, setRoleId] = useState("");
-  const [role, setRole] = useState<Role>("kasir");
+  const [pick, setPick] = useState("kasir");
   const [aktif, setAktif] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
     if (p) {
       setNama(p.nama);
-      setRole(p.role);
+      setPick(toPick(p));
       setAktif(p.aktif);
-      setRoleId(p.access_role_id ?? "");
       setErr(null);
     }
   }, [p]);
@@ -144,6 +179,8 @@ function EditDialog({
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!p) return;
+    const chosen = pick.startsWith("p:") ? peran.find((x) => `p:${x.id}` === pick) : undefined;
+    const role: Role = chosen ? chosen.dasar : (pick as Role);
     setBusy(true);
     const sb = supabaseBrowser();
     const { error } = await sb.rpc("update_user", { p_id: p.id, p_nama: nama, p_role: role, p_aktif: aktif });
@@ -151,8 +188,10 @@ function EditDialog({
       setBusy(false);
       return setErr(errMsg(error));
     }
-    const want = role === "owner" ? null : peran.find((x) => x.id === roleId && x.dasar === role)?.id ?? null;
-    if (!self && want !== (p.access_role_id ?? null)) {
+    const want = chosen?.id ?? null;
+    // update_user mengosongkan peran bila role berubah, jadi bandingkan dengan nilai setelahnya
+    const now = role === p.role ? (p.access_role_id ?? null) : null;
+    if (!self && role !== "owner" && want !== now) {
       const r = await sb.rpc("set_user_access_role", { p_id: p.id, p_role_id: want });
       if (r.error) {
         setBusy(false);
@@ -172,33 +211,16 @@ function EditDialog({
           <Field label="Nama" htmlFor="u-nama">
             <Input id="u-nama" value={nama} onChange={(e) => setNama(e.target.value)} />
           </Field>
-          <Field label="Role" htmlFor="u-role" hint={self ? "Role akun sendiri tidak bisa diubah." : undefined}>
-            <Select id="u-role" value={role} disabled={self} onChange={(e) => setRole(e.target.value as Role)}>
-              {[...new Set([...roleOptions, p.role])].map((r) => (
-                <option key={r} value={r}>
-                  {ROLE[r]}
-                </option>
-              ))}
-            </Select>
+          <Field label="Role / peran" htmlFor="u-role" hint={self ? "Role akun sendiri tidak bisa diubah." : "Peran buatan diatur di Pengaturan, Peran & Hak Akses."}>
+            <PeranSelect
+              id="u-role"
+              value={pick}
+              disabled={self}
+              onChange={setPick}
+              roleOptions={[...new Set([...roleOptions, p.role])]}
+              peran={peran}
+            />
           </Field>
-          {role !== "owner" ? (
-            <Field
-              label="Peran hak akses"
-              htmlFor="u-peran"
-              hint={self ? "Peran akun sendiri tidak bisa diubah." : "Atur daftar peran di Pengaturan, Peran & Hak Akses."}
-            >
-              <Select id="u-peran" value={peran.some((x) => x.id === roleId && x.dasar === role) ? roleId : ""} disabled={self} onChange={(e) => setRoleId(e.target.value)}>
-                <option value="">Akses penuh {ROLE[role]}</option>
-                {peran
-                  .filter((x) => x.dasar === role)
-                  .map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.nama}
-                    </option>
-                  ))}
-              </Select>
-            </Field>
-          ) : null}
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input type="checkbox" className="size-5 accent-ink" checked={aktif} disabled={self} onChange={(e) => setAktif(e.target.checked)} />
             Akun aktif (bisa login)
@@ -214,8 +236,8 @@ function EditDialog({
   );
 }
 
-function CreateDialog({ open, roleOptions, onClose, onSaved }: { open: boolean; roleOptions: Role[]; onClose: () => void; onSaved: () => void }) {
-  const [f, setF] = useState({ nama: "", email: "", password: "", role: "kasir" as Role });
+function CreateDialog({ open, roleOptions, peran, onClose, onSaved }: { open: boolean; roleOptions: Role[]; peran: Peran[]; onClose: () => void; onSaved: () => void }) {
+  const [f, setF] = useState({ nama: "", email: "", password: "", role: "kasir" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
@@ -228,7 +250,8 @@ function CreateDialog({ open, roleOptions, onClose, onSaved }: { open: boolean; 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const r = await createUser(f);
+    const chosen = f.role.startsWith("p:") ? peran.find((x) => `p:${x.id}` === f.role) : undefined;
+    const r = await createUser({ ...f, role: chosen ? chosen.dasar : (f.role as Role), accessRoleId: chosen?.id ?? null });
     setBusy(false);
     if (!r.ok) return setErr(r.error);
     toast.ok(`Akun ${f.nama} dibuat. Berikan email dan password ke yang bersangkutan.`);
@@ -248,12 +271,8 @@ function CreateDialog({ open, roleOptions, onClose, onSaved }: { open: boolean; 
         <Field label="Password awal" htmlFor="n-pw" hint="Minimal 8 karakter.">
           <Input id="n-pw" type="password" autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
         </Field>
-        <Field label="Role" htmlFor="n-role">
-          <Select id="n-role" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as Role })}>
-            {roleOptions.map((r) => (
-              <option key={r} value={r}>{ROLE[r]}</option>
-            ))}
-          </Select>
+        <Field label="Role / peran" htmlFor="n-role" hint="Peran buatan diatur di Pengaturan, Peran & Hak Akses.">
+          <PeranSelect id="n-role" value={f.role} onChange={(v) => setF({ ...f, role: v })} roleOptions={roleOptions} peran={peran} />
         </Field>
         {err ? <p role="alert" className="text-sm text-bad">{err}</p> : null}
         <div className="flex justify-end gap-2">

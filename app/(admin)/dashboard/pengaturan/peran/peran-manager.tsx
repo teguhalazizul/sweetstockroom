@@ -14,11 +14,20 @@ export type AccessRole = { id: string; nama: string; dasar: "admin" | "kasir"; m
 const selectable = (h: string) => !ALWAYS.has(h) && !FULL_ONLY.has(h);
 const LEAVES = menuLeaves().filter((l) => selectable(l.href));
 const DASAR = { admin: "Dashboard + kasir", kasir: "Kasir saja" } as const;
+const KASIR_AKSI = AKSI.filter((a) => a.untuk === "kasir");
+
+/** Peran bawaan: tidak bisa diubah. Admin dan Kasir bisa disalin jadi peran buatan lalu dikurangi aksesnya */
+const BAWAAN = [
+  { key: "owner", nama: "Owner", dasar: "Semua akses", menu: "Semua menu, termasuk Data Staff dan Peran", aksi: "Semua aksi" },
+  { key: "admin", nama: "Admin", dasar: DASAR.admin, menu: `Semua menu (${LEAVES.length} menu), termasuk Data Staff dan Peran`, aksi: "Semua aksi" },
+  { key: "kasir", nama: "Kasir", dasar: DASAR.kasir, menu: "Tidak bisa membuka dashboard", aksi: KASIR_AKSI.map((a) => a.label).join(", ") },
+] as const;
 
 /** Pengaturan > Manajemen User > Peran & Hak Akses: atur menu dan aksi per peran, lalu pasang peran ke user di Data Staff */
 export function PeranManager() {
   const [rows, setRows] = useState<AccessRole[]>([]);
   const [usage, setUsage] = useState<Record<string, number>>({});
+  const [bawaan, setBawaan] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [edit, setEdit] = useState<AccessRole | "baru" | null>(null);
@@ -27,17 +36,26 @@ export function PeranManager() {
     setLoading(true);
     setError(null);
     const sb = supabaseBrowser();
-    const [r, u] = await Promise.all([sb.from("access_roles").select("id,nama,dasar,menus,aksi").order("nama"), sb.from("profiles").select("access_role_id").not("access_role_id", "is", null)]);
+    const [r, u] = await Promise.all([sb.from("access_roles").select("id,nama,dasar,menus,aksi").order("nama"), sb.from("profiles").select("role,access_role_id").eq("aktif", true)]);
     setLoading(false);
     if (r.error) return setError(errMsg(r.error));
     setRows((r.data ?? []) as AccessRole[]);
     const c: Record<string, number> = {};
-    for (const p of u.data ?? []) c[p.access_role_id as string] = (c[p.access_role_id as string] ?? 0) + 1;
+    const b: Record<string, number> = {};
+    for (const p of u.data ?? []) {
+      if (p.access_role_id && p.role !== "owner") c[p.access_role_id as string] = (c[p.access_role_id as string] ?? 0) + 1;
+      else b[p.role as string] = (b[p.role as string] ?? 0) + 1;
+    }
     setUsage(c);
+    setBawaan(b);
   }
   useEffect(() => {
     void load();
   }, []);
+
+  function salin(dasar: "admin" | "kasir") {
+    setEdit({ id: "", nama: "", dasar, menus: dasar === "admin" ? LEAVES.map((l) => l.href) : [], aksi: AKSI.map((a) => a.key) });
+  }
 
   async function hapus(r: AccessRole) {
     if (usage[r.id]) return toast.bad(`Peran ${r.nama} masih dipakai ${usage[r.id]} user. Ganti peran user tersebut dulu di Data Staff.`);
@@ -58,13 +76,47 @@ export function PeranManager() {
       </PageHead>
 
       <p className="mb-4 rounded-[var(--radius-ui)] bg-cream px-4 py-3 text-sm text-muted">
-        Owner selalu punya semua akses. User tanpa peran khusus memakai akses penuh sesuai role-nya (Admin atau Kasir). Pasang peran di{" "}
+        Pasang peran ke user lewat pilihan Role / peran di{" "}
         <Link href="/dashboard/pengaturan/staff" className="font-medium text-rose underline-offset-2 hover:underline">
           Data Staff
         </Link>
         .
       </p>
 
+      <h2 className="mb-3 text-sm font-semibold text-heading">Peran bawaan</h2>
+      <div className="mb-6 grid gap-4 md:grid-cols-3">
+        {BAWAAN.map((r) => (
+          <Card
+            key={r.key}
+            title={r.nama}
+            action={
+              r.key !== "owner" ? (
+                <Button variant="ghost" className="min-h-10" onClick={() => salin(r.key)}>
+                  Salin
+                </Button>
+              ) : null
+            }
+          >
+            <div className="flex flex-col gap-2 text-sm">
+              <p className="flex flex-wrap items-center gap-2">
+                <Tag tone={r.key === "owner" ? "ink" : "neutral"}>{r.dasar}</Tag>
+                <span className="text-muted">{loading ? "" : bawaan[r.key] ? `${bawaan[r.key]} user aktif` : "Belum dipakai"}</span>
+              </p>
+              <p>
+                <span className="text-muted">Menu: </span>
+                {r.menu}
+              </p>
+              <p>
+                <span className="text-muted">Aksi: </span>
+                {r.aksi}
+              </p>
+            </div>
+          </Card>
+        ))}
+      </div>
+      <p className="-mt-3 mb-6 text-xs text-muted">Peran bawaan tidak bisa diubah. Klik Salin untuk membuat peran baru dari Admin atau Kasir, lalu kurangi menu dan aksinya.</p>
+
+      <h2 className="mb-3 text-sm font-semibold text-heading">Peran buatan</h2>
       <DataState
         loading={loading}
         error={error}
@@ -134,7 +186,14 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
   useEffect(() => {
     if (!role) return;
     setErr(null);
-    if (role === "baru") {
+    if (role === "baru" || role.id === "") {
+      if (role !== "baru") {
+        setNama("");
+        setDasar(role.dasar);
+        setMenus(new Set(role.menus));
+        setAksi(new Set(role.aksi));
+        return;
+      }
       setNama("");
       setDasar("admin");
       setMenus(new Set());
@@ -168,7 +227,7 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
       aksi: aksiList.map((a) => a.key).filter((k) => aksi.has(k)),
     };
     const sb = supabaseBrowser();
-    const { error } = role === "baru" || !role ? await sb.from("access_roles").insert(payload) : await sb.from("access_roles").update(payload).eq("id", role.id);
+    const { error } = role === "baru" || !role || role.id === "" ? await sb.from("access_roles").insert(payload) : await sb.from("access_roles").update(payload).eq("id", role.id);
     setBusy(false);
     if (error) return setErr(/duplicate|unique/i.test(error.message) ? "Nama peran sudah dipakai." : errMsg(error));
     toast.ok(`Peran ${payload.nama} disimpan. User dengan peran ini perlu memuat ulang halaman.`);
@@ -180,7 +239,7 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
     <Dialog
       open={!!role}
       onClose={onClose}
-      title={role === "baru" ? "Tambah peran" : "Ubah peran"}
+      title={role === "baru" || role?.id === "" ? "Tambah peran" : "Ubah peran"}
       size="lg"
       footer={
         <>
