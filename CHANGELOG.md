@@ -5,6 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 16 Des 2026 | `846d71c` | teguh23ti | Kasir: pilih penjual dengan PIN, laporan per penjual | 20261216000001 (belum dijalankan) |
 | 15 Des 2026 | `4531931` | teguh23ti | Kasir mulai di tab Semua, ubah harga per barang dihapus, avatar pelanggan berwarna | |
 | 15 Des 2026 | `f4be70c` | teguhalazizul | Cabang tersimpan di database, ganti akun & resep di kasir, loading navigasi | 20261215000006 |
 | 15 Des 2026 | `f09e749` | teguhalazizul | Login "Ingat saya", role Admin dihapus, peran jadi satu daftar | 20261215000005 |
@@ -27,6 +28,18 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 | 10 Des 2026 | `080972b` | teguh23ti | Beranda dashboard bergaya Stitch | |
 | 10 Des 2026 | `ce61a52` | teguh23ti | Halaman login bergaya Stitch | |
 | 6 Des 2026 | `4a3238b` | teguhalazizul | Rilis awal Sweet Stockroom POS & Inventory | 20261206000001 s.d. 09 |
+
+---
+
+## 16 Desember 2026
+
+### `846d71c` Kasir: pilih penjual per transaksi dengan PIN, laporan per penjual
+*teguh23ti* · Migrasi `20261216000001_penjual.sql` (**belum dijalankan**)
+- Satu akun kasir dipakai bersama; setiap transaksi dicatat atas nama karyawan yang melayani.
+- Baris Penjual di atas keranjang: ketuk nama, masukkan PIN penjual 4 angka. Bayar meminta penjual dulu bila belum dipilih.
+- Owner mengatur PIN penjual di Data Staff.
+- Struk dan detail nota menampilkan "Dilayani oleh"; menu baru Laporan › Penjualan › Per Penjual.
+- Sebelum migrasi dijalankan, fitur ini tersembunyi dan halaman lain tetap berjalan.
 
 ---
 
