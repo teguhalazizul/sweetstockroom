@@ -10,6 +10,7 @@ import { uploadPhoto } from "@/lib/image";
 import { fmtDateTime, normalizeWa, rp, waDisplay } from "@/lib/format";
 import type { PaymentMethod, Role, StoreSettings, Voucher } from "@/lib/types";
 import { Button, Card, DataState, Dialog, ErrorState, Field, Input, LoadingRows, MoneyInput, Segmented, Select, Tag, Textarea, Toggle, cx, toast, td, tdR, th, thR, Table } from "@/components/ui";
+import { useAccess } from "@/components/access";
 import { PageHead, Shell } from "@/components/dash/page-head";
 import { PrinterSettings } from "@/components/printer-settings";
 
@@ -260,7 +261,7 @@ function DiscountTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSetti
   return (
     <Card title="Batas diskon kasir" className="max-w-2xl">
       <div className="flex flex-col gap-4">
-        <Field label="Batas diskon (%)" htmlFor="k-batas" hint="Diskon di atas batas ini butuh PIN persetujuan Owner atau Admin. PIN diatur di menu Profil.">
+        <Field label="Batas diskon (%)" htmlFor="k-batas" hint="Diskon di atas batas ini butuh PIN persetujuan Owner. PIN diatur di menu Profil.">
           <div className="flex gap-2">
             <Input id="k-batas" inputMode="decimal" className="num w-28" value={batas} onChange={(e) => setBatas(e.target.value)} />
             <Button onClick={saveBatas} loading={busy}>Simpan</Button>
@@ -350,10 +351,12 @@ function ShiftTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings
   );
 }
 
-const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", kasir: "Kasir" };
+/** Owner atau nama peran user; "Staf" hanya cadangan bila peran belum terpasang */
+const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Staf", kasir: "Kasir" };
 
 /** Akun yang sedang masuk: nama, password, dan PIN persetujuan */
 function ProfileTab() {
+  const access = useAccess();
   const [me, setMe] = useState<{ id: string; nama: string; email: string; role: Role } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [nama, setNama] = useState("");
@@ -435,7 +438,7 @@ function ProfileTab() {
           </Field>
           <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
             <span className="text-sm text-muted">Role:</span>
-            <Tag tone={me.role === "owner" ? "ink" : "neutral"}>{ROLE_LABEL[me.role]}</Tag>
+            <Tag tone={me.role === "owner" ? "ink" : "neutral"}>{me.role === "owner" ? "Owner" : (access.peran ?? ROLE_LABEL[me.role])}</Tag>
             <Button type="submit" variant="primary" loading={namaBusy} className="ml-auto">
               Simpan Nama
             </Button>
@@ -455,6 +458,7 @@ function ProfileTab() {
           </div>
         </form>
       </Card>
+      {me.role === "owner" ? (
       <Card title="PIN persetujuan">
         <form onSubmit={savePin} className="flex flex-col gap-4">
           <p className="text-sm text-muted">
@@ -471,6 +475,7 @@ function ProfileTab() {
           </div>
         </form>
       </Card>
+      ) : null}
     </div>
   );
 }

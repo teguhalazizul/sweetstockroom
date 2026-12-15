@@ -104,7 +104,7 @@ export const MENU: NavItem[] = [
   },
 ];
 
-/** Kelola user & peran hanya untuk Owner dan Admin berakses penuh; tidak bisa diberikan lewat peran */
+/** Kelola user & peran hanya untuk Owner; tidak bisa diberikan lewat peran */
 export const FULL_ONLY = new Set(["/dashboard/pengaturan/staff", "/dashboard/pengaturan/peran"]);
 
 /** Halaman yang selalu boleh dibuka siapa pun yang masuk dashboard */
@@ -116,7 +116,7 @@ export const AKSI: { key: string; label: string; desc: string; untuk: "admin" | 
   { key: "stok.ubah", label: "Ubah stok manual", desc: "Penyesuaian stok di Manajemen Stok", untuk: "admin" },
   { key: "transaksi.batal", label: "Batalkan transaksi", desc: "Membatalkan transaksi dan mengembalikan stok", untuk: "admin" },
   { key: "data.ekspor", label: "Ekspor data", desc: "Unduh data ke Excel dari daftar dan laporan", untuk: "admin" },
-  { key: "kasir.ubah_harga", label: "Ubah harga dan diskon", desc: "Harga sementara dan diskon di keranjang (tetap butuh PIN Admin bila turun harga)", untuk: "kasir" },
+  { key: "kasir.ubah_harga", label: "Ubah harga dan diskon", desc: "Harga sementara dan diskon di keranjang (tetap butuh PIN Owner bila turun harga)", untuk: "kasir" },
   { key: "kasir.tambahan", label: "Transaksi tambahan", desc: "Menambah barang atau jasa manual di luar daftar", untuk: "kasir" },
   { key: "kasir.tukar_poin", label: "Tukar poin pelanggan", desc: "Memakai poin pelanggan sebagai potongan", untuk: "kasir" },
   { key: "kasir.riwayat", label: "Lihat riwayat transaksi", desc: "Membuka halaman Riwayat di kasir", untuk: "kasir" },

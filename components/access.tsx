@@ -7,7 +7,7 @@ import { ShieldOff } from "lucide-react";
 import type { Access } from "@/lib/types";
 import { ALWAYS, MENU, canAksi, canMenu, findActive } from "@/lib/nav";
 
-const ALL: Access = { peran: null, menus: null, aksi: null };
+const ALL: Access = { peran: null, menus: null, aksi: null, kasir: true };
 const Ctx = createContext<Access>(ALL);
 
 export function AccessProvider({ value, children }: { value: Access; children: React.ReactNode }) {

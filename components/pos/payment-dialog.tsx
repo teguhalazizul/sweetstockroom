@@ -465,7 +465,7 @@ export function PinDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title="Perlu persetujuan Admin"
+      title="Perlu persetujuan Owner"
       size="sm"
       footer={
         <Button variant="primary" onClick={verify} loading={busy} disabled={pin.length !== 6}>
@@ -474,10 +474,10 @@ export function PinDialog({
       }
     >
       <p className="mb-3 text-sm">
-        {hargaTurun ? "Ada harga barang yang diturunkan" : `Diskon melebihi batas kasir (${batas}%)`}. Minta Owner atau Admin memasukkan PIN.
+        {hargaTurun ? "Ada harga barang yang diturunkan" : `Diskon melebihi batas kasir (${batas}%)`}. Minta Owner memasukkan PIN.
       </p>
       <label htmlFor="pin-input" className="sr-only">
-        PIN Admin 6 digit
+        PIN Owner 6 digit
       </label>
       <input
         id="pin-input"

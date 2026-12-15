@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { REMEMBER_COOKIE, sessionCookieOptions } from "@/lib/remember";
 
 // Menyegarkan session Supabase dan mengarahkan user yang belum login.
 // Pemeriksaan role ada di layout (server) dan RLS di database.
@@ -15,7 +16,8 @@ export async function proxy(request: NextRequest) {
         setAll: (list) => {
           list.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request });
-          list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          const remember = request.cookies.get(REMEMBER_COOKIE)?.value;
+          list.forEach(({ name, value, options }) => response.cookies.set(name, value, sessionCookieOptions(name, options, remember)));
         },
       },
     },

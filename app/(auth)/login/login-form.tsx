@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AlertCircle, ArrowRight, Eye, EyeOff } from "lucide-react";
-import { supabaseBrowser } from "@/lib/supabase/client";
+import { setRemember, supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { Spinner, cx } from "@/components/ui";
 
@@ -15,12 +15,13 @@ export function LoginForm() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [showForgot, setShowForgot] = useState(false);
+  const [remember, setRememberState] = useState(true);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setLoading(true);
+    setRemember(remember);
     const { error } = await supabaseBrowser().auth.signInWithPassword({ email: email.trim(), password });
     if (error) {
       setError(errMsg(error));
@@ -93,25 +94,18 @@ export function LoginForm() {
         ) : null}
       </div>
 
-      <div className="-my-1 flex flex-col items-end">
-        <button
-          type="button"
-          onClick={() => setShowForgot((s) => !s)}
-          aria-expanded={showForgot}
-          aria-controls="forgot-help"
-          className="inline-flex min-h-11 items-center rounded-[var(--radius-st)] px-1 text-xs font-medium leading-4 text-rose hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
-        >
-          Lupa kata sandi?
-        </button>
-        {showForgot ? (
-          <p
-            id="forgot-help"
-            className="w-full rounded-[var(--radius-st)] bg-canvas px-3.5 py-2.5 text-xs leading-5 text-subtle"
-          >
-            Kata sandi tidak bisa direset dari halaman ini. Minta Owner atau Admin mereset kata sandi Anda di menu User.
-          </p>
-        ) : null}
-      </div>
+      <label className="-my-1 flex min-h-11 cursor-pointer items-center gap-2.5 self-start text-sm leading-5 text-heading">
+        <input
+          type="checkbox"
+          checked={remember}
+          onChange={(e) => setRememberState(e.target.checked)}
+          className="size-4 shrink-0 accent-[var(--color-brand)]"
+        />
+        <span>
+          Ingat saya
+          <span className="block text-xs leading-4 text-subtle">Matikan bila memakai komputer bersama. Anda keluar saat browser ditutup.</span>
+        </span>
+      </label>
 
       <button
         type="submit"

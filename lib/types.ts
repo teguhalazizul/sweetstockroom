@@ -11,7 +11,8 @@ export type Profile = {
 };
 
 /** Hak akses user. null = boleh semua (Owner, atau user tanpa peran khusus). */
-export type Access = { peran: string | null; menus: string[] | null; aksi: string[] | null };
+/** Hak akses dari peran. null = tanpa batas (Owner). kasir = boleh membuka layar kasir. */
+export type Access = { peran: string | null; menus: string[] | null; aksi: string[] | null; kasir: boolean };
 
 export type StoreSettings = {
   id: number;

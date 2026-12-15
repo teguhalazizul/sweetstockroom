@@ -192,7 +192,7 @@ export function LineDialog({ line, onClose, isKasir }: { line: CartLine | null; 
               </button>
             </p>
           ) : null}
-          {changed && harga < asli && isKasir ? <Tag tone="warn">Harga lebih rendah, perlu PIN Admin saat bayar</Tag> : null}
+          {changed && harga < asli && isKasir ? <Tag tone="warn">Harga lebih rendah, perlu PIN Owner saat bayar</Tag> : null}
         </div>
         ) : null}
         {canHarga ? (
@@ -510,7 +510,7 @@ export function DiscountDialog({ open, onClose, batas, isKasir }: { open: boolea
             </div>
           </>
         )}
-        {isKasir ? <p className="text-xs text-muted">Batas diskon kasir {batas}%. Di atasnya perlu PIN Admin saat bayar.</p> : null}
+        {isKasir ? <p className="text-xs text-muted">Batas diskon kasir {batas}%. Di atasnya perlu PIN Owner saat bayar.</p> : null}
         <p className="text-sm">
           Total setelah diskon: <span className="num font-semibold">{rp(preview.total)}</span>
         </p>
@@ -544,7 +544,7 @@ export function VoucherDialog({ open, onClose }: { open: boolean; onClose: () =>
         empty={!rows.length}
         onRetry={load}
         emptyTitle="Belum ada voucher aktif"
-        emptyText="Admin bisa membuat voucher di Dashboard, menu Pengaturan."
+        emptyText="Owner bisa membuat voucher di Dashboard, menu Pengaturan."
         rows={3}
       >
         <ul className="flex flex-col gap-2">

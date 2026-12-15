@@ -9,25 +9,36 @@ import { AKSI, ALWAYS, FULL_ONLY, MENU, isGroup, menuLeaves, type NavItem } from
 import { Button, Card, DataState, Dialog, Field, Input, Segmented, Tag, cx, toast } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
 
-export type AccessRole = { id: string; nama: string; dasar: "admin" | "kasir"; menus: string[]; aksi: string[] };
+export type Jenis = "dashboard_kasir" | "kasir" | "custom";
+export type AccessRole = { id: string; nama: string; dasar: "admin" | "kasir"; jenis: Jenis; layar_kasir: boolean; menus: string[]; aksi: string[] };
 
 const selectable = (h: string) => !ALWAYS.has(h) && !FULL_ONLY.has(h);
 const LEAVES = menuLeaves().filter((l) => selectable(l.href));
-const DASAR = { admin: "Dashboard + kasir", kasir: "Kasir saja" } as const;
-const KASIR_AKSI = AKSI.filter((a) => a.untuk === "kasir");
+export const JENIS: Record<Jenis, string> = { dashboard_kasir: "Dashboard + kasir", kasir: "Kasir saja", custom: "Custom" };
+const JENIS_DESC: Record<Jenis, string> = {
+  dashboard_kasir: "Bisa membuka dashboard (menu yang dicentang) dan layar kasir.",
+  kasir: "Hanya layar kasir. Tidak bisa membuka dashboard.",
+  custom: "Pilih sendiri menu dashboard, aksi, dan boleh tidaknya membuka layar kasir.",
+};
 
-/** Peran bawaan: tidak bisa diubah. Admin dan Kasir bisa disalin jadi peran buatan lalu dikurangi aksesnya */
-const BAWAAN = [
-  { key: "owner", nama: "Owner", dasar: "Semua akses", menu: "Semua menu, termasuk Data Staff dan Peran", aksi: "Semua aksi" },
-  { key: "admin", nama: "Admin", dasar: DASAR.admin, menu: `Semua menu (${LEAVES.length} menu), termasuk Data Staff dan Peran`, aksi: "Semua aksi" },
-  { key: "kasir", nama: "Kasir", dasar: DASAR.kasir, menu: "Tidak bisa membuka dashboard", aksi: KASIR_AKSI.map((a) => a.label).join(", ") },
-] as const;
+/** Baris dari database; sebelum migrasi jenis/layar_kasir dihitung dari kolom dasar */
+export function normalizeRole(r: Partial<AccessRole> & { id: string; nama: string; dasar: "admin" | "kasir" }): AccessRole {
+  return {
+    id: r.id,
+    nama: r.nama,
+    dasar: r.dasar,
+    jenis: r.jenis ?? (r.dasar === "kasir" ? "kasir" : "dashboard_kasir"),
+    layar_kasir: r.layar_kasir ?? true,
+    menus: r.menus ?? [],
+    aksi: r.aksi ?? [],
+  };
+}
 
-/** Pengaturan > Manajemen User > Peran & Hak Akses: atur menu dan aksi per peran, lalu pasang peran ke user di Data Staff */
+/** Pengaturan > Manajemen User > Peran & Hak Akses: satu daftar peran, semuanya bisa diubah, disalin, dan dihapus */
 export function PeranManager() {
   const [rows, setRows] = useState<AccessRole[]>([]);
   const [usage, setUsage] = useState<Record<string, number>>({});
-  const [bawaan, setBawaan] = useState<Record<string, number>>({});
+  const [owners, setOwners] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [edit, setEdit] = useState<AccessRole | "baru" | null>(null);
@@ -36,26 +47,22 @@ export function PeranManager() {
     setLoading(true);
     setError(null);
     const sb = supabaseBrowser();
-    const [r, u] = await Promise.all([sb.from("access_roles").select("id,nama,dasar,menus,aksi").order("nama"), sb.from("profiles").select("role,access_role_id").eq("aktif", true)]);
+    const [r, u] = await Promise.all([sb.from("access_roles").select("*").order("nama"), sb.from("profiles").select("role,access_role_id").eq("aktif", true)]);
     setLoading(false);
     if (r.error) return setError(errMsg(r.error));
-    setRows((r.data ?? []) as AccessRole[]);
+    setRows((r.data ?? []).map((x) => normalizeRole(x as AccessRole)));
     const c: Record<string, number> = {};
-    const b: Record<string, number> = {};
+    let o = 0;
     for (const p of u.data ?? []) {
-      if (p.access_role_id && p.role !== "owner") c[p.access_role_id as string] = (c[p.access_role_id as string] ?? 0) + 1;
-      else b[p.role as string] = (b[p.role as string] ?? 0) + 1;
+      if (p.role === "owner") o++;
+      else if (p.access_role_id) c[p.access_role_id as string] = (c[p.access_role_id as string] ?? 0) + 1;
     }
     setUsage(c);
-    setBawaan(b);
+    setOwners(o);
   }
   useEffect(() => {
     void load();
   }, []);
-
-  function salin(dasar: "admin" | "kasir") {
-    setEdit({ id: "", nama: "", dasar, menus: dasar === "admin" ? LEAVES.map((l) => l.href) : [], aksi: AKSI.map((a) => a.key) });
-  }
 
   async function hapus(r: AccessRole) {
     if (usage[r.id]) return toast.bad(`Peran ${r.nama} masih dipakai ${usage[r.id]} user. Ganti peran user tersebut dulu di Data Staff.`);
@@ -68,7 +75,7 @@ export function PeranManager() {
 
   return (
     <Shell>
-      <PageHead title="Peran & Hak Akses" crumbs={["Pengaturan", "Manajemen User"]} desc="Buat peran, centang menu dan aksi yang boleh dipakai, lalu pasang perannya ke user di Data Staff.">
+      <PageHead title="Peran & Hak Akses" crumbs={["Pengaturan", "Manajemen User"]} desc="Semua peran bisa diubah, disalin, dan dihapus. Pasang perannya ke user di Data Staff.">
         <Button variant="primary" onClick={() => setEdit("baru")}>
           <Plus className="size-4" aria-hidden="true" />
           Tambah peran
@@ -76,63 +83,29 @@ export function PeranManager() {
       </PageHead>
 
       <p className="mb-4 rounded-[var(--radius-ui)] bg-cream px-4 py-3 text-sm text-muted">
-        Pasang peran ke user lewat pilihan Role / peran di{" "}
+        Owner ({loading ? "..." : `${owners} user aktif`}) selalu punya semua akses dan tidak memakai peran. Staf lain wajib memakai salah satu peran di bawah, dipasang lewat{" "}
         <Link href="/dashboard/pengaturan/staff" className="font-medium text-rose underline-offset-2 hover:underline">
           Data Staff
         </Link>
         .
       </p>
 
-      <h2 className="mb-3 text-sm font-semibold text-heading">Peran bawaan</h2>
-      <div className="mb-6 grid gap-4 md:grid-cols-3">
-        {BAWAAN.map((r) => (
-          <Card
-            key={r.key}
-            title={r.nama}
-            action={
-              r.key !== "owner" ? (
-                <Button variant="ghost" className="min-h-10" onClick={() => salin(r.key)}>
-                  Salin
-                </Button>
-              ) : null
-            }
-          >
-            <div className="flex flex-col gap-2 text-sm">
-              <p className="flex flex-wrap items-center gap-2">
-                <Tag tone={r.key === "owner" ? "ink" : "neutral"}>{r.dasar}</Tag>
-                <span className="text-muted">{loading ? "" : bawaan[r.key] ? `${bawaan[r.key]} user aktif` : "Belum dipakai"}</span>
-              </p>
-              <p>
-                <span className="text-muted">Menu: </span>
-                {r.menu}
-              </p>
-              <p>
-                <span className="text-muted">Aksi: </span>
-                {r.aksi}
-              </p>
-            </div>
-          </Card>
-        ))}
-      </div>
-      <p className="-mt-3 mb-6 text-xs text-muted">Peran bawaan tidak bisa diubah. Klik Salin untuk membuat peran baru dari Admin atau Kasir, lalu kurangi menu dan aksinya.</p>
-
-      <h2 className="mb-3 text-sm font-semibold text-heading">Peran buatan</h2>
       <DataState
         loading={loading}
         error={error}
         empty={!rows.length}
         onRetry={load}
         emptyTitle="Belum ada peran"
-        emptyText="Contoh: Admin Gudang (hanya stok dan pembelian) atau Kasir Junior (tanpa ubah harga)."
+        emptyText="Contoh: Kasir (layar kasir saja), Leader (dashboard + kasir), atau Gudang (custom: stok dan pembelian saja)."
         emptyAction={
           <Button variant="primary" onClick={() => setEdit("baru")}>
             Tambah peran
           </Button>
         }
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((r) => {
-            const aksi = AKSI.filter((a) => r.aksi.includes(a.key) && (r.dasar === "admin" || a.untuk === "kasir"));
+            const aksi = AKSI.filter((a) => r.aksi.includes(a.key) && (r.jenis !== "kasir" || a.untuk === "kasir"));
             return (
               <Card
                 key={r.id}
@@ -142,6 +115,9 @@ export function PeranManager() {
                     <Button variant="ghost" className="min-h-10" onClick={() => setEdit(r)}>
                       Ubah
                     </Button>
+                    <Button variant="ghost" className="min-h-10" onClick={() => setEdit({ ...r, id: "", nama: `${r.nama} (salinan)` })}>
+                      Salin
+                    </Button>
                     <Button variant="ghost" className="min-h-10 text-bad" onClick={() => hapus(r)}>
                       Hapus
                     </Button>
@@ -150,15 +126,18 @@ export function PeranManager() {
               >
                 <div className="flex flex-col gap-2 text-sm">
                   <p className="flex flex-wrap items-center gap-2">
-                    <Tag tone="ink">{DASAR[r.dasar]}</Tag>
-                    <span className="text-muted">{usage[r.id] ? `${usage[r.id]} user` : "Belum dipakai"}</span>
+                    <Tag tone={r.jenis === "custom" ? "accent" : "ink"}>{JENIS[r.jenis]}</Tag>
+                    {r.jenis === "custom" ? <Tag tone="neutral">{r.layar_kasir ? "Dengan layar kasir" : "Tanpa layar kasir"}</Tag> : null}
+                    <span className="text-muted">{usage[r.id] ? `${usage[r.id]} user aktif` : "Belum dipakai"}</span>
                   </p>
-                  {r.dasar === "admin" ? (
-                    <p>
-                      <span className="text-muted">Menu: </span>
-                      {r.menus.length ? `${r.menus.filter((m) => LEAVES.some((l) => l.href === m)).length} dari ${LEAVES.length} menu` : "Hanya Beranda"}
-                    </p>
-                  ) : null}
+                  <p>
+                    <span className="text-muted">Menu: </span>
+                    {r.jenis === "kasir"
+                      ? "Tidak bisa membuka dashboard"
+                      : r.menus.length
+                        ? `${r.menus.filter((m) => LEAVES.some((l) => l.href === m)).length} dari ${LEAVES.length} menu`
+                        : "Hanya Beranda"}
+                  </p>
                   <p>
                     <span className="text-muted">Aksi: </span>
                     {aksi.length ? aksi.map((a) => a.label).join(", ") : "Tidak ada"}
@@ -177,36 +156,39 @@ export function PeranManager() {
 
 function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | null; onClose: () => void; onSaved: () => void }) {
   const [nama, setNama] = useState("");
-  const [dasar, setDasar] = useState<"admin" | "kasir">("admin");
+  const [jenis, setJenis] = useState<Jenis>("kasir");
+  const [layarKasir, setLayarKasir] = useState(true);
   const [menus, setMenus] = useState<Set<string>>(new Set());
   const [aksi, setAksi] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const isNew = role === "baru" || role?.id === "";
 
   useEffect(() => {
     if (!role) return;
     setErr(null);
-    if (role === "baru" || role.id === "") {
-      if (role !== "baru") {
-        setNama("");
-        setDasar(role.dasar);
-        setMenus(new Set(role.menus));
-        setAksi(new Set(role.aksi));
-        return;
-      }
+    if (role === "baru") {
       setNama("");
-      setDasar("admin");
+      setJenis("kasir");
+      setLayarKasir(true);
       setMenus(new Set());
-      setAksi(new Set(AKSI.map((a) => a.key)));
-    } else {
-      setNama(role.nama);
-      setDasar(role.dasar);
-      setMenus(new Set(role.menus));
-      setAksi(new Set(role.aksi));
+      // peran kasir baru: default tanpa ubah harga & diskon
+      setAksi(new Set(AKSI.filter((a) => a.untuk === "kasir" && a.key !== "kasir.ubah_harga").map((a) => a.key)));
+      return;
     }
+    setNama(role.nama);
+    setJenis(role.jenis);
+    setLayarKasir(role.layar_kasir);
+    setMenus(new Set(role.menus));
+    setAksi(new Set(role.aksi));
   }, [role]);
 
-  const aksiList = useMemo(() => AKSI.filter((a) => dasar === "admin" || a.untuk === "kasir"), [dasar]);
+  const pakaiDashboard = jenis !== "kasir";
+  const pakaiKasir = jenis !== "custom" || layarKasir;
+  const aksiList = useMemo(
+    () => AKSI.filter((a) => (a.untuk === "kasir" ? pakaiKasir : pakaiDashboard)),
+    [pakaiDashboard, pakaiKasir],
+  );
   const toggle = (set: Set<string>, fn: (s: Set<string>) => void, keys: string[], on: boolean) => {
     const n = new Set(set);
     for (const k of keys) {
@@ -218,16 +200,19 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
 
   async function save() {
     if (!nama.trim()) return setErr("Nama peran wajib diisi.");
+    if (jenis === "custom" && !layarKasir && !menus.size) return setErr("Peran tanpa layar kasir harus punya minimal satu menu dashboard.");
     setBusy(true);
     setErr(null);
     const payload = {
       nama: nama.trim(),
-      dasar,
-      menus: dasar === "admin" ? LEAVES.map((l) => l.href).filter((h) => menus.has(h)) : [],
+      jenis,
+      dasar: jenis === "kasir" ? "kasir" : "admin",
+      layar_kasir: jenis === "custom" ? layarKasir : true,
+      menus: pakaiDashboard ? LEAVES.map((l) => l.href).filter((h) => menus.has(h)) : [],
       aksi: aksiList.map((a) => a.key).filter((k) => aksi.has(k)),
     };
     const sb = supabaseBrowser();
-    const { error } = role === "baru" || !role || role.id === "" ? await sb.from("access_roles").insert(payload) : await sb.from("access_roles").update(payload).eq("id", role.id);
+    const { error } = isNew || !role || typeof role === "string" ? await sb.from("access_roles").insert(payload) : await sb.from("access_roles").update(payload).eq("id", role.id);
     setBusy(false);
     if (error) return setErr(/duplicate|unique/i.test(error.message) ? "Nama peran sudah dipakai." : errMsg(error));
     toast.ok(`Peran ${payload.nama} disimpan. User dengan peran ini perlu memuat ulang halaman.`);
@@ -239,7 +224,7 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
     <Dialog
       open={!!role}
       onClose={onClose}
-      title={role === "baru" || role?.id === "" ? "Tambah peran" : "Ubah peran"}
+      title={isNew ? "Tambah peran" : "Ubah peran"}
       size="lg"
       footer={
         <>
@@ -252,23 +237,30 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
     >
       <div className="flex flex-col gap-5">
         <Field label="Nama peran" htmlFor="peran-nama">
-          <Input id="peran-nama" value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Contoh: Admin Gudang" />
+          <Input id="peran-nama" value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Contoh: Leader, Kasir Senior, Gudang" />
         </Field>
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">Jenis akses</span>
           <Segmented
             label="Jenis akses"
-            value={dasar}
-            onChange={setDasar}
-            options={[
-              { value: "admin", label: DASAR.admin },
-              { value: "kasir", label: DASAR.kasir },
-            ]}
+            value={jenis}
+            onChange={setJenis}
+            options={(Object.keys(JENIS) as Jenis[]).map((k) => ({ value: k, label: JENIS[k] }))}
           />
-          <p className="text-xs text-muted">{dasar === "admin" ? "Bisa membuka dashboard (menu yang dicentang) dan layar kasir." : "Hanya layar kasir. Tidak bisa membuka dashboard."}</p>
+          <p className="text-xs text-muted">{JENIS_DESC[jenis]}</p>
         </div>
 
-        {dasar === "admin" ? (
+        {jenis === "custom" ? (
+          <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-[var(--radius-ui)] border border-line p-3 text-sm hover:bg-cream">
+            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[#e11d74]" checked={layarKasir} onChange={(e) => setLayarKasir(e.target.checked)} />
+            <span>
+              <span className="block font-medium text-heading">Boleh membuka layar kasir</span>
+              <span className="block text-xs text-muted">Matikan untuk peran yang hanya mengurus dashboard, misalnya gudang atau pembukuan.</span>
+            </span>
+          </label>
+        ) : null}
+
+        {pakaiDashboard ? (
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 flex w-full items-center justify-between text-sm font-medium">
               <span>Menu yang boleh dibuka</span>
@@ -281,7 +273,7 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
                 </button>
               </span>
             </legend>
-            <p className="text-xs text-muted">Beranda dan Profil selalu bisa dibuka. Data Staff dan Peran hanya untuk Owner dan Admin berakses penuh.</p>
+            <p className="text-xs text-muted">Beranda dan Profil selalu bisa dibuka. Data Staff dan Peran hanya untuk Owner.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {MENU.filter(isGroup).map((g) => (
                 <MenuGroup key={g.label} item={g} menus={menus} onToggle={(keys, on) => toggle(menus, setMenus, keys, on)} />

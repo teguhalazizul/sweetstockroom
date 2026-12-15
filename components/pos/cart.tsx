@@ -8,7 +8,7 @@ import { rp, waDisplay } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { usePos, computeTotals, needsAdminPin, lineUnitDisc, isPriceChanged, type CartLine } from "@/lib/pos-store";
 
-/** Potensi untung keranjang: hanya Owner/Admin yang boleh membaca harga beli (variant_costs) */
+/** Potensi untung keranjang: hanya Owner dan peran dashboard yang boleh membaca harga beli (variant_costs) */
 function useProfit(lines: CartLine[], total: number, enabled: boolean) {
   const [costs, setCosts] = useState<Record<string, number>>({});
   const ids = lines.filter((l) => !l.manual && l.variant_id).map((l) => l.variant_id).sort().join(",");
@@ -237,7 +237,7 @@ export function Cart({
         </dl>
         {pin ? (
           <p className="mt-1">
-            <Tag tone="warn">{t.priceDown ? "Ada harga diturunkan" : `Diskon melebihi batas ${batasDiskon}%`}, perlu PIN Admin</Tag>
+            <Tag tone="warn">{t.priceDown ? "Ada harga diturunkan" : `Diskon melebihi batas ${batasDiskon}%`}, perlu PIN Owner</Tag>
           </p>
         ) : null}
 

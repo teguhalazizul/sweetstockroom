@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getAccess, requireRole } from "@/lib/auth";
 import { AccessProvider } from "@/components/access";
 import { Toaster } from "@/components/ui";
@@ -10,6 +11,8 @@ export default async function KasirLayout({
 }) {
   const profile = await requireRole(["owner", "admin", "kasir"]);
   const access = await getAccess(profile);
+  // Peran custom tanpa layar kasir hanya boleh ke dashboard
+  if (!access.kasir) redirect("/dashboard");
   return (
     <AccessProvider value={access}>
       <div className="flex min-h-dvh flex-col text-base">

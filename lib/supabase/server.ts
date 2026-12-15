@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { REMEMBER_COOKIE, sessionCookieOptions } from "@/lib/remember";
 
 export async function supabaseServer() {
   const cookieStore = await cookies();
@@ -13,7 +14,8 @@ export async function supabaseServer() {
         getAll: () => cookieStore.getAll(),
         setAll: (list) => {
           try {
-            list.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+            const remember = cookieStore.get(REMEMBER_COOKIE)?.value;
+            list.forEach(({ name, value, options }) => cookieStore.set(name, value, sessionCookieOptions(name, options, remember)));
           } catch {
             // Dipanggil dari Server Component: cookie diperbarui oleh proxy.ts
           }

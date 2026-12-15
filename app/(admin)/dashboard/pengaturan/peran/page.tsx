@@ -5,6 +5,6 @@ import { PeranManager } from "./peran-manager";
 export const metadata: Metadata = { title: "Peran & Hak Akses" };
 
 export default async function PeranPage() {
-  await requireRole(["owner", "admin"]);
+  await requireRole(["owner"]);
   return <PeranManager />;
 }

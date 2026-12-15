@@ -11,8 +11,7 @@ const NO_KEY =
 
 async function guard() {
   const me = await getProfile();
-  if (!me || !me.aktif || (me.role !== "owner" && me.role !== "admin")) return { me: null, error: "Hanya Owner atau Admin yang boleh mengelola user." };
-  if (me.role !== "owner" && me.access_role_id) return { me: null, error: "Hanya Owner atau Admin dengan akses penuh yang boleh mengelola user." };
+  if (!me || !me.aktif || me.role !== "owner") return { me: null, error: "Hanya Owner yang boleh mengelola user." };
   return { me, error: null };
 }
 
@@ -24,12 +23,11 @@ export async function createUser(input: { nama: string; email: string; password:
   if (!nama) return { ok: false, error: "Nama wajib diisi." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Format email tidak valid." };
   if (input.password.length < 8) return { ok: false, error: "Password minimal 8 karakter." };
-  if (!["owner", "admin", "kasir"].includes(input.role)) return { ok: false, error: "Role tidak dikenal." };
-  if (me.role === "admin" && input.role === "owner") return { ok: false, error: "Admin tidak bisa membuat akun Owner." };
+  if (input.role !== "owner" && !input.accessRoleId) return { ok: false, error: "Pilih peran untuk user ini." };
 
   const admin = supabaseAdmin();
   if (!admin) return { ok: false, error: NO_KEY };
-  let role = input.role;
+  let role: Role = "owner";
   let accessRoleId: string | null = null;
   if (input.accessRoleId) {
     if (role === "owner") return { ok: false, error: "Owner tidak memakai peran buatan." };
@@ -62,7 +60,6 @@ export async function resetPassword(input: { id: string; password: string }): Pr
   if (!admin) return { ok: false, error: NO_KEY };
   const { data: target } = await admin.from("profiles").select("role").eq("id", input.id).maybeSingle();
   if (!target) return { ok: false, error: "User tidak ditemukan." };
-  if (me.role === "admin" && target.role === "owner") return { ok: false, error: "Admin tidak bisa mengubah akun Owner." };
   const { error: e } = await admin.auth.admin.updateUserById(input.id, { password: input.password });
   if (e) return { ok: false, error: e.message };
   return { ok: true };

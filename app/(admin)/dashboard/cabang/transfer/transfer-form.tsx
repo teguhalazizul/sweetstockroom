@@ -80,7 +80,7 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
       dari,
       ke,
       catatan: catatan.trim(),
-      staf: staf || "Admin",
+      staf: staf || "Owner",
       items: rows.map((r) => {
         const b = byId.get(r.variantId)!;
         return { variantId: b.id, kode: b.kode, nama: b.nama, varian: b.varian, qty: r.qty };

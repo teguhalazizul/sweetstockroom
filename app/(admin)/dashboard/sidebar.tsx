@@ -9,7 +9,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Access, Role } from "@/lib/types";
 import { MENU, filterMenu, findActive, isGroup, type NavGroup as Group, type NavItem as Item } from "@/lib/nav";
 
-const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", kasir: "Kasir" };
+const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Staf", kasir: "Kasir" };
 
 function Brand() {
   return (
@@ -208,6 +208,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
 
   const footer = (
     <div className="flex flex-col gap-3 border-t border-hairline p-3">
+      {access.kasir ? (
       <Link
         href="/kasir"
         className="flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-st)] bg-brand px-3 text-sm font-semibold text-white transition-colors duration-[120ms] hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2"
@@ -215,6 +216,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
         <Monitor className="size-4" aria-hidden="true" />
         Buka Kasir
       </Link>
+      ) : null}
       <div className="flex items-center justify-between gap-2 rounded-[var(--radius-st)] border border-hairline py-1 pl-3 pr-1">
         <p className="min-w-0 truncate text-xs font-medium leading-4 text-heading">
           {access.peran ?? ROLE_LABEL[role]} · {nama}

@@ -59,7 +59,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               role="alert"
               className="mb-5 rounded-[var(--radius-st)] bg-caution-bg px-3.5 py-2.5 text-sm leading-5 text-caution"
             >
-              Akun Anda belum aktif. Minta Owner atau Admin mengaktifkannya di menu User.
+              Akun Anda belum aktif. Minta Owner mengaktifkannya di Pengaturan, Data Staff.
             </p>
           ) : null}
 
