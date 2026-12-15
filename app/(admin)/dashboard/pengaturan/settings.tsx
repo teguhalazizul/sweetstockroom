@@ -11,12 +11,14 @@ import { fmtDateTime, normalizeWa, rp, waDisplay } from "@/lib/format";
 import type { PaymentMethod, Role, StoreSettings, Voucher } from "@/lib/types";
 import { Button, Card, DataState, Dialog, ErrorState, Field, Input, LoadingRows, MoneyInput, Segmented, Select, Tag, Textarea, Toggle, cx, toast, td, tdR, th, thR, Table } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
+import { PrinterSettings } from "@/components/printer-settings";
 
 /** Bagian pengaturan; setiap bagian punya submenu sendiri di sidebar (?tab=...) */
 const SECTIONS = [
   { value: "profil", label: "Profil", crumbs: ["Pengaturan"] },
   { value: "toko", label: "Toko Fisik", crumbs: ["Pengaturan", "Toko"] },
   { value: "struk", label: "Struk", crumbs: ["Pengaturan", "Toko"] },
+  { value: "printer", label: "Printer", crumbs: ["Pengaturan", "Toko"] },
   { value: "sistem", label: "Sistem", crumbs: ["Pengaturan", "Toko"] },
   { value: "poin", label: "Poin Pelanggan", crumbs: ["Pengaturan", "Toko"] },
   { value: "metode", label: "Metode Pembayaran", crumbs: ["Pengaturan", "Pembayaran"] },
@@ -56,6 +58,8 @@ export function Settings({ initialTab }: { initialTab: string }) {
         <MethodsTab />
       ) : tab === "voucher" ? (
         <VouchersTab />
+      ) : tab === "printer" ? (
+        <PrinterSettings />
       ) : tab === "sistem" ? (
         <SystemTab />
       ) : error ? (
@@ -189,8 +193,15 @@ function ReceiptTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettin
       <Card>
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">Lebar kertas printer thermal</span>
+            <span className="text-sm font-medium">Lebar kertas bawaan</span>
             <Segmented label="Lebar kertas" value={ukuran} onChange={setUkuran} options={[{ value: "58", label: "58 mm" }, { value: "80", label: "80 mm" }]} />
+            <p className="text-xs text-muted">
+              Dipakai bila PC belum memilih printer. Atur printer per PC di{" "}
+              <Link href="/dashboard/pengaturan?tab=printer" className="font-medium text-rose underline-offset-2 hover:underline">
+                Pengaturan Printer
+              </Link>
+              .
+            </p>
           </div>
           <Field label="Teks di bawah struk" htmlFor="s-footer" hint="Contoh: kebijakan garansi atau ucapan terima kasih.">
             <Textarea id="s-footer" value={footer} onChange={(e) => setFooter(e.target.value)} rows={4} />

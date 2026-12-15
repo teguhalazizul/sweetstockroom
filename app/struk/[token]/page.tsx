@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { rp, fmtDateTime, fmtDate, waDisplay } from "@/lib/format";
-import { AutoPrint, ReceiptActions } from "./receipt-client";
+import { PrintSheet, ReceiptActions } from "./receipt-client";
 
 export const metadata: Metadata = { title: "Struk", robots: { index: false } };
 
@@ -51,19 +51,15 @@ export default async function StrukPage({
   if (!data) notFound();
   const r = data as Receipt;
   const t = r.transaksi;
-  const width = r.toko.ukuran_kertas === "58" ? "58mm" : "80mm";
+  const lebar = r.toko.ukuran_kertas === "58" ? 58 : 80;
   const printing = sp.print === "1";
   const pelunasan = r.payments.filter((p) => p.jenis === "pelunasan");
   const diskonTotal = Number(t.diskon_item) + Number(t.diskon_transaksi) + Number(t.diskon_voucher);
 
-  return (
-    <main className={printing ? "bg-white" : "min-h-dvh bg-cream px-3 py-6"}>
-      <style>{`@page { size: ${width} auto; margin: 0; } @media print { body { background: #fff; } }`}</style>
-      {printing ? <AutoPrint /> : null}
+  const article = (
       <article
         aria-label={`Struk ${t.no_nota}`}
         className={`mx-auto bg-white text-[12px] leading-snug text-black ${printing ? "" : "rounded-[var(--radius-ui)] border border-line p-4 shadow-none sm:max-w-sm"}`}
-        style={printing ? { width, padding: "3mm 3mm 6mm" } : undefined}
       >
         <h1 className="sr-only">Struk {t.no_nota}</h1>
         <header className="text-center">
@@ -147,7 +143,21 @@ export default async function StrukPage({
           </>
         ) : null}
       </article>
-      {!printing ? <ReceiptActions storeWa={r.toko.whatsapp} noNota={t.no_nota} /> : null}
+  );
+
+  // Saat dicetak, lebar kertas, huruf, dan salinan mengikuti printer struk yang dipilih di PC ini
+  if (printing) {
+    return (
+      <main className="bg-white">
+        <PrintSheet fallbackLebar={lebar}>{article}</PrintSheet>
+      </main>
+    );
+  }
+  return (
+    <main className="min-h-dvh bg-cream px-3 py-6">
+      <style>{`@page { size: ${lebar}mm auto; margin: 0; } @media print { body { background: #fff; } }`}</style>
+      {article}
+      <ReceiptActions storeWa={r.toko.whatsapp} noNota={t.no_nota} />
     </main>
   );
 }

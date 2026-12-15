@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ShoppingCart, ReceiptText, LayoutDashboard, LogOut } from "lucide-react";
+import { ShoppingCart, ReceiptText, LayoutDashboard, LogOut, Printer } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { cx } from "@/components/ui";
+import { Dialog, cx } from "@/components/ui";
+import { PrinterSettings } from "@/components/printer-settings";
+import { strukPrinter, usePrinterConfig } from "@/lib/printers";
 import { usePosData } from "@/lib/pos-data";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { fmtTime } from "@/lib/format";
@@ -23,6 +25,8 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
   const canRiwayat = useCan("kasir.riwayat");
   const { settings, shift, shiftLoaded, loadedAt, load } = usePosData();
   const [shiftOpen, setShiftOpen] = useState<"buka" | "tutup" | null>(null);
+  const [printerOpen, setPrinterOpen] = useState(false);
+  const printer = strukPrinter(usePrinterConfig());
 
   useEffect(() => {
     if (!loadedAt) void load();
@@ -88,6 +92,20 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
           </button>
         ) : null}
 
+        <button
+          type="button"
+          onClick={() => setPrinterOpen(true)}
+          aria-label={printer ? `Printer struk: ${printer.nama}` : "Atur printer"}
+          title={printer ? `Printer struk: ${printer.nama}` : "Atur printer"}
+          className={cx(
+            "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm hover:bg-line/60",
+            printer ? "text-ink" : "text-warn",
+          )}
+        >
+          <Printer className="size-4" aria-hidden="true" />
+          <span className="hidden max-w-28 truncate xl:inline">{printer ? printer.nama : "Atur printer"}</span>
+        </button>
+
         <span className="hidden max-w-32 truncate text-sm text-muted lg:inline" title={nama}>
           {nama}
         </span>
@@ -101,6 +119,9 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
           <span className="hidden md:inline">Keluar</span>
         </button>
       </div>
+      <Dialog open={printerOpen} onClose={() => setPrinterOpen(false)} title="Printer di PC ini" size="lg">
+        <PrinterSettings compact />
+      </Dialog>
       <ShiftDialogs mode={shiftOpen} onClose={() => setShiftOpen(null)} kasirNama={nama} />
     </header>
   );

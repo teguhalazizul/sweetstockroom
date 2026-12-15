@@ -9,6 +9,7 @@ import { errMsg } from "@/lib/errors";
 import { rp, variantLabel } from "@/lib/format";
 import { scanPayload } from "@/lib/search";
 import { DataState, cx } from "@/components/ui";
+import { labelPrinter, usePrinterConfig } from "@/lib/printers";
 import { PageHead, Shell } from "@/components/dash/page-head";
 import { stBtnOutline as btnOutline, stBtnPrimary as btnPrimary, stField as field } from "@/components/dash/st";
 
@@ -28,8 +29,10 @@ const SIZES = {
   kecil: { w: 38, h: 25, qr: 17, label: "Kecil 38 × 25 mm" },
   sedang: { w: 50, h: 30, qr: 22, label: "Sedang 50 × 30 mm" },
   besar: { w: 60, h: 40, qr: 30, label: "Besar 60 × 40 mm" },
+  lebar: { w: 100, h: 50, qr: 40, label: "Lebar 100 × 50 mm" },
 } as const;
 type Size = keyof typeof SIZES;
+type Dim = { w: number; h: number; qr: number; label: string };
 
 /**
  * Cetak label QR per varian. Isi QR: "Nama Produk;SKU".
@@ -44,6 +47,12 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
   const [size, setSize] = useState<Size>("sedang");
   const [showHarga, setShowHarga] = useState(true);
   const [qr, setQr] = useState<Record<string, string>>({});
+  const printer = labelPrinter(usePrinterConfig());
+  // Printer label (mis. Xprinter XP-420B) mencetak satu stiker per lembar; tanpa printer label, label disusun di kertas biasa
+  const [mode, setMode] = useState<"roll" | "lembar">("lembar");
+  useEffect(() => {
+    if (printer) setMode("roll");
+  }, [printer]);
 
   async function load() {
     setLoading(true);
@@ -95,7 +104,7 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
 
   const set = (id: string, n: number) => setQty((o) => ({ ...o, [id]: Math.max(0, Math.min(500, n)) }));
   const total = chosen.reduce((s, v) => s + (qty[v.id] ?? 0), 0);
-  const dim = SIZES[size];
+  const dim: Dim = SIZES[size];
   const labels = chosen.flatMap((v) => Array.from({ length: qty[v.id] ?? 0 }, (_, i) => ({ v, key: `${v.id}-${i}` })));
 
   return (
@@ -189,6 +198,18 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
                   ))}
                 </select>
               </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="font-medium text-heading">Cara cetak</span>
+                <select value={mode} onChange={(e) => setMode(e.target.value as "roll" | "lembar")} className={cx(field, "select-chevron")}>
+                  <option value="roll">Printer label, 1 stiker per label{printer ? ` (${printer.nama})` : ""}</option>
+                  <option value="lembar">Kertas biasa, label disusun berjajar</option>
+                </select>
+                <span className="text-xs text-muted">
+                  {printer
+                    ? `Printer label PC ini: ${printer.nama}. Atur ukuran kertas di driver printer sama dengan ukuran stiker.`
+                    : "Belum ada printer label di PC ini. Tambah di Pengaturan > Printer."}
+                </span>
+              </label>
               <label className="flex min-h-11 items-center gap-2">
                 <input type="checkbox" checked={showHarga} onChange={(e) => setShowHarga(e.target.checked)} className="size-4 accent-[#e11d74]" />
                 Tampilkan harga
@@ -208,6 +229,9 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
       </div>
 
       {/* Lembar cetak: hanya tampil saat dicetak */}
+      {mode === "roll" ? (
+        <style>{`@media print { @page { size: ${dim.w}mm ${dim.h}mm; margin: 0; } .label-sheet { display: block !important; gap: 0 !important; } .label-sheet > div { break-after: page; border: 0 !important; } .label-sheet > div:last-child { break-after: auto; } }`}</style>
+      ) : null}
       <div className="label-sheet hidden print:flex print:flex-wrap print:gap-[2mm]">
         {labels.map(({ v, key }) => (
           <LabelCard key={key} v={v} svg={qr[v.id]} dim={dim} showHarga={showHarga} />
@@ -217,7 +241,7 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
   );
 }
 
-function LabelCard({ v, svg, dim, showHarga }: { v: V; svg?: string; dim: (typeof SIZES)[Size]; showHarga: boolean }) {
+function LabelCard({ v, svg, dim, showHarga }: { v: V; svg?: string; dim: Dim; showHarga: boolean }) {
   const varian = variantLabel(v);
   return (
     <div

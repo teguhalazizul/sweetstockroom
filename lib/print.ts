@@ -2,6 +2,15 @@
 
 /** Cetak struk lewat iframe tersembunyi agar kasir tidak berpindah halaman (KSR-15) */
 export function printReceipt(token: string) {
+  printInFrame(`/struk/${token}?print=1`);
+}
+
+/** Struk contoh untuk mengecek printer; ukuran mengikuti printer yang dites */
+export function printTest(printerId: string) {
+  printInFrame(`/struk/tes?p=${encodeURIComponent(printerId)}`);
+}
+
+function printInFrame(src: string) {
   const old = document.getElementById("receipt-print-frame");
   old?.remove();
   const frame = document.createElement("iframe");
@@ -9,7 +18,7 @@ export function printReceipt(token: string) {
   frame.title = "Cetak struk";
   frame.setAttribute("aria-hidden", "true");
   frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
-  frame.src = `/struk/${token}?print=1`;
+  frame.src = src;
   document.body.appendChild(frame);
 }
 

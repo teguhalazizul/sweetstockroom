@@ -80,6 +80,7 @@ export const MENU: NavItem[] = [
         children: [
           { label: "Toko Fisik", href: "/dashboard/pengaturan?tab=toko" },
           { label: "Struk", href: "/dashboard/pengaturan?tab=struk" },
+          { label: "Printer", href: "/dashboard/pengaturan?tab=printer" },
           { label: "Sistem", href: "/dashboard/pengaturan?tab=sistem" },
           { label: "Poin Pelanggan", href: "/dashboard/pengaturan?tab=poin" },
         ],
