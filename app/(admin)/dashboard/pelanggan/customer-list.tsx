@@ -5,8 +5,9 @@ import Link from "next/link";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { fmtDate, normalizeWa, rp, waDisplay } from "@/lib/format";
-import { Button, DataState, Dialog, Field, Input, Textarea, toast, td, tdR, th, thR } from "@/components/ui";
+import { Button, cx, DataState, Dialog, Field, Input, Tag, Textarea, toast, td, tdR, th, thR } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
+import { StAvatar } from "@/components/dash/st";
 
 type Row = {
   id: string;
@@ -104,16 +105,21 @@ export function CustomerList() {
             </thead>
             <tbody>
               {view.map((r) => (
-                <tr key={r.id}>
+                <tr key={r.id} className="transition-colors hover:bg-cream">
                   <td className={td}>
-                    <Link href={`/dashboard/pelanggan/${r.id}`} className="font-medium underline-offset-2 hover:underline">
-                      {r.nama}
+                    <Link href={`/dashboard/pelanggan/${r.id}`} className="group flex min-h-11 items-center gap-3">
+                      <StAvatar nama={r.nama} warna />
+                      <span className="min-w-0 shrink-0">
+                        <span className="block whitespace-nowrap font-semibold text-heading group-hover:underline group-hover:underline-offset-2">{r.nama}</span>
+                        <span className="block whitespace-nowrap text-xs text-muted">Sejak {fmtDate(r.created_at)}</span>
+                      </span>
+                      {!r.jumlah ? <Tag className="whitespace-nowrap">Belum belanja</Tag> : null}
                     </Link>
                   </td>
-                  <td className={td}>{waDisplay(r.whatsapp)}</td>
+                  <td className={cx(td, "num whitespace-nowrap")}>{r.whatsapp ? waDisplay(r.whatsapp) : <span className="text-muted">-</span>}</td>
                   <td className={tdR}>{r.jumlah}</td>
-                  <td className={tdR}>{rp(r.belanja)}</td>
-                  <td className={td}>{r.terakhir ? fmtDate(r.terakhir) : "-"}</td>
+                  <td className={cx(tdR, "font-semibold")}>{rp(r.belanja)}</td>
+                  <td className={cx(td, "whitespace-nowrap")}>{r.terakhir ? fmtDate(r.terakhir) : <span className="text-muted">-</span>}</td>
                 </tr>
               ))}
             </tbody>

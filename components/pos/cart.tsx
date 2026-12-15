@@ -35,7 +35,6 @@ function useProfit(lines: CartLine[], total: number, enabled: boolean) {
 
 export type CartActions = {
   onCustomer: () => void;
-  onEditLine: (key: string) => void;
   onDiscount: () => void;
   onVoucher: () => void;
   onExtra: () => void;
@@ -117,12 +116,7 @@ export function Cart({
               return (
                 <li key={l.key} className="px-4 py-3">
                   <div className="flex items-start gap-2">
-                    <button
-                      type="button"
-                      onClick={() => actions.onEditLine(l.key)}
-                      className="min-w-0 flex-1 text-left"
-                      aria-label={`Ubah ${l.nama}`}
-                    >
+                    <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium leading-snug">{l.nama}</p>
                       <p className="text-xs text-muted">{l.label || l.sku}</p>
                       <p className="num mt-0.5 text-xs text-muted">
@@ -134,7 +128,7 @@ export function Cart({
                       {l.catatan ? <p className="mt-0.5 text-xs italic text-muted">Catatan: {l.catatan}</p> : null}
                       {l.manualDisc ? <p className="text-xs text-accent">Diskon {rp(l.manualDisc)}</p> : null}
                       {over ? <p className="text-xs text-bad">Stok tersisa {l.stok}</p> : null}
-                    </button>
+                    </div>
                     <p className="num shrink-0 text-sm font-semibold">{rp(lineNet)}</p>
                   </div>
                   <div className="mt-2 flex items-center gap-1">
@@ -152,9 +146,6 @@ export function Cart({
                     >
                       <Plus className="size-4" aria-hidden="true" />
                     </IconButton>
-                    <Button variant="ghost" onClick={() => actions.onEditLine(l.key)} className="ml-1 min-h-10 px-2 text-xs">
-                      {canHarga ? "Ubah harga / diskon" : "Catatan"}
-                    </Button>
                     <IconButton label={`Hapus ${l.nama}`} onClick={() => remove(l.key)} className="ml-auto text-bad">
                       <Trash2 className="size-4" aria-hidden="true" />
                     </IconButton>

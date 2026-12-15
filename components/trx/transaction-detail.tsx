@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { Printer, Link2, MessageCircle } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
-import { rp, fmtDateTime, fmtDate, waDisplay } from "@/lib/format";
+import { rp, fmtDateTime, waDisplay } from "@/lib/format";
 import { printReceipt, receiptUrl, waShareUrl } from "@/lib/print";
 import { Button, Dialog, Field, Textarea, DataState, PayStatusTag, Tag, toast } from "@/components/ui";
 import { useCan } from "@/components/access";

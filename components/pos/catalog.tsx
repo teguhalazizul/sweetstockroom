@@ -146,7 +146,7 @@ export function CatalogResults({
         {query
           ? hasPower(parsed)
             ? `Tidak ada lensa dengan ${parsed.sph !== null ? `SPH ${power(parsed.sph)}` : ""} ${parsed.cyl !== null ? `CYL ${power(parsed.cyl)}` : ""}.`
-            : "Periksa ejaan, atau cari dengan SKU / kode lama Kasir Pintar."
+            : "Periksa ejaan, atau cari dengan SKU / kode barang lama."
           : "Owner bisa menandai produk sebagai favorit atau menambah produk di Dashboard."}
       </EmptyState>
     );

@@ -133,7 +133,7 @@ export function parseRows(rows: unknown[][]): ParseResult {
     return cells.includes("kode_barang") && cells.includes("nama_barang");
   });
   if (headerIdx < 0) {
-    throw new Error("Kolom kode_barang dan nama_barang tidak ditemukan. Pastikan file adalah export DATA_BARANG dari Kasir Pintar atau memakai template.");
+    throw new Error("Kolom kode_barang dan nama_barang tidak ditemukan. Pastikan file memakai format template import barang.");
   }
   const header = rows[headerIdx].map(norm);
   const col = (name: string) => header.indexOf(name);

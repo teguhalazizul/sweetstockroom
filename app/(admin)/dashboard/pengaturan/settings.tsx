@@ -662,7 +662,7 @@ function VouchersTab() {
   return (
     <>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="text-sm text-muted">Pengganti kupon yang dulu dicatat sebagai barang di Kasir Pintar. Kasir memasukkan kode saat transaksi.</p>
+        <p className="text-sm text-muted">Kode potongan harga untuk pelanggan. Kasir memasukkan kode voucher saat transaksi.</p>
         <Button variant="primary" onClick={() => setEdit({ tipe: "persen", aktif: true })}>Tambah voucher</Button>
       </div>
       <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum ada voucher" emptyText="Contoh: kode COUPON20 untuk potongan 20%.">

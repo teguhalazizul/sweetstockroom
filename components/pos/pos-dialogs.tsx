@@ -5,7 +5,6 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { rp, power, fmtDateTime, normalizeWa, waDisplay } from "@/lib/format";
 import { usePos, computeTotals, type CartLine } from "@/lib/pos-store";
-import { useCan } from "@/components/access";
 import type { CatalogProduct, CatalogVariant } from "@/lib/search";
 import type { Customer, Voucher } from "@/lib/types";
 import {
@@ -15,7 +14,6 @@ import {
   Input,
   MoneyInput,
   Segmented,
-  Textarea,
   DataState,
   Tag,
   cx,
@@ -111,118 +109,6 @@ export function VariantDialog({
             </button>
           );
         })}
-      </div>
-    </Dialog>
-  );
-}
-
-/* ===== Ubah baris keranjang (KSR-05, KSR-06): qty, harga sementara, diskon, catatan ===== */
-export function LineDialog({ line, onClose, isKasir }: { line: CartLine | null; onClose: () => void; isKasir: boolean }) {
-  const { update, setQty } = usePos();
-  const canHarga = useCan("kasir.ubah_harga");
-  const [qty, setQ] = useState(1);
-  const [harga, setHarga] = useState(0);
-  const [mode, setMode] = useState<"rupiah" | "persen">("rupiah");
-  const [val, setVal] = useState(0);
-  const [catatan, setCatatan] = useState("");
-  useEffect(() => {
-    if (!line) return;
-    setQ(line.qty);
-    setHarga(line.harga);
-    setMode("rupiah");
-    setVal(line.manualDisc);
-    setCatatan(line.catatan);
-  }, [line]);
-  if (!line) return null;
-  const asli = line.manual ? harga : (line.hargaAsli ?? line.harga);
-  const changed = !line.manual && harga !== asli;
-  const unitDisc = changed ? 0 : line.unitDisc;
-  const base = (harga - unitDisc) * qty;
-  const disc = mode === "persen" ? Math.round((base * Math.min(val, 100)) / 100) : Math.min(val, base);
-  const max = line.tracked ? line.stok : 999;
-
-  return (
-    <Dialog
-      open
-      onClose={onClose}
-      title={line.nama}
-      size="sm"
-      footer={
-        <Button
-          variant="primary"
-          onClick={() => {
-            setQty(line.key, Math.min(qty, max));
-            update(line.key, {
-              harga,
-              hargaAsli: line.manual ? harga : asli,
-              manualDisc: disc,
-              catatan: catatan.trim(),
-            });
-            onClose();
-          }}
-        >
-          Simpan
-        </Button>
-      }
-    >
-      <p className="mb-4 text-sm text-muted">{line.label || line.sku}</p>
-      <div className="flex flex-col gap-4">
-        <Field label="Qty" htmlFor="line-qty" hint={line.tracked ? `Stok tersedia ${line.stok}` : undefined}>
-          <Input
-            id="line-qty"
-            type="number"
-            min={1}
-            max={max}
-            value={qty}
-            onChange={(e) => setQ(Math.max(1, Math.min(max, Number(e.target.value) || 1)))}
-            className="num"
-          />
-        </Field>
-        {canHarga || line.manual ? (
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="line-harga" className="text-sm font-medium">
-            {line.manual ? "Harga jual" : "Harga sementara"}
-          </label>
-          <MoneyInput id="line-harga" value={harga} onChange={(v) => setHarga(Math.max(0, v))} />
-          {changed ? (
-            <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
-              Harga asli {rp(asli)}. Hanya untuk transaksi ini{line.unitDisc ? ", diskon bawaan produk tidak dipakai" : ""}.
-              <button type="button" onClick={() => setHarga(asli)} className="underline">
-                Kembalikan
-              </button>
-            </p>
-          ) : null}
-          {changed && harga < asli && isKasir ? <Tag tone="warn">Harga lebih rendah, perlu PIN Owner saat bayar</Tag> : null}
-        </div>
-        ) : null}
-        {canHarga ? (
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Diskon item</span>
-          <Segmented
-            label="Jenis diskon item"
-            value={mode}
-            onChange={(m) => {
-              setMode(m);
-              setVal(0);
-            }}
-            options={[
-              { value: "rupiah", label: "Rupiah" },
-              { value: "persen", label: "Persen" },
-            ]}
-          />
-          {mode === "rupiah" ? (
-            <MoneyInput value={val} onChange={setVal} aria-label="Diskon item dalam rupiah" />
-          ) : (
-            <Input type="number" min={0} max={100} value={val || ""} onChange={(e) => setVal(Number(e.target.value) || 0)} aria-label="Diskon item dalam persen" className="num" />
-          )}
-          <p className="text-xs text-muted">
-            Harga {unitDisc ? "setelah diskon bawaan " : ""}{rp(base)}, diskon item {rp(disc)}
-          </p>
-        </div>
-        ) : null}
-        <Field label="Catatan item" htmlFor="line-note">
-          <Textarea id="line-note" value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Contoh: lensa dipasang di frame pelanggan" />
-        </Field>
       </div>
     </Dialog>
   );

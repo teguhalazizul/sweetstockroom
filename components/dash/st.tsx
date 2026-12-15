@@ -227,7 +227,28 @@ export function StSortTh<K extends string>({
 }
 
 /** Foto bulat 36 px, atau inisial nama bila belum ada foto */
-export function StAvatar({ nama, foto, size = "md" }: { nama: string; foto?: string | null; size?: "md" | "lg" }) {
+/** Pasangan warna lembut untuk avatar inisial; dipilih tetap dari nama supaya orang yang sama selalu berwarna sama */
+const AVATAR_TONES = [
+  "bg-[#fde8f0] text-[#a3124f]",
+  "bg-[#e6f0ff] text-[#1d4ed8]",
+  "bg-[#e7f6ec] text-[#15803d]",
+  "bg-[#fff1df] text-[#b45309]",
+  "bg-[#efe9ff] text-[#6d28d9]",
+  "bg-[#e0f5f5] text-[#0f766e]",
+  "bg-[#fbe9e7] text-[#c2410c]",
+  "bg-[#eceff3] text-[#374151]",
+  "bg-[#e0f2fe] text-[#0369a1]",
+  "bg-[#eef6d8] text-[#4d7c0f]",
+  "bg-[#fce7f6] text-[#a21caf]",
+  "bg-[#e8eaf6] text-[#3730a3]",
+];
+function avatarTone(nama: string) {
+  let h = 2166136261; // FNV-1a: sebaran warna lebih merata untuk nama yang mirip
+  for (const ch of nama.trim().toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return AVATAR_TONES[h % AVATAR_TONES.length];
+}
+
+export function StAvatar({ nama, foto, size = "md", warna = false }: { nama: string; foto?: string | null; size?: "md" | "lg"; warna?: boolean }) {
   const dim = size === "lg" ? "size-14 text-base" : "size-9 text-xs";
   if (foto) {
     // eslint-disable-next-line @next/next/no-img-element
@@ -241,7 +262,7 @@ export function StAvatar({ nama, foto, size = "md" }: { nama: string; foto?: str
     .join("")
     .toUpperCase();
   return (
-    <span aria-hidden="true" className={cx(dim, "inline-flex shrink-0 items-center justify-center rounded-full bg-[#f3f4f6] font-semibold text-[#4b5563]")}>
+    <span aria-hidden="true" className={cx(dim, "inline-flex shrink-0 items-center justify-center rounded-full font-semibold", warna ? avatarTone(nama) : "bg-[#f3f4f6] text-[#4b5563]")}>
       {initials || "?"}
     </span>
   );
