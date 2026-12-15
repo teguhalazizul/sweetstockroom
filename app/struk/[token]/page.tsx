@@ -22,6 +22,8 @@ type Receipt = {
     catatan: string | null;
   };
   kasir: string | null;
+  /** null bila migrasi penjual belum dijalankan */
+  penjual?: string | null;
   pelanggan: { nama: string; whatsapp: string | null } | null;
   voucher: string | null;
   items: { nama: string; label: string | null; qty: number; harga: number; diskon: number; total: number; catatan: string | null }[];
@@ -81,6 +83,12 @@ export default async function StrukPage({
           <dd className="text-right">{fmtDateTime(t.created_at)}</dd>
           <dt>Kasir</dt>
           <dd className="text-right">{r.kasir ?? "-"}</dd>
+          {r.penjual && r.penjual !== r.kasir ? (
+            <>
+              <dt>Dilayani oleh</dt>
+              <dd className="text-right">{r.penjual}</dd>
+            </>
+          ) : null}
           {r.pelanggan ? (
             <>
               <dt>Pelanggan</dt>

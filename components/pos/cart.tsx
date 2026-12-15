@@ -6,6 +6,7 @@ import { Button, cx, Dialog, Field, IconButton, EmptyState, Input, Tag, toast } 
 import { useCan } from "@/components/access";
 import { rp, waDisplay } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { PenjualBar } from "./penjual";
 import { ResepDialog } from "./resep-dialog";
 import { usePos, computeTotals, needsAdminPin, lineUnitDisc, isPriceChanged, type CartLine } from "@/lib/pos-store";
 
@@ -35,6 +36,7 @@ function useProfit(lines: CartLine[], total: number, enabled: boolean) {
 
 export type CartActions = {
   onCustomer: () => void;
+  onPenjual: () => void;
   onDiscount: () => void;
   onVoucher: () => void;
   onExtra: () => void;
@@ -70,6 +72,7 @@ export function Cart({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
+      <PenjualBar onPilih={actions.onPenjual} />
       <div className="flex items-center gap-2 border-b border-line px-4 py-2">
         <UserRound className="size-5 shrink-0 text-muted" aria-hidden="true" />
         <div className="min-w-0 flex-1">

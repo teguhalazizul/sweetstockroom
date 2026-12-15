@@ -29,6 +29,7 @@ type Detail = {
   customers: { id: string; nama: string; whatsapp: string | null } | null;
   nama_pelanggan: string | null;
   kasir: { nama: string } | null;
+  penjual: { nama: string } | null;
   pembatal: { nama: string } | null;
   transaction_items: { id: string; nama_produk: string; label_varian: string | null; sku: string | null; qty: number; harga_jual: number; diskon_item: number; diskon_alokasi: number; total: number; catatan: string | null }[];
   payments: { id: string; metode: string; jumlah: number; diterima: number | null; kembalian: number; referensi: string | null; jenis: string; created_at: string }[];
@@ -62,10 +63,15 @@ export function TransactionDetail({
     if (!id) return;
     setLoading(true);
     setError(null);
-    const { data, error } = await supabaseBrowser().from("transactions").select(SELECT).eq("id", id).single();
+    const sb = supabaseBrowser();
+    // Penjual dibaca terpisah: kolomnya baru ada setelah migrasi penjual, jadi kegagalannya tidak boleh menggagalkan detail nota
+    const [{ data, error }, pj] = await Promise.all([
+      sb.from("transactions").select(SELECT).eq("id", id).single(),
+      sb.from("transactions").select("penjual:profiles!transactions_penjual_id_fkey(nama)").eq("id", id).maybeSingle(),
+    ]);
     setLoading(false);
     if (error) return setError(errMsg(error));
-    setD(data as unknown as Detail);
+    setD({ ...(data as unknown as Detail), penjual: pj.error ? null : ((pj.data as { penjual: { nama: string } | null } | null)?.penjual ?? null) });
   }
   useEffect(() => {
     setD(null);
@@ -104,6 +110,12 @@ export function TransactionDetail({
                 <dd>{fmtDateTime(d.created_at)}</dd>
                 <dt className="text-muted">Kasir</dt>
                 <dd>{d.kasir?.nama ?? "-"}</dd>
+                {d.penjual ? (
+                  <>
+                    <dt className="text-muted">Dilayani oleh</dt>
+                    <dd>{d.penjual.nama}</dd>
+                  </>
+                ) : null}
                 <dt className="text-muted">Pelanggan</dt>
                 <dd>{d.customers ? `${d.customers.nama} (${waDisplay(d.customers.whatsapp)})` : d.nama_pelanggan ? `${d.nama_pelanggan} (tidak disimpan)` : "Umum"}</dd>
                 {d.catatan ? (

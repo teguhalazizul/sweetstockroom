@@ -19,6 +19,7 @@ const TABS = [
   { value: "produk", label: "Penjualan per Barang" },
   { value: "kategori", label: "Penjualan per Kategori" },
   { value: "kasir", label: "Penjualan per Kasir" },
+  { value: "penjual", label: "Penjualan per Penjual" },
   { value: "metode", label: "Penjualan per Metode Bayar" },
   { value: "hutang", label: "Hutang Supplier" },
   { value: "shift", label: "Shift Kasir" },
@@ -73,6 +74,7 @@ type Item = { variant_id: string; nama: string; label: string | null; kategori: 
 type Cat = { kategori: string; qty: number; bersih: number; hpp: number; laba: number };
 type Method = { metode: string; jenis: string; transaksi: number; jumlah: number };
 type Cashier = { kasir_id: string; nama: string | null; transaksi: number; bersih: number };
+type Seller = { penjual_id: string; nama: string | null; transaksi: number; bersih: number };
 type Hutang = { id: string; no_pembelian: string; tanggal: string; jatuh_tempo: string | null; total: number; dibayar: number; sisa: number; suppliers: { nama: string } | null };
 type Shift = {
   id: string;
@@ -131,6 +133,8 @@ export function Reports({ initialTab }: { initialTab: string }) {
               ? await sb.rpc("report_methods", args)
               : tab === "kasir"
                 ? await sb.rpc("report_cashiers", args)
+                : tab === "penjual"
+                ? await sb.rpc("report_penjual", args)
                 : await sb
                       .from("shifts")
                       .select("id,dibuka,ditutup,kas_awal,kas_seharusnya,kas_akhir_fisik,catatan,profiles(nama)")
@@ -138,7 +142,12 @@ export function Reports({ initialTab }: { initialTab: string }) {
                       .lt("dibuka", to)
                       .order("dibuka", { ascending: false });
     setLoading(false);
-    if (res.error) return setError(errMsg(res.error));
+    if (res.error)
+      return setError(
+        tab === "penjual" && res.error.code === "PGRST202"
+          ? "Laporan per penjual aktif setelah pembaruan database fitur penjual dijalankan."
+          : errMsg(res.error),
+      );
     setData((res.data ?? []) as unknown[]);
   }, [tab, from, to, p.dates.from, p.dates.to]);
 
@@ -238,6 +247,21 @@ export function Reports({ initialTab }: { initialTab: string }) {
           { label: "Penjualan bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
         ]}
       />
+    );
+  } else if (tab === "penjual") {
+    body = (
+      <>
+        <p className="mb-3 text-sm text-muted">Penjualan dihitung atas nama karyawan yang dipilih sebagai penjual di layar kasir. Transaksi sebelum fitur ini ada tercatat atas nama akun kasirnya.</p>
+        <ReportTable<Seller>
+          rows={data as Seller[]}
+          rowKey={(r) => r.penjual_id}
+          cols={[
+            { label: "Penjual", cell: (r) => r.nama ?? "-" },
+            { label: "Transaksi", right: true, cell: (r) => num(r.transaksi), total: (x) => num(sum(x, (r) => r.transaksi)) },
+            { label: "Penjualan bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
+          ]}
+        />
+      </>
     );
   } else if (tab === "hutang") {
     const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);

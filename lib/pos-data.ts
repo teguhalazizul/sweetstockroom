@@ -9,6 +9,8 @@ import type { PaymentMethod, StoreSettings } from "./types";
 type Shift = { id: string; kas_awal: number; dibuka: string } | null;
 /** Lokasi jualan kasir: Toko Utama (id null) atau cabang/bazar */
 export type Lokasi = { id: string | null; nama: string };
+/** Staf yang bisa dipilih sebagai penjual di layar kasir */
+export type Penjual = { id: string; nama: string; punya_pin: boolean; dipilih: boolean; saya: boolean };
 
 type PosData = {
   catalog: CatalogProduct[];
@@ -21,7 +23,12 @@ type PosData = {
   error: string | null;
   loadedAt: number | null;
   lokasi: Lokasi;
+  /** null = fitur penjual belum tersedia di database (migrasi belum dijalankan) */
+  penjualList: Penjual[] | null;
   load: () => Promise<void>;
+  loadPenjual: () => Promise<void>;
+  /** Pilih penjual; PIN wajib kecuali memilih akun sendiri. id null = lepas. */
+  setPenjual: (id: string | null, pin?: string) => Promise<void>;
   setLokasi: (id: string | null) => Promise<void>;
   refreshCatalog: () => Promise<void>;
   loadShift: () => Promise<void>;
@@ -102,6 +109,7 @@ export const usePosData = create<PosData>((set, get) => ({
   error: null,
   loadedAt: null,
   lokasi: { id: null, nama: "Toko Utama" },
+  penjualList: null,
   load: async () => {
     set({ loading: true, error: null });
     try {
@@ -124,7 +132,7 @@ export const usePosData = create<PosData>((set, get) => ({
         loading: false,
         loadedAt: Date.now(),
       });
-      await get().loadShift();
+      await Promise.all([get().loadShift(), get().loadPenjual()]);
     } catch (e) {
       set({ loading: false, error: errMsg(e) });
     }
@@ -142,6 +150,15 @@ export const usePosData = create<PosData>((set, get) => ({
     if (error) throw new Error(errMsg(error));
     const { catalog, lokasi } = await fetchCatalog();
     set({ catalog, lokasi, loadedAt: Date.now() });
+  },
+  loadPenjual: async () => {
+    const { data, error } = await supabaseBrowser().rpc("list_penjual");
+    set({ penjualList: error ? null : ((data ?? []) as Penjual[]) });
+  },
+  setPenjual: async (id, pin) => {
+    const { error } = await supabaseBrowser().rpc("set_penjual", { p_id: id, p_pin: pin ?? null });
+    if (error) throw new Error(errMsg(error));
+    set({ penjualList: (get().penjualList ?? []).map((p) => ({ ...p, dipilih: p.id === id })) });
   },
   loadShift: async () => {
     const sb = supabaseBrowser();

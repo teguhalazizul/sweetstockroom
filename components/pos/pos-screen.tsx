@@ -14,8 +14,9 @@ import { SearchBar, CategoryTabs, CatalogResults, isTracked } from "./catalog";
 import { Cart } from "./cart";
 import { VariantDialog, CustomerDialog, DiscountDialog, VoucherDialog, HoldDialog, ExtraItemDialog } from "./pos-dialogs";
 import { PaymentDialog } from "./payment-dialog";
+import { PenjualDialog, usePenjualAktif } from "./penjual";
 
-type DialogName = "customer" | "discount" | "voucher" | "hold" | "pay" | "extra" | null;
+type DialogName = "customer" | "discount" | "voucher" | "hold" | "pay" | "extra" | "penjual" | null;
 
 export function PosScreen({ role }: { role: Role }) {
   const { catalog, categories, settings, loading, error, load, refreshCatalog } = usePosData();
@@ -26,6 +27,9 @@ export function PosScreen({ role }: { role: Role }) {
   const [dialog, setDialog] = useState<DialogName>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [heldCount, setHeldCount] = useState(0);
+  // Setelah memilih penjual dari tombol Bayar, lanjut langsung ke jendela pembayaran
+  const [bayarSetelahPenjual, setBayarSetelahPenjual] = useState(false);
+  const { tersedia: adaPenjual, penjual } = usePenjualAktif();
   const searchRef = useRef<HTMLInputElement>(null);
   const isKasir = role === "kasir";
   const canTambahan = useCan("kasir.tambahan");
@@ -102,6 +106,13 @@ export function PosScreen({ role }: { role: Role }) {
   // Shortcut seperti Kasir Pintar. Ctrl+T dipakai browser untuk tab baru, jadi Transaksi tambahan memakai F7.
   const anyDialog = dialog !== null || picker !== null;
   const hasLines = pos.lines.length > 0;
+  /** Bayar wajib ada penjual; bila belum dipilih, minta dulu lalu lanjut ke pembayaran */
+  function bukaBayar() {
+    if (adaPenjual && !penjual) {
+      setBayarSetelahPenjual(true);
+      setDialog("penjual");
+    } else setDialog("pay");
+  }
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (anyDialog) return;
@@ -111,7 +122,7 @@ export function PosScreen({ role }: { role: Role }) {
         void refreshCatalog().then(() => toast.ok("Daftar barang diperbarui"));
       } else if (e.key === "F12") {
         e.preventDefault();
-        if (hasLines) setDialog("pay");
+        if (hasLines) bukaBayar();
       } else if (e.key === "F7") {
         e.preventDefault();
         if (canTambahan) setDialog("extra");
@@ -124,11 +135,14 @@ export function PosScreen({ role }: { role: Role }) {
       } else if (e.ctrlKey && !e.shiftKey && !e.altKey && k === "k") {
         e.preventDefault();
         setDialog("customer");
+      } else if (e.ctrlKey && !e.shiftKey && !e.altKey && k === "j") {
+        e.preventDefault();
+        if (adaPenjual) setDialog("penjual");
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [anyDialog, hasLines, refreshCatalog, canTambahan, canHarga]);
+  }, [anyDialog, hasLines, refreshCatalog, canTambahan, canHarga, adaPenjual, penjual]);
 
   const cart = (
     <Cart
@@ -138,13 +152,17 @@ export function PosScreen({ role }: { role: Role }) {
       poinNilai={settings?.poin_aktif ? Number(settings.poin_nilai) : null}
       actions={{
         onCustomer: () => setDialog("customer"),
+        onPenjual: () => {
+          setCartOpen(false);
+          setDialog("penjual");
+        },
         onDiscount: () => setDialog("discount"),
         onVoucher: () => setDialog("voucher"),
         onExtra: () => setDialog("extra"),
         onHold: () => setDialog("hold"),
         onPay: () => {
           setCartOpen(false);
-          setDialog("pay");
+          bukaBayar();
         },
       }}
     />
@@ -174,6 +192,17 @@ export function PosScreen({ role }: { role: Role }) {
 
       {/* Tablet & HP: bar total melayang + panel keranjang */}
       <div className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-line bg-panel p-3 lg:hidden">
+        {adaPenjual ? (
+          <button
+            type="button"
+            onClick={() => setDialog("penjual")}
+            className="-mt-1 mb-2 flex min-h-11 w-full items-center gap-2 text-left text-sm"
+          >
+            <span className="text-muted">Penjual:</span>
+            <span className={cx("min-w-0 flex-1 truncate font-semibold", penjual ? "text-ink" : "text-warn")}>{penjual?.nama ?? "Belum dipilih"}</span>
+            <span className="shrink-0 text-xs font-medium underline underline-offset-2">{penjual ? "Ganti" : "Pilih"}</span>
+          </button>
+        ) : null}
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -185,7 +214,7 @@ export function PosScreen({ role }: { role: Role }) {
             <span className="text-sm">{totals.items} item</span>
             <span className="num ml-auto font-semibold">{rp(totals.total)}</span>
           </button>
-          <Button variant="accent" disabled={!pos.lines.length} onClick={() => setDialog("pay")} className="min-h-12 px-6">
+          <Button variant="accent" disabled={!pos.lines.length} onClick={bukaBayar} className="min-h-12 px-6">
             Bayar
           </Button>
         </div>
@@ -228,6 +257,16 @@ export function PosScreen({ role }: { role: Role }) {
         }}
       />
       <CustomerDialog open={dialog === "customer"} onClose={() => setDialog(null)} />
+      <PenjualDialog
+        open={dialog === "penjual"}
+        onClose={() => {
+          setDialog(null);
+          setBayarSetelahPenjual(false);
+        }}
+        onDone={() => {
+          if (bayarSetelahPenjual && pos.lines.length) setDialog("pay");
+        }}
+      />
       <DiscountDialog open={dialog === "discount"} onClose={() => setDialog(null)} batas={settings?.batas_diskon ?? 0} isKasir={isKasir} />
       <VoucherDialog open={dialog === "voucher"} onClose={() => setDialog(null)} />
       <HoldDialog open={dialog === "hold"} onClose={() => setDialog(null)} onChanged={setHeldCount} />

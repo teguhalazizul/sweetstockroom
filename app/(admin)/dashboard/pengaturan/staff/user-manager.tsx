@@ -39,6 +39,9 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
   const [edit, setEdit] = useState<Profile | null>(null);
   const [create, setCreate] = useState(false);
   const [reset, setReset] = useState<Profile | null>(null);
+  const [pinFor, setPinFor] = useState<Profile | null>(null);
+  /** id staf yang sudah punya PIN penjual; null = fitur penjual belum ada di database */
+  const [punyaPin, setPunyaPin] = useState<Set<string> | null>(null);
   const [peran, setPeran] = useState<Peran[]>([]);
 
   async function load() {
@@ -50,6 +53,8 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
       sb.from("access_roles").select("*").order("nama"),
     ]);
     setPeran((r.data ?? []).map((x) => normalizeRole(x as AccessRole)));
+    const pj = await sb.rpc("list_penjual");
+    setPunyaPin(pj.error ? null : new Set(((pj.data ?? []) as { id: string; punya_pin: boolean }[]).filter((x) => x.punya_pin).map((x) => x.id)));
     setLoading(false);
     if (error) return setError(errMsg(error));
     setRows((data ?? []) as Profile[]);
@@ -124,6 +129,11 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
                       <Button variant="ghost" className="min-h-10" onClick={() => setReset(p)} disabled={!hasServiceKey}>
                         Reset password
                       </Button>
+                      {punyaPin && p.aktif ? (
+                        <Button variant="ghost" className="min-h-10" onClick={() => setPinFor(p)}>
+                          {punyaPin.has(p.id) ? "Ubah PIN penjual" : "Atur PIN penjual"}
+                        </Button>
+                      ) : null}
                     </div>
                   )}
                 </td>
@@ -136,6 +146,11 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
       <EditDialog p={edit} me={me} peran={peran} onClose={() => setEdit(null)} onSaved={load} />
       <CreateDialog open={create} peran={peran} onClose={() => setCreate(false)} onSaved={load} />
       <ResetDialog p={reset} onClose={() => setReset(null)} />
+      <PinPenjualDialog
+        p={pinFor}
+        onClose={() => setPinFor(null)}
+        onSaved={(id) => setPunyaPin((s) => new Set([...(s ?? []), id]))}
+      />
     </Shell>
   );
 }
@@ -298,6 +313,58 @@ function ResetDialog({ p, onClose }: { p: Profile | null; onClose: () => void })
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>Batal</Button>
           <Button type="submit" variant="primary" loading={busy}>Simpan password</Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+/** PIN penjual 4 angka: dipakai untuk memilih nama penjual di layar kasir */
+function PinPenjualDialog({ p, onClose, onSaved }: { p: Profile | null; onClose: () => void; onSaved: (id: string) => void }) {
+  const [pin, setPin] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    setPin("");
+    setErr(null);
+  }, [p]);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!p) return;
+    if (!/^\d{4}$/.test(pin)) return setErr("PIN penjual harus 4 angka.");
+    setBusy(true);
+    const { error } = await supabaseBrowser().rpc("set_pin_penjual", { p_id: p.id, p_pin: pin });
+    setBusy(false);
+    if (error) return setErr(errMsg(error));
+    toast.ok(`PIN penjual ${p.nama} disimpan.`);
+    onSaved(p.id);
+    onClose();
+  }
+  return (
+    <Dialog open={!!p} onClose={onClose} title={`PIN penjual ${p?.nama ?? ""}`} size="sm">
+      <form onSubmit={save} className="flex flex-col gap-4">
+        <p className="text-sm text-muted">
+          Dipakai saat {p?.nama ?? "staf ini"} memilih namanya sebagai penjual di layar kasir, supaya penjualan tidak bisa dicatat atas nama orang lain. Berikan PIN ini hanya kepada yang bersangkutan.
+        </p>
+        <Field label="PIN baru (4 angka)" htmlFor="pin-jual">
+          <Input
+            id="pin-jual"
+            type="password"
+            inputMode="numeric"
+            autoComplete="new-password"
+            maxLength={4}
+            value={pin}
+            onChange={(e) => {
+              setPin(e.target.value.replace(/\D/g, "").slice(0, 4));
+              setErr(null);
+            }}
+            className="num tracking-[0.4em]"
+          />
+        </Field>
+        {err ? <p role="alert" className="text-sm text-bad">{err}</p> : null}
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose}>Batal</Button>
+          <Button type="submit" variant="primary" loading={busy}>Simpan PIN</Button>
         </div>
       </form>
     </Dialog>
