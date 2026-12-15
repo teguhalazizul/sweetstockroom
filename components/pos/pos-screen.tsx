@@ -1,23 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ShoppingCart, X } from "lucide-react";
 import { usePos, computeTotals, unitDiscount } from "@/lib/pos-store";
+import { useCan } from "@/components/access";
 import { usePosData } from "@/lib/pos-data";
-import { exactMatch, type CatalogProduct, type CatalogVariant } from "@/lib/search";
+import { exactMatch, SCAN_SEP, type CatalogProduct, type CatalogVariant } from "@/lib/search";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { rp, variantLabel } from "@/lib/format";
 import { Button, ErrorState, LoadingRows, toast, cx } from "@/components/ui";
 import type { Role } from "@/lib/types";
 import { SearchBar, CategoryTabs, CatalogResults, isTracked } from "./catalog";
 import { Cart } from "./cart";
-import { VariantDialog, LineDialog, CustomerDialog, DiscountDialog, VoucherDialog, HoldDialog, OrderDialog } from "./pos-dialogs";
+import { VariantDialog, LineDialog, CustomerDialog, DiscountDialog, VoucherDialog, HoldDialog, ExtraItemDialog } from "./pos-dialogs";
 import { PaymentDialog } from "./payment-dialog";
 
-type DialogName = "customer" | "discount" | "voucher" | "hold" | "order" | "pay" | null;
+type DialogName = "customer" | "discount" | "voucher" | "hold" | "pay" | "extra" | null;
 
 export function PosScreen({ role }: { role: Role }) {
-  const { catalog, categories, settings, loading, error, load } = usePosData();
+  const { catalog, categories, settings, loading, error, load, refreshCatalog } = usePosData();
   const pos = usePos();
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<string>("");
@@ -28,6 +29,8 @@ export function PosScreen({ role }: { role: Role }) {
   const [heldCount, setHeldCount] = useState(0);
   const searchRef = useRef<HTMLInputElement>(null);
   const isKasir = role === "kasir";
+  const canTambahan = useCan("kasir.tambahan");
+  const canHarga = useCan("kasir.ubah_harga");
 
   useEffect(() => {
     if (!tab && catalog.length) setTab(catalog.some((p) => p.favorit) ? "fav" : "all");
@@ -58,6 +61,7 @@ export function PosScreen({ role }: { role: Role }) {
         label: variantLabel(v),
         sku: v.sku,
         harga: v.harga_jual,
+        hargaAsli: v.harga_jual,
         unitDisc: unitDiscount(v.harga_jual, p.diskon_tipe, p.diskon_nilai),
         tracked,
         stok: v.stok,
@@ -80,10 +84,51 @@ export function PosScreen({ role }: { role: Role }) {
     if (hit) {
       addVariant(hit.product, hit.variant);
       setQuery("");
+    } else if (query.includes(SCAN_SEP)) {
+      // hasil scan label tapi kodenya tidak ada di katalog
+      const kode = query.split(SCAN_SEP).map((x) => x.trim()).filter(Boolean).at(-1) ?? query;
+      toast.bad(`Barang dengan kode ${kode} tidak ditemukan`);
+      setQuery("");
     }
   }
 
-  const totals = computeTotals(pos.lines, pos.trxDiscount, pos.voucher);
+  const totals = computeTotals(pos.lines, pos.trxDiscount, pos.voucher, pos.poin);
+  const cartQty = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const l of pos.lines) if (!l.manual) m[l.variant_id] = (m[l.variant_id] ?? 0) + l.qty;
+    return m;
+  }, [pos.lines]);
+
+  // Shortcut seperti Kasir Pintar. Ctrl+T dipakai browser untuk tab baru, jadi Transaksi tambahan memakai F7.
+  const anyDialog = dialog !== null || picker !== null || lineKey !== null;
+  const hasLines = pos.lines.length > 0;
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (anyDialog) return;
+      const k = e.key.toLowerCase();
+      if (e.key === "F5" && !e.ctrlKey) {
+        e.preventDefault();
+        void refreshCatalog().then(() => toast.ok("Daftar barang diperbarui"));
+      } else if (e.key === "F12") {
+        e.preventDefault();
+        if (hasLines) setDialog("pay");
+      } else if (e.key === "F7") {
+        e.preventDefault();
+        if (canTambahan) setDialog("extra");
+      } else if (e.ctrlKey && !e.shiftKey && !e.altKey && k === "d") {
+        e.preventDefault();
+        if (hasLines && canHarga) setDialog("discount");
+      } else if (e.ctrlKey && !e.shiftKey && !e.altKey && k === "p") {
+        e.preventDefault();
+        setDialog("hold");
+      } else if (e.ctrlKey && !e.shiftKey && !e.altKey && k === "k") {
+        e.preventDefault();
+        setDialog("customer");
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [anyDialog, hasLines, refreshCatalog, canTambahan, canHarga]);
   const line = pos.lines.find((l) => l.key === lineKey) ?? null;
 
   const cart = (
@@ -91,12 +136,13 @@ export function PosScreen({ role }: { role: Role }) {
       isKasir={isKasir}
       batasDiskon={settings?.batas_diskon ?? 0}
       heldCount={heldCount}
+      poinNilai={settings?.poin_aktif ? Number(settings.poin_nilai) : null}
       actions={{
         onCustomer: () => setDialog("customer"),
         onEditLine: setLineKey,
         onDiscount: () => setDialog("discount"),
         onVoucher: () => setDialog("voucher"),
-        onOrder: () => setDialog("order"),
+        onExtra: () => setDialog("extra"),
         onHold: () => setDialog("hold"),
         onPay: () => {
           setCartOpen(false);
@@ -118,7 +164,7 @@ export function PosScreen({ role }: { role: Role }) {
           ) : error ? (
             <ErrorState message={error} onRetry={load} />
           ) : (
-            <CatalogResults catalog={catalog} query={query} tab={tab} onPick={pick} onAddVariant={(p, v) => addVariant(p, v)} />
+            <CatalogResults catalog={catalog} query={query} tab={tab} cartQty={cartQty} onPick={pick} onAddVariant={(p, v) => addVariant(p, v)} />
           )}
         </div>
       </section>
@@ -176,12 +222,18 @@ export function PosScreen({ role }: { role: Role }) {
       ) : null}
 
       <VariantDialog product={picker?.p ?? null} variants={picker?.v ?? []} onClose={() => setPicker(null)} onAdd={addVariant} />
-      <LineDialog line={line} onClose={() => setLineKey(null)} />
+      <LineDialog line={line} onClose={() => setLineKey(null)} isKasir={isKasir} />
+      <ExtraItemDialog
+        open={dialog === "extra"}
+        onClose={() => {
+          setDialog(null);
+          searchRef.current?.focus();
+        }}
+      />
       <CustomerDialog open={dialog === "customer"} onClose={() => setDialog(null)} />
       <DiscountDialog open={dialog === "discount"} onClose={() => setDialog(null)} batas={settings?.batas_diskon ?? 0} isKasir={isKasir} />
       <VoucherDialog open={dialog === "voucher"} onClose={() => setDialog(null)} />
       <HoldDialog open={dialog === "hold"} onClose={() => setDialog(null)} onChanged={setHeldCount} />
-      <OrderDialog open={dialog === "order"} onClose={() => setDialog(null)} onNeedCustomer={() => setDialog("customer")} />
       <PaymentDialog
         open={dialog === "pay"}
         isKasir={isKasir}

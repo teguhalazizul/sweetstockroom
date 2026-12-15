@@ -10,6 +10,7 @@ import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page
 import { StPagination, StSelect, stBtnOutline, stBtnPrimary, stDataTd, stDataTh, stField, stRowBtn } from "@/components/dash/st";
 import { useCabang, type Transfer } from "@/lib/cabang";
 import { PratinjauNote, angka } from "../shared";
+import { useCan } from "@/components/access";
 
 export function LaporanTransfer() {
   const { cabang, transfer } = useCabang();
@@ -38,7 +39,9 @@ export function LaporanTransfer() {
   const shown = list.slice((current - 1) * size, current * size);
   const qtyOf = (t: Transfer) => t.items.reduce((s, i) => s + i.qty, 0);
 
+  const canExport = useCan("data.ekspor");
   async function download() {
+    if (!canExport) return;
     try {
       const XLSX = await import("xlsx");
       const aoa = [
@@ -73,7 +76,7 @@ export function LaporanTransfer() {
           </div>
         </dl>
         <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
-          <button type="button" onClick={download} disabled={!list.length} className={stBtnOutline}>
+          <button type="button" hidden={!canExport} onClick={download} disabled={!list.length} className={stBtnOutline}>
             <Download className="size-4" aria-hidden="true" />
             Download Laporan
           </button>

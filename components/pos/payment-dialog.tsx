@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Banknote, QrCode, Landmark, CreditCard, X, CheckCircle2, Printer, MessageCircle, Link2 } from "lucide-react";
+import { Banknote, QrCode, Landmark, CreditCard, X, CheckCircle2, Printer, MessageCircle, Link2, Delete } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { rp } from "@/lib/format";
-import { usePos, computeTotals, needsAdminPin } from "@/lib/pos-store";
+import { usePos, computeTotals, needsAdminPin, isPriceChanged } from "@/lib/pos-store";
 import { usePosData } from "@/lib/pos-data";
 import { printReceipt, receiptUrl, waShareUrl } from "@/lib/print";
 import type { PaymentMethod } from "@/lib/types";
@@ -111,12 +111,13 @@ export function PaymentForm({
             className="text-lg"
           />
         </Field>
+        <Keypad value={amount} onChange={setAmount} />
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => setAmount(sisa)} disabled={!sisa} className="min-h-10">
-            Uang Pas
+          <Button onClick={() => setAmount(sisa)} disabled={!sisa} className="min-h-10" title="F2">
+            Uang Pas <kbd className="text-[10px] text-muted">F2</kbd>
           </Button>
           {method?.tipe === "tunai"
-            ? [50000, 100000, 200000, 500000].map((v) => (
+            ? [20000, 50000, 100000, 200000].map((v) => (
                 <Button key={v} onClick={() => setAmount(v)} className="num min-h-10">
                   {v / 1000}rb
                 </Button>
@@ -169,6 +170,34 @@ export function PaymentForm({
   );
 }
 
+/** Keypad angka di layar, seperti Kasir Pintar: untuk layar sentuh */
+function Keypad({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const push = (d: string) => {
+    const next = Number(String(value || "") + d);
+    if (Number.isFinite(next) && next <= 999_999_999_999) onChange(next);
+  };
+  const keys = ["7", "8", "9", "4", "5", "6", "1", "2", "3", "0", "00", "000"];
+  return (
+    <div className="grid grid-cols-4 gap-1.5" aria-label="Keypad nominal">
+      <div className="col-span-3 grid grid-cols-3 gap-1.5">
+        {keys.map((k) => (
+          <Button key={k} onClick={() => push(k)} className="num min-h-11 text-base" aria-label={`Ketik ${k}`}>
+            {k}
+          </Button>
+        ))}
+      </div>
+      <div className="grid grid-rows-2 gap-1.5">
+        <Button onClick={() => onChange(Math.floor(value / 10))} className="h-full" aria-label="Hapus satu digit">
+          <Delete className="size-5" aria-hidden="true" />
+        </Button>
+        <Button onClick={() => onChange(0)} className="h-full text-base font-semibold" aria-label="Kosongkan nominal">
+          C
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export function payPayload(lines: PayLine[]) {
   return lines.map((l) => ({ method_id: l.method_id, jumlah: l.jumlah, diterima: l.diterima, referensi: l.referensi || null }));
 }
@@ -178,7 +207,7 @@ type Result = { id: string; no_nota: string; struk_token: string; total: number;
 export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClose: () => void; isKasir: boolean }) {
   const pos = usePos();
   const { methods, settings, refreshCatalog } = usePosData();
-  const totals = useMemo(() => computeTotals(pos.lines, pos.trxDiscount, pos.voucher), [pos.lines, pos.trxDiscount, pos.voucher]);
+  const totals = useMemo(() => computeTotals(pos.lines, pos.trxDiscount, pos.voucher, pos.poin), [pos.lines, pos.trxDiscount, pos.voucher, pos.poin]);
   const [lines, setLines] = useState<PayLine[]>([]);
   const [draft, setDraft] = useState<Draft>({ methodId: "", amount: 0, ref: "" });
   const [busy, setBusy] = useState(false);
@@ -202,6 +231,25 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
   const sisa = totals.total - paid;
   const kembalian = allLines.reduce((s, l) => s + (l.diterima ? l.diterima - l.jumlah : 0), 0);
   const needPin = isKasir && needsAdminPin(totals, settings?.batas_diskon ?? 0);
+  const submitRef = useRef<() => void>(() => {});
+  submitRef.current = () => void submit(pin || undefined);
+
+  // F2 uang pas, F12 simpan (seperti Kasir Pintar)
+  const sisaDraft = Math.max(totals.total - lines.reduce((s, l) => s + l.jumlah, 0), 0);
+  useEffect(() => {
+    if (!open || pinOpen || result) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "F2") {
+        e.preventDefault();
+        setDraft((d) => ({ ...d, amount: sisaDraft }));
+      } else if (e.key === "F12") {
+        e.preventDefault();
+        submitRef.current();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, pinOpen, result, sisaDraft]);
 
   async function submit(adminPin?: string) {
     if (submitting.current) return; // cegah klik ganda (AC-06)
@@ -221,15 +269,24 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
       p: {
         id,
         customer_id: pos.customer?.id ?? null,
-        items: pos.lines.map((l) => ({ variant_id: l.variant_id, qty: l.qty, diskon_manual: l.manualDisc, catatan: l.catatan || null })),
+        nama_pelanggan: pos.customer ? null : pos.customerName || null,
+        items: pos.lines.map((l) =>
+          l.manual
+            ? { variant_id: null, nama: l.nama, sku: l.sku || null, harga_jual: l.harga, harga_beli: l.hargaBeli ?? 0, qty: l.qty, diskon_manual: l.manualDisc, catatan: l.catatan || null }
+            : {
+                variant_id: l.variant_id,
+                qty: l.qty,
+                diskon_manual: l.manualDisc,
+                catatan: l.catatan || null,
+                ...(isPriceChanged(l) ? { harga_jual: l.harga } : {}),
+              },
+        ),
         diskon_transaksi: totals.trxDisc,
         voucher_id: pos.voucher?.id ?? null,
+        poin_tukar: pos.customer && pos.poin ? pos.poin.jumlah : 0,
         payments: payPayload(allLines),
         admin_pin: adminPin ?? null,
         catatan: pos.catatan || null,
-        order: pos.order
-          ? { prescription_id: pos.order.prescription_id, estimasi_ambil: pos.order.estimasi_ambil || null, catatan_lab: pos.order.catatan_lab || null }
-          : null,
       },
     });
     setBusy(false);
@@ -323,8 +380,8 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
         footer={
           <>
             <Button onClick={onClose}>Kembali</Button>
-            <Button variant="accent" onClick={() => submit(pin || undefined)} loading={busy} className="min-w-48">
-              Simpan & Cetak Struk
+            <Button variant="accent" onClick={() => submit(pin || undefined)} loading={busy} className="min-w-48" title="F12">
+              Simpan & Cetak Struk <kbd className="text-xs font-normal opacity-75">F12</kbd>
             </Button>
           </>
         }
@@ -343,7 +400,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
             <p className={cx("num text-lg font-semibold", sisa > 0 ? "text-warn" : "text-ok")}>{rp(kembalian > 0 && sisa <= 0 ? kembalian : Math.max(sisa, 0))}</p>
           </div>
         </div>
-        {pos.customer ? <p className="mb-3 text-sm">Pelanggan: {pos.customer.nama}</p> : null}
+        {pos.customer || pos.customerName ? <p className="mb-3 text-sm">Pelanggan: {pos.customer?.nama ?? pos.customerName}</p> : null}
         <PaymentForm methods={methods} tagihan={totals.total} lines={lines} setLines={setLines} draft={draft} setDraft={setDraft} />
         {error ? (
           <p role="alert" className="mt-3 rounded-[var(--radius-ui)] bg-bad-bg px-3 py-2 text-sm text-bad">
@@ -360,6 +417,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
           void submit(p);
         }}
         batas={settings?.batas_diskon ?? 0}
+        hargaTurun={totals.priceDown}
       />
     </>
   );
@@ -370,11 +428,13 @@ export function PinDialog({
   onClose,
   onApproved,
   batas,
+  hargaTurun = false,
 }: {
   open: boolean;
   onClose: () => void;
   onApproved: (pin: string) => void;
   batas: number;
+  hargaTurun?: boolean;
 }) {
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -413,7 +473,9 @@ export function PinDialog({
         </Button>
       }
     >
-      <p className="mb-3 text-sm">Diskon melebihi batas kasir ({batas}%). Minta Owner atau Admin memasukkan PIN.</p>
+      <p className="mb-3 text-sm">
+        {hargaTurun ? "Ada harga barang yang diturunkan" : `Diskon melebihi batas kasir (${batas}%)`}. Minta Owner atau Admin memasukkan PIN.
+      </p>
       <label htmlFor="pin-input" className="sr-only">
         PIN Admin 6 digit
       </label>

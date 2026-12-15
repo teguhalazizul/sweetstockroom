@@ -11,7 +11,13 @@ export type CartLine = {
   label: string;
   sku: string;
   harga: number;
-  /** diskon bawaan produk per unit (KSR-23) */
+  /** harga jual asli dari database; beda dengan harga = harga sementara */
+  hargaAsli?: number;
+  /** transaksi tambahan: barang/jasa manual di luar database */
+  manual?: boolean;
+  /** harga dasar barang manual (untuk laba) */
+  hargaBeli?: number;
+  /** diskon bawaan produk per unit (KSR-23), tidak berlaku bila harga diubah */
   unitDisc: number;
   /** diskon manual kasir untuk seluruh baris (rupiah) */
   manualDisc: number;
@@ -21,7 +27,9 @@ export type CartLine = {
   stok: number;
 };
 
-export type CartCustomer = { id: string; nama: string; whatsapp: string | null };
+export type CartCustomer = { id: string; nama: string; whatsapp: string | null; poin?: number };
+/** Poin pelanggan yang ditukar jadi potongan; nilai = rupiah per poin saat ditukar */
+export type CartPoin = { jumlah: number; nilai: number };
 export type CartVoucher = { id: string; kode: string; nama: string; tipe: "persen" | "rupiah"; nilai: number };
 export type CartOrder = {
   prescription_id: string | null;
@@ -31,34 +39,44 @@ export type CartOrder = {
 };
 export type TrxDiscount = { mode: "persen" | "rupiah"; value: number };
 
+export type ManualItem = { nama: string; sku: string; harga: number; hargaBeli: number; qty: number };
+
 type PosState = {
   lines: CartLine[];
   customer: CartCustomer | null;
+  /** nama pelanggan tanpa disimpan ke database */
+  customerName: string;
   trxDiscount: TrxDiscount;
   voucher: CartVoucher | null;
+  poin: CartPoin | null;
   order: CartOrder | null;
   catatan: string;
   /** UUID transaksi dari client: sama untuk setiap kirim ulang agar tidak dobel (AC-06) */
   pendingId: string | null;
   add: (line: Omit<CartLine, "key" | "qty" | "manualDisc" | "catatan">, qty?: number) => void;
+  addManual: (item: ManualItem) => void;
   setQty: (key: string, qty: number) => void;
   update: (key: string, patch: Partial<CartLine>) => void;
   remove: (key: string) => void;
   setCustomer: (c: CartCustomer | null) => void;
+  setCustomerName: (nama: string) => void;
   setTrxDiscount: (d: TrxDiscount) => void;
   setVoucher: (v: CartVoucher | null) => void;
+  setPoin: (p: CartPoin | null) => void;
   setOrder: (o: CartOrder | null) => void;
   setCatatan: (s: string) => void;
   ensurePendingId: () => string;
   clear: () => void;
-  load: (s: Partial<Pick<PosState, "lines" | "customer" | "trxDiscount" | "voucher" | "order" | "catatan">>) => void;
+  load: (s: Partial<Pick<PosState, "lines" | "customer" | "customerName" | "trxDiscount" | "voucher" | "poin" | "order" | "catatan">>) => void;
 };
 
 const empty = {
   lines: [] as CartLine[],
   customer: null,
+  customerName: "",
   trxDiscount: { mode: "rupiah" as const, value: 0 },
   voucher: null,
+  poin: null,
   order: null,
   catatan: "",
   pendingId: null,
@@ -70,7 +88,7 @@ export const usePos = create<PosState>()(
       ...empty,
       add: (line, qty = 1) =>
         set((s) => {
-          const existing = s.lines.find((l) => l.variant_id === line.variant_id);
+          const existing = s.lines.find((l) => !l.manual && l.variant_id === line.variant_id);
           if (existing) {
             return {
               lines: s.lines.map((l) => (l.key === existing.key ? { ...l, qty: l.qty + qty } : l)),
@@ -82,6 +100,31 @@ export const usePos = create<PosState>()(
             pendingId: null,
           };
         }),
+      addManual: (item) =>
+        set((s) => ({
+          lines: [
+            ...s.lines,
+            {
+              key: crypto.randomUUID(),
+              variant_id: "",
+              product_id: "",
+              nama: item.nama,
+              label: "Transaksi tambahan",
+              sku: item.sku,
+              harga: item.harga,
+              hargaAsli: item.harga,
+              hargaBeli: item.hargaBeli,
+              manual: true,
+              unitDisc: 0,
+              manualDisc: 0,
+              qty: item.qty,
+              catatan: "",
+              tracked: false,
+              stok: 0,
+            },
+          ],
+          pendingId: null,
+        })),
       setQty: (key, qty) =>
         set((s) => ({
           lines: qty <= 0 ? s.lines.filter((l) => l.key !== key) : s.lines.map((l) => (l.key === key ? { ...l, qty } : l)),
@@ -90,9 +133,12 @@ export const usePos = create<PosState>()(
       update: (key, patch) =>
         set((s) => ({ lines: s.lines.map((l) => (l.key === key ? { ...l, ...patch } : l)), pendingId: null })),
       remove: (key) => set((s) => ({ lines: s.lines.filter((l) => l.key !== key), pendingId: null })),
-      setCustomer: (customer) => set({ customer, pendingId: null }),
+      setCustomer: (customer) =>
+        set({ customer, customerName: customer ? "" : get().customerName, poin: customer?.id === get().customer?.id ? get().poin : null, pendingId: null }),
+      setCustomerName: (customerName) => set({ customerName, customer: null, poin: null, pendingId: null }),
       setTrxDiscount: (trxDiscount) => set({ trxDiscount, pendingId: null }),
       setVoucher: (voucher) => set({ voucher, pendingId: null }),
+      setPoin: (poin) => set({ poin: poin && poin.jumlah > 0 ? poin : null, pendingId: null }),
       setOrder: (order) => set({ order, pendingId: null }),
       setCatatan: (catatan) => set({ catatan }),
       ensurePendingId: () => {
@@ -117,19 +163,34 @@ export type Totals = {
   subtotal: number;
   trxDisc: number;
   voucherDisc: number;
+  /** potongan dari tukar poin */
+  poinDisc: number;
   total: number;
   items: number;
+  /** ada harga barang yang diturunkan dari harga asli (perlu PIN untuk kasir) */
+  priceDown: boolean;
 };
 
+/** Diskon bawaan per unit yang berlaku: hilang bila harga diubah (sama dengan create_transaction) */
+export function lineUnitDisc(l: CartLine) {
+  return isPriceChanged(l) ? 0 : l.unitDisc;
+}
+
+export function isPriceChanged(l: CartLine) {
+  return !l.manual && l.hargaAsli !== undefined && l.harga !== l.hargaAsli;
+}
+
 /** Sama persis dengan perhitungan create_transaction di database */
-export function computeTotals(lines: CartLine[], trxDiscount: TrxDiscount, voucher: CartVoucher | null): Totals {
+export function computeTotals(lines: CartLine[], trxDiscount: TrxDiscount, voucher: CartVoucher | null, poin: CartPoin | null = null): Totals {
   let gross = 0;
   let defaultDisc = 0;
   let manualDisc = 0;
   let items = 0;
+  let priceDown = false;
   for (const l of lines) {
     gross += l.harga * l.qty;
-    defaultDisc += l.unitDisc * l.qty;
+    defaultDisc += lineUnitDisc(l) * l.qty;
+    if (isPriceChanged(l) && l.harga < (l.hargaAsli ?? l.harga)) priceDown = true;
     manualDisc += l.manualDisc;
     items += l.qty;
   }
@@ -144,11 +205,15 @@ export function computeTotals(lines: CartLine[], trxDiscount: TrxDiscount, vouch
     const base = subtotal - trxDisc;
     voucherDisc = voucher.tipe === "persen" ? Math.round((base * Math.min(voucher.nilai, 100)) / 100) : Math.min(Math.round(voucher.nilai), base);
   }
-  return { gross, defaultDisc, manualDisc, itemDisc, subtotal, trxDisc, voucherDisc, total: subtotal - trxDisc - voucherDisc, items };
+  const afterVoucher = subtotal - trxDisc - voucherDisc;
+  // Potongan poin tidak boleh melebihi sisa belanja (database menolak bila lebih)
+  const poinDisc = poin ? Math.min(poin.jumlah * poin.nilai, afterVoucher) : 0;
+  return { gross, defaultDisc, manualDisc, itemDisc, subtotal, trxDisc, voucherDisc, poinDisc, total: afterVoucher - poinDisc, items, priceDown };
 }
 
 /** Diskon manual kasir dibanding batas (BR-15) */
 export function needsAdminPin(t: Totals, batasPersen: number) {
+  if (t.priceDown) return true;
   const manual = t.manualDisc + t.trxDisc;
   if (manual <= 0) return false;
   return manual * 100 > batasPersen * Math.max(t.gross - t.defaultDisc, 0);

@@ -25,7 +25,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState("");
-  const [tab, setTab] = useState<"semua" | "belum_lunas" | "batal">("semua");
+  const [tab, setTab] = useState<"semua" | "selesai" | "batal">("semua");
   const [open, setOpen] = useState<string | null>(null);
 
   async function load() {
@@ -51,7 +51,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
     () =>
       rows.filter(
         (r) =>
-          (tab === "semua" ? true : tab === "batal" ? r.status === "batal" : r.status === "selesai" && r.status_bayar === "belum_lunas") &&
+          (tab === "semua" ? true : tab === "batal" ? r.status === "batal" : r.status === "selesai") &&
           (!q || r.no_nota.toLowerCase().includes(q.toLowerCase()) || r.customers?.nama.toLowerCase().includes(q.toLowerCase())),
       ),
     [rows, q, tab],
@@ -85,7 +85,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
           onChange={setTab}
           options={[
             { value: "semua", label: "Semua" },
-            { value: "belum_lunas", label: "Belum Lunas" },
+            { value: "selesai", label: "Selesai" },
             { value: "batal", label: "Batal" },
           ]}
         />

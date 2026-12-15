@@ -26,7 +26,6 @@ type Receipt = {
   voucher: string | null;
   items: { nama: string; label: string | null; qty: number; harga: number; diskon: number; total: number; catatan: string | null }[];
   payments: { metode: string; jumlah: number; diterima: number | null; kembalian: number; jenis: string; referensi: string | null; created_at: string }[];
-  pesanan: { estimasi_ambil: string | null; status: string } | null;
   toko: { nama: string; alamat: string | null; whatsapp: string | null; instagram: string | null; logo_url: string | null; footer: string | null; ukuran_kertas: "58" | "80" };
 };
 
@@ -139,18 +138,8 @@ export default async function StrukPage({
           {pelunasan.map((p, i) => (
             <PaymentRow key={`l${i}`} p={p} withDate />
           ))}
-          <dt className="mt-1 font-semibold">Status</dt>
-          <dd className="mt-1 text-right font-semibold">{t.status_bayar === "lunas" ? "LUNAS" : "BELUM LUNAS"}</dd>
-          {Number(t.sisa) > 0 ? (
-            <>
-              <dt className="font-semibold">Sisa tagihan</dt>
-              <dd className="num text-right font-semibold">{rp(t.sisa)}</dd>
-            </>
-          ) : null}
+
         </dl>
-        {r.pesanan?.estimasi_ambil ? (
-          <p className="mt-2 border border-black px-2 py-1 text-center">Kacamata dapat diambil mulai {fmtDate(r.pesanan.estimasi_ambil)}</p>
-        ) : null}
         {r.toko.footer ? (
           <>
             <hr className="my-2 border-dashed border-black" />

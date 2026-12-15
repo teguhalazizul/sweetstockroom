@@ -5,22 +5,22 @@ import Link from "next/link";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { fmtDate, fmtDateTime, normalizeWa, power, rp, todayWIB, waDisplay } from "@/lib/format";
-import { ORDER_STATUS, SUMBER_RESEP, type Customer, type Prescription } from "@/lib/types";
-import { Button, Card, DataState, Dialog, ErrorState, Field, Input, LoadingRows, PayStatusTag, Select, Tag, Textarea, toast, td, tdR, th, thR, Table } from "@/components/ui";
+import { SUMBER_RESEP, type Customer, type Prescription } from "@/lib/types";
+import { Button, Card, DataState, Dialog, ErrorState, Field, Input, LoadingRows, Select, Tag, Textarea, toast, td, tdR, th, thR, Table } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
 import { TransactionDetail } from "@/components/trx/transaction-detail";
+import { KoreksiDialog } from "../../laporan/poin/poin-report";
 
-type Trx = { id: string; no_nota: string; created_at: string; total: number; sisa: number; status: string; status_bayar: string };
-type Ord = { id: string; status: string; estimasi_ambil: string | null; transactions: { no_nota: string } | null };
+type Trx = { id: string; no_nota: string; created_at: string; total: number; status: string };
 
 const RX_KEYS = ["od_sph", "od_cyl", "od_axis", "od_add", "os_sph", "os_cyl", "os_axis", "os_add", "pd"] as const;
 type RxKey = (typeof RX_KEYS)[number];
 
 export function CustomerDetail({ id }: { id: string }) {
   const [c, setC] = useState<Customer | null>(null);
+  const [koreksi, setKoreksi] = useState(false);
   const [trx, setTrx] = useState<Trx[]>([]);
   const [rx, setRx] = useState<Prescription[]>([]);
-  const [orders, setOrders] = useState<Ord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [edit, setEdit] = useState<{ nama: string; wa: string; catatan: string } | null>(null);
@@ -31,20 +31,18 @@ export function CustomerDetail({ id }: { id: string }) {
     setLoading(true);
     setError(null);
     const sb = supabaseBrowser();
-    const [a, b, d, e] = await Promise.all([
+    const [a, b, d] = await Promise.all([
       sb.from("customers").select("*").eq("id", id).maybeSingle(),
-      sb.from("transactions").select("id,no_nota,created_at,total,sisa,status,status_bayar").eq("customer_id", id).order("created_at", { ascending: false }).limit(200),
+      sb.from("transactions").select("id,no_nota,created_at,total,status").eq("customer_id", id).order("created_at", { ascending: false }).limit(200),
       sb.from("prescriptions").select("*").eq("customer_id", id).order("tanggal", { ascending: false }),
-      sb.from("orders").select("id,status,estimasi_ambil,transactions(no_nota)").eq("customer_id", id).order("created_at", { ascending: false }),
     ]);
     setLoading(false);
-    const err = a.error ?? b.error ?? d.error ?? e.error;
+    const err = a.error ?? b.error ?? d.error;
     if (err) return setError(errMsg(err));
     if (!a.data) return setError("Pelanggan tidak ditemukan.");
     setC(a.data as Customer);
     setTrx((b.data ?? []) as Trx[]);
     setRx((d.data ?? []) as Prescription[]);
-    setOrders((e.data ?? []) as unknown as Ord[]);
   }
   useEffect(() => {
     void load();
@@ -56,7 +54,6 @@ export function CustomerDetail({ id }: { id: string }) {
 
   const ok = trx.filter((t) => t.status === "selesai");
   const belanja = ok.reduce((s, t) => s + Number(t.total), 0);
-  const sisa = ok.reduce((s, t) => s + Number(t.sisa), 0);
 
   return (
     <Shell>
@@ -64,6 +61,7 @@ export function CustomerDetail({ id }: { id: string }) {
         <Link href="/dashboard/pelanggan" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hover:bg-line/60">
           Semua pelanggan
         </Link>
+        <Button onClick={() => setKoreksi(true)}>Koreksi poin</Button>
         <Button onClick={() => setEdit({ nama: c.nama, wa: c.whatsapp ? `0${c.whatsapp.slice(2)}` : "", catatan: c.catatan ?? "" })}>Ubah data</Button>
       </PageHead>
 
@@ -71,16 +69,18 @@ export function CustomerDetail({ id }: { id: string }) {
         {[
           ["Transaksi", String(ok.length)],
           ["Total belanja", rp(belanja)],
-          ["Sisa tagihan", rp(sisa)],
+          ["Saldo poin", String((c as { poin?: number }).poin ?? 0)],
         ].map(([k, v]) => (
           <div key={k} className="bg-panel px-4 py-3">
             <dt className="text-xs text-muted">{k}</dt>
-            <dd className={`num text-lg font-semibold ${k === "Sisa tagihan" && sisa > 0 ? "text-warn" : ""}`}>{v}</dd>
+            <dd className="num text-lg font-semibold">{v}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <KoreksiDialog target={koreksi ? { id: c.id, nama: c.nama, saldo: (c as { poin?: number }).poin ?? 0 } : null} onClose={() => setKoreksi(false)} onDone={load} />
+
+      <div className="grid gap-4">
         <Card title="Resep" action={<Button className="min-h-10" onClick={() => setRxEdit({ tanggal: todayWIB(), sumber: "toko" })}>Tambah resep</Button>}>
           {rx.length === 0 ? (
             <p className="text-sm text-muted">Belum ada resep tersimpan.</p>
@@ -103,22 +103,6 @@ export function CustomerDetail({ id }: { id: string }) {
             </ul>
           )}
         </Card>
-
-        <Card title="Pesanan kacamata">
-          {orders.length === 0 ? (
-            <p className="text-sm text-muted">Belum ada pesanan.</p>
-          ) : (
-            <ul className="divide-y divide-line text-sm">
-              {orders.map((o) => (
-                <li key={o.id} className="flex items-center justify-between gap-2 py-2">
-                  <span className="num">{o.transactions?.no_nota}</span>
-                  <span className="text-muted">Ambil {o.estimasi_ambil ? fmtDate(o.estimasi_ambil) : "-"}</span>
-                  <Tag tone={o.status === "siap" ? "ok" : o.status === "batal" ? "bad" : o.status === "selesai" ? "neutral" : "warn"}>{ORDER_STATUS[o.status]}</Tag>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
       </div>
 
       <h2 className="mb-2 mt-6 text-base font-semibold">Riwayat transaksi</h2>
@@ -129,7 +113,6 @@ export function CustomerDetail({ id }: { id: string }) {
               <th className={th}>No. Nota</th>
               <th className={th}>Waktu</th>
               <th className={thR}>Total</th>
-              <th className={thR}>Sisa</th>
               <th className={th}>Status</th>
             </tr>
           </thead>
@@ -143,9 +126,8 @@ export function CustomerDetail({ id }: { id: string }) {
                 </td>
                 <td className={td}>{fmtDateTime(t.created_at)}</td>
                 <td className={tdR}>{rp(t.total)}</td>
-                <td className={tdR}>{Number(t.sisa) > 0 && t.status === "selesai" ? rp(t.sisa) : "-"}</td>
                 <td className={td}>
-                  <PayStatusTag status={t.status_bayar} trxStatus={t.status} />
+                  {t.status === "batal" ? <Tag tone="bad">Batal</Tag> : <Tag tone="ok">Selesai</Tag>}
                 </td>
               </tr>
             ))}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ShoppingCart, ReceiptText, Glasses, LayoutDashboard, LogOut } from "lucide-react";
+import { ShoppingCart, ReceiptText, LayoutDashboard, LogOut } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { cx } from "@/components/ui";
 import { usePosData } from "@/lib/pos-data";
@@ -11,15 +11,16 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { fmtTime } from "@/lib/format";
 import { ShiftDialogs } from "@/components/pos/shift-dialogs";
 import type { Role } from "@/lib/types";
+import { useCan } from "@/components/access";
 
 const NAV = [
   { href: "/kasir", label: "Kasir", icon: ShoppingCart },
   { href: "/kasir/riwayat", label: "Riwayat", icon: ReceiptText },
-  { href: "/kasir/pesanan", label: "Pesanan", icon: Glasses },
 ];
 
 export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
   const path = usePathname();
+  const canRiwayat = useCan("kasir.riwayat");
   const { settings, shift, shiftLoaded, loadedAt, load } = usePosData();
   const [shiftOpen, setShiftOpen] = useState<"buka" | "tutup" | null>(null);
 
@@ -44,7 +45,7 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
           <Logo height={26} />
         </Link>
         <nav aria-label="Menu kasir" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
-          {NAV.map((n) => {
+          {NAV.filter((n) => canRiwayat || n.href !== "/kasir/riwayat").map((n) => {
             const active = n.href === "/kasir" ? path === "/kasir" : path.startsWith(n.href);
             return (
               <Link

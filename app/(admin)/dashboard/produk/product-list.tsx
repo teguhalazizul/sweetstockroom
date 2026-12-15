@@ -10,6 +10,7 @@ import {
   ChevronsUpDown,
   Download,
   Plus,
+  QrCode,
   Search,
   Star,
   Upload,
@@ -22,6 +23,7 @@ import type { Brand, Category, Product } from "@/lib/types";
 import { DataState, cx, toast } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
 import { StAvatar, StPagination, StPill, StSelect, stBtnOutline as btnOutline, stBtnPrimary as btnPrimary, stField as field } from "@/components/dash/st";
+import { useCan } from "@/components/access";
 
 const SELECT =
   "id,nama,category_id,brand_id,foto_url,tipe,lacak_stok,favorit,diskon_tipe,diskon_nilai,aktif,lensa_indeks,lensa_jenis,letak_rak,keterangan,categories(nama),brands(nama),product_variants(id,product_id,warna,ukuran,sku,barcode,kode_lama,sph,cyl,is_rx,harga_jual,stok,stok_min,aktif,variant_costs(harga_beli))";
@@ -199,7 +201,10 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
   }
 
   /** Ekspor data yang sedang tampil (sesuai filter) ke .xlsx dengan kolom template import */
+  const canExport = useCan("data.ekspor");
+  const canKelola = useCan("produk.kelola");
   async function exportData() {
+    if (!canExport) return;
     try {
       const XLSX = await import("xlsx");
       const { TEMPLATE_HEADER } = await import("@/lib/kasirpintar");
@@ -291,18 +296,22 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
       <section aria-label="Aksi dan filter" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:flex-wrap">
-            <Link href="/dashboard/produk/baru" className={cx(btnPrimary, "col-span-2 sm:col-span-1")}>
+            <Link href="/dashboard/produk/baru" hidden={!canKelola} className={cx(btnPrimary, "col-span-2 sm:col-span-1")}>
               <Plus className="size-4" aria-hidden="true" />
               Tambah Produk
             </Link>
-            <Link href="/dashboard/produk/import" className={btnOutline}>
+            <Link href="/dashboard/produk/import" hidden={!canKelola} className={btnOutline}>
               <Upload className="size-4" aria-hidden="true" />
               Import Data
             </Link>
-            <button type="button" onClick={exportData} disabled={loading || !filtered.length} className={btnOutline}>
+            <button type="button" hidden={!canExport} onClick={exportData} disabled={loading || !filtered.length} className={btnOutline}>
               <Download className="size-4" aria-hidden="true" />
               Export Data
             </button>
+            <Link href="/dashboard/produk/label" className={btnOutline}>
+              <QrCode className="size-4" aria-hidden="true" />
+              Cetak Label
+            </Link>
           </div>
           <label className="relative block w-full lg:w-80">
             <span className="sr-only">Cari semua kolom barang</span>
@@ -370,7 +379,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
         emptyTitle={rows.length ? "Tidak ada barang yang cocok" : "Belum ada barang atau jasa"}
         emptyText={rows.length ? "Ubah filter atau kata kunci." : "Tambahkan produk satu per satu atau import dari file Excel/CSV."}
         emptyAction={
-          rows.length ? undefined : (
+          rows.length || !canKelola ? undefined : (
             <Link href="/dashboard/produk/import" className={btnPrimary}>
               Import Data
             </Link>
@@ -384,16 +393,20 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
               <p className="mr-auto text-sm font-medium text-heading">
                 <span className="num">{picked.size}</span> produk dipilih
               </p>
-              <button type="button" disabled={busy} onClick={() => bulk({ aktif: true }, "diaktifkan")} className={btnOutline}>
+              <Link href={`/dashboard/produk/label?p=${[...picked].join(",")}`} className={btnOutline}>
+                <QrCode className="size-4" aria-hidden="true" />
+                Cetak Label
+              </Link>
+              <button type="button" hidden={!canKelola} disabled={busy} onClick={() => bulk({ aktif: true }, "diaktifkan")} className={btnOutline}>
                 Aktifkan
               </button>
-              <button type="button" disabled={busy} onClick={() => bulk({ aktif: false }, "dinonaktifkan")} className={btnOutline}>
+              <button type="button" hidden={!canKelola} disabled={busy} onClick={() => bulk({ aktif: false }, "dinonaktifkan")} className={btnOutline}>
                 Nonaktifkan
               </button>
-              <button type="button" disabled={busy} onClick={() => bulk({ favorit: true }, "ditandai favorit")} className={btnOutline}>
+              <button type="button" hidden={!canKelola} disabled={busy} onClick={() => bulk({ favorit: true }, "ditandai favorit")} className={btnOutline}>
                 Jadikan Favorit
               </button>
-              <button type="button" disabled={busy} onClick={() => bulk({ favorit: false }, "dihapus dari favorit")} className={btnOutline}>
+              <button type="button" hidden={!canKelola} disabled={busy} onClick={() => bulk({ favorit: false }, "dihapus dari favorit")} className={btnOutline}>
                 Hapus Favorit
               </button>
               <button

@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "./supabase/server";
-import type { Profile, Role } from "./types";
+import type { Access, Profile, Role } from "./types";
 
 /** Profil user yang login dan aktif, atau null */
 export async function getProfile(): Promise<Profile | null> {
@@ -9,8 +9,17 @@ export async function getProfile(): Promise<Profile | null> {
   const { data: claims } = await supabase.auth.getClaims();
   const uid = claims?.claims?.sub;
   if (!uid) return null;
-  const { data } = await supabase.from("profiles").select("id,nama,email,role,aktif").eq("id", uid).maybeSingle();
+  const { data } = await supabase.from("profiles").select("id,nama,email,role,aktif,access_role_id").eq("id", uid).maybeSingle();
   return (data as Profile | null) ?? null;
+}
+
+/** Hak akses menu & aksi user dari perannya. Owner dan user tanpa peran: semua. */
+export async function getAccess(profile: Profile): Promise<Access> {
+  if (profile.role === "owner" || !profile.access_role_id) return { peran: null, menus: null, aksi: null };
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from("access_roles").select("nama,menus,aksi").eq("id", profile.access_role_id).maybeSingle();
+  if (!data) return { peran: null, menus: null, aksi: null };
+  return { peran: data.nama as string, menus: (data.menus as string[]) ?? [], aksi: (data.aksi as string[]) ?? [] };
 }
 
 export function homeFor(role: Role) {

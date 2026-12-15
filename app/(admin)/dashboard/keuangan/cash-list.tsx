@@ -9,6 +9,7 @@ import { Button, DataState, Dialog, MoneyInput, Segmented, cx, toast } from "@/c
 import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page-head";
 import { StPagination, StPill, stBtnOutline, stBtnPrimary, stDataTd, stDataTh, stField, stRowBtn } from "@/components/dash/st";
 import { usePayMethods } from "../pembelian/purchase-form";
+import { useCan } from "@/components/access";
 
 type Jenis = "masuk" | "keluar";
 type Entry = { id: string; tanggal: string; jenis: Jenis; kategori: string; nominal: number; metode: string; catatan: string | null };
@@ -66,7 +67,9 @@ export function CashList() {
   const masuk = rows.filter((r) => r.jenis === "masuk").reduce((s, r) => s + Number(r.nominal), 0);
   const keluar = rows.filter((r) => r.jenis === "keluar").reduce((s, r) => s + Number(r.nominal), 0);
 
+  const canExport = useCan("data.ekspor");
   async function exportData() {
+    if (!canExport) return;
     const XLSX = await import("xlsx");
     const head = ["Tanggal", "Jenis", "Kategori", "Nominal", "Metode", "Catatan"];
     const body = filtered.map((r) => [r.tanggal, r.jenis === "masuk" ? "Pemasukan" : "Pengeluaran", r.kategori, Number(r.nominal), r.metode, r.catatan ?? ""]);
@@ -107,7 +110,7 @@ export function CashList() {
               <Plus className="size-4" aria-hidden="true" />
               Catat Pemasukan
             </button>
-            <button type="button" onClick={exportData} disabled={!filtered.length} className={stBtnOutline}>
+            <button type="button" hidden={!canExport} onClick={exportData} disabled={!filtered.length} className={stBtnOutline}>
               <Download className="size-4" aria-hidden="true" />
               Export Excel
             </button>

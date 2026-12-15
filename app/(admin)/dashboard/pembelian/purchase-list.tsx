@@ -10,6 +10,7 @@ import { DataState, cx } from "@/components/ui";
 import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page-head";
 import { StPagination, StPill, StSelect, stBtnOutline, stBtnPrimary, stDataTd, stDataTh, stField, stRowBtn } from "@/components/dash/st";
 import { PurchaseDetail } from "./purchase-detail";
+import { useCan } from "@/components/access";
 
 export type PurchaseRow = {
   id: string;
@@ -85,7 +86,9 @@ export function PurchaseList({ initialFilter, openId }: { initialFilter: string;
   const aktif = filtered.filter((r) => r.status === "selesai");
   const tot = (f: (r: PurchaseRow) => number) => aktif.reduce((s, r) => s + Number(f(r)), 0);
 
+  const canExport = useCan("data.ekspor");
   async function exportData() {
+    if (!canExport) return;
     const XLSX = await import("xlsx");
     const head = ["No. Pembelian", "Tanggal", "Supplier", "No. Faktur", "Total", "Dibayar", "Sisa", "Status", "Jatuh Tempo"];
     const body = filtered.map((r) => [
@@ -130,7 +133,7 @@ export function PurchaseList({ initialFilter, openId }: { initialFilter: string;
               <Plus className="size-4" aria-hidden="true" />
               Tambah Pembelian
             </Link>
-            <button type="button" onClick={exportData} disabled={!filtered.length} className={stBtnOutline}>
+            <button type="button" hidden={!canExport} onClick={exportData} disabled={!filtered.length} className={stBtnOutline}>
               <Download className="size-4" aria-hidden="true" />
               Export Excel
             </button>

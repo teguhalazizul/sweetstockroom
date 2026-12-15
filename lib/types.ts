@@ -7,7 +7,11 @@ export type Profile = {
   role: Role;
   aktif: boolean;
   pin_hash?: string | null;
+  access_role_id?: string | null;
 };
+
+/** Hak akses user. null = boleh semua (Owner, atau user tanpa peran khusus). */
+export type Access = { peran: string | null; menus: string[] | null; aksi: string[] | null };
 
 export type StoreSettings = {
   id: number;
@@ -20,6 +24,11 @@ export type StoreSettings = {
   ukuran_kertas: "58" | "80";
   batas_diskon: number;
   shift_aktif: boolean;
+  poin_aktif: boolean;
+  /** Tiap belanja Rp X dapat 1 poin (0 = tidak dipakai) */
+  poin_per_belanja: number;
+  /** 1 poin bernilai Rp X saat ditukar */
+  poin_nilai: number;
 };
 
 export type PaymentMethod = {
@@ -66,6 +75,7 @@ export type Product = {
   favorit: boolean;
   diskon_tipe: "persen" | "rupiah" | null;
   diskon_nilai: number;
+  poin?: number;
   letak_rak: string | null;
   keterangan: string | null;
   lensa_indeks: string | null;
@@ -76,7 +86,7 @@ export type Product = {
   product_variants?: Variant[];
 };
 
-export type Customer = { id: string; nama: string; whatsapp: string | null; catatan: string | null };
+export type Customer = { id: string; nama: string; whatsapp: string | null; catatan: string | null; poin?: number };
 
 export type Prescription = {
   id: string;

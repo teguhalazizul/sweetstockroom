@@ -18,11 +18,12 @@ const SECTIONS = [
   { value: "toko", label: "Toko Fisik", crumbs: ["Pengaturan", "Toko"] },
   { value: "struk", label: "Struk", crumbs: ["Pengaturan", "Toko"] },
   { value: "sistem", label: "Sistem", crumbs: ["Pengaturan", "Toko"] },
+  { value: "poin", label: "Poin Pelanggan", crumbs: ["Pengaturan", "Toko"] },
   { value: "metode", label: "Metode Pembayaran", crumbs: ["Pengaturan", "Pembayaran"] },
   { value: "diskon", label: "Batas Diskon", crumbs: ["Pengaturan", "Pembayaran"] },
-  // Voucher dibuka dari Database > Diskon, Pajak, & Biaya > Diskon
-  { value: "voucher", label: "Diskon", crumbs: ["Database", "Diskon, Pajak, & Biaya"] },
-  { value: "shift", label: "Shift Kasir", crumbs: ["Pengaturan", "Manajemen Staff"] },
+  // Voucher dibuka dari Database > Diskon
+  { value: "voucher", label: "Diskon", crumbs: ["Database"] },
+  { value: "shift", label: "Shift Kasir", crumbs: ["Pengaturan", "Manajemen User"] },
 ] as const;
 type Tab = (typeof SECTIONS)[number]["value"];
 /** Tautan lama: ?tab=kasir dulu berisi batas diskon, shift, dan PIN */
@@ -67,6 +68,8 @@ export function Settings({ initialTab }: { initialTab: string }) {
         <ReceiptTab s={s} onSaved={setS} />
       ) : tab === "diskon" ? (
         <DiscountTab s={s} onSaved={setS} />
+      ) : tab === "poin" ? (
+        <PointsTab s={s} onSaved={setS} />
       ) : (
         <ShiftTab s={s} onSaved={setS} />
       )}
@@ -252,6 +255,60 @@ function DiscountTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSetti
             <Button onClick={saveBatas} loading={busy}>Simpan</Button>
           </div>
         </Field>
+      </div>
+    </Card>
+  );
+}
+
+function PointsTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings) => void }) {
+  const [aktif, setAktif] = useState(s.poin_aktif);
+  const [per, setPer] = useState(Number(s.poin_per_belanja));
+  const [nilai, setNilai] = useState(Number(s.poin_nilai));
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    if (nilai <= 0) return toast.bad("Nilai 1 poin harus lebih dari Rp0.");
+    setBusy(true);
+    try {
+      onSaved(await saveSettings({ poin_aktif: aktif, poin_per_belanja: Math.max(0, per), poin_nilai: nilai }));
+      toast.ok("Pengaturan poin disimpan.");
+    } catch (err) {
+      toast.bad(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title="Poin pelanggan" className="max-w-2xl">
+      <div className="flex flex-col gap-5">
+        <Toggle
+          checked={aktif}
+          onChange={setAktif}
+          label="Aktifkan poin"
+          description="Pelanggan terdaftar mengumpulkan poin dari belanja dan bisa menukarnya sebagai potongan di kasir."
+        />
+        <Field label="Poin dari nilai belanja" htmlFor="p-per" hint={per > 0 ? `Tiap belanja ${rp(per)} dapat 1 poin. Belanja ${rp(per * 10)} dapat 10 poin.` : "Isi 0 bila poin hanya dari barang berpoin."}>
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-muted">Tiap belanja</span>
+            <MoneyInput id="p-per" value={per} onChange={setPer} className="w-40" />
+            <span className="text-muted">= 1 poin</span>
+          </div>
+        </Field>
+        <Field label="Nilai tukar poin" htmlFor="p-nilai" hint={`100 poin = potongan ${rp(nilai * 100)}.`}>
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-muted">1 poin =</span>
+            <MoneyInput id="p-nilai" value={nilai} onChange={setNilai} className="w-40" />
+          </div>
+        </Field>
+        <p className="text-sm text-muted">
+          Barang tertentu bisa diberi poin tambahan per unit lewat kolom <strong className="font-medium text-heading">Poin per unit</strong> di form barang. Poin dihitung dari total setelah diskon.
+        </p>
+        <div>
+          <Button variant="primary" onClick={save} loading={busy}>
+            Simpan
+          </Button>
+        </div>
       </div>
     </Card>
   );

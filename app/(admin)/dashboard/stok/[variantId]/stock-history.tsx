@@ -9,6 +9,7 @@ import { addDays, rp, todayWIB, variantLabel, wibRange } from "@/lib/format";
 import { DataState, cx, toast } from "@/components/ui";
 import { Shell } from "@/components/dash/page-head";
 import { StPagination, StSortTh, stBtnPrimary, stDataTd, stField, type SortState } from "@/components/dash/st";
+import { useCan } from "@/components/access";
 
 type Move = {
   id: string;
@@ -129,7 +130,9 @@ export function StockHistory({ variantId }: { variantId: string }) {
   const current = Math.min(page, pages);
   const shown = filtered.slice((current - 1) * size, current * size);
 
+  const canExport = useCan("data.ekspor");
   async function downloadExcel() {
+    if (!canExport) return;
     if (!head) return;
     try {
       const XLSX = await import("xlsx");
@@ -207,7 +210,7 @@ export function StockHistory({ variantId }: { variantId: string }) {
                 <input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className="min-h-10 w-full min-w-0 bg-transparent text-sm text-heading focus:outline-none" />
               </label>
             </fieldset>
-            <button type="button" onClick={downloadExcel} disabled={loading || !filtered.length} className={stBtnPrimary}>
+            <button type="button" hidden={!canExport} onClick={downloadExcel} disabled={loading || !filtered.length} className={stBtnPrimary}>
               <Download className="size-4" aria-hidden="true" />
               Download Excel
             </button>

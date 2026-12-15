@@ -58,9 +58,9 @@ export function StPill({ tone = "neutral", children }: { tone?: PillTone; childr
   );
 }
 
-export function StPayStatus({ status, trxStatus }: { status: string; trxStatus?: string }) {
-  if (trxStatus === "batal") return <StPill tone="bad">Batal</StPill>;
-  return status === "lunas" ? <StPill tone="ok">Lunas</StPill> : <StPill tone="warn">Belum Lunas</StPill>;
+/** Status transaksi penjualan: Selesai atau Batal (tidak ada lagi belum lunas). */
+export function StPayStatus({ trxStatus }: { status?: string; trxStatus?: string }) {
+  return trxStatus === "batal" ? <StPill tone="bad">Batal</StPill> : <StPill tone="ok">Selesai</StPill>;
 }
 
 /** Pilihan periode berbentuk chip (Stitch), dengan input tanggal untuk "Pilih tanggal". */

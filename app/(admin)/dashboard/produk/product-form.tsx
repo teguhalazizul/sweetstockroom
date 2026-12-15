@@ -25,6 +25,7 @@ import {
   toast,
 } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
+import { useCan } from "@/components/access";
 
 type Row = {
   key: string;
@@ -58,6 +59,7 @@ type Form = {
   aktif: boolean;
   diskon_tipe: "" | "persen" | "rupiah";
   diskon_nilai: number;
+  poin: number;
   letak_rak: string;
   keterangan: string;
   lensa_indeks: string;
@@ -77,6 +79,7 @@ const emptyForm: Form = {
   aktif: true,
   diskon_tipe: "",
   diskon_nilai: 0,
+  poin: 0,
   letak_rak: "",
   keterangan: "",
   lensa_indeks: "",
@@ -118,6 +121,7 @@ const cellInput = "min-h-10 text-sm";
 
 export function ProductForm({ id }: { id: string | null }) {
   const router = useRouter();
+  const canKelola = useCan("produk.kelola");
   const [form, setForm] = useState<Form>(emptyForm);
   const [rows, setRows] = useState<Row[]>([newRow()]);
   const [cats, setCats] = useState<Category[]>([]);
@@ -169,6 +173,7 @@ export function ProductForm({ id }: { id: string | null }) {
         aktif: p.aktif,
         diskon_tipe: p.diskon_tipe ?? "",
         diskon_nilai: Number(p.diskon_nilai),
+        poin: Number((p as Product & { poin?: number }).poin ?? 0),
         letak_rak: p.letak_rak ?? "",
         keterangan: p.keterangan ?? "",
         lensa_indeks: p.lensa_indeks ?? "",
@@ -268,6 +273,7 @@ export function ProductForm({ id }: { id: string | null }) {
         aktif: form.aktif,
         diskon_tipe: form.diskon_tipe && form.diskon_nilai > 0 ? form.diskon_tipe : null,
         diskon_nilai: form.diskon_tipe ? form.diskon_nilai : 0,
+        poin: Math.max(0, Math.round(form.poin || 0)),
         letak_rak: form.letak_rak.trim() || null,
         keterangan: form.keterangan.trim() || null,
         lensa_indeks: isLens ? form.lensa_indeks.trim() || null : null,
@@ -338,10 +344,15 @@ export function ProductForm({ id }: { id: string | null }) {
         <Link href="/dashboard/produk" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hover:bg-line/60">
           Batal
         </Link>
-        <Button variant="primary" onClick={save} loading={saving}>
+        <Button variant="primary" onClick={save} loading={saving} disabled={!canKelola}>
           Simpan produk
         </Button>
       </PageHead>
+      {!canKelola ? (
+        <p role="status" className="mb-4 rounded-[var(--radius-ui)] bg-warn-bg px-4 py-3 text-sm text-warn">
+          Peran Anda hanya bisa melihat data barang. Perubahan tidak bisa disimpan.
+        </p>
+      ) : null}
 
       {errList.length ? (
         <div role="alert" className="mb-4 rounded-[var(--radius-ui)] bg-bad-bg px-4 py-3 text-sm text-bad">
@@ -463,6 +474,9 @@ export function ProductForm({ id }: { id: string | null }) {
                     <MoneyInput value={form.diskon_nilai} onChange={(n) => set("diskon_nilai", n)} aria-label="Nilai diskon rupiah" />
                   ) : null}
                 </div>
+              </Field>
+              <Field label="Poin per unit" htmlFor="poin" hint="Barang berpoin: pelanggan terdaftar dapat poin tambahan setiap membeli 1 unit. Isi 0 bila tidak ada.">
+                <Input id="poin" type="number" min={0} value={form.poin || ""} placeholder="0" onChange={(e) => set("poin", Number(e.target.value))} className="num w-32" />
               </Field>
             </div>
           </Card>
@@ -588,7 +602,7 @@ export function ProductForm({ id }: { id: string | null }) {
       </Card>
 
       <div className="mt-4 flex justify-end gap-2">
-        <Button variant="primary" onClick={save} loading={saving}>
+        <Button variant="primary" onClick={save} loading={saving} disabled={!canKelola}>
           Simpan produk
         </Button>
       </div>

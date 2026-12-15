@@ -7,8 +7,8 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { rp, fmtDateTime, fmtDate, waDisplay } from "@/lib/format";
 import { printReceipt, receiptUrl, waShareUrl } from "@/lib/print";
-import { ORDER_STATUS } from "@/lib/types";
 import { Button, Dialog, Field, Textarea, DataState, PayStatusTag, Tag, toast } from "@/components/ui";
+import { useCan } from "@/components/access";
 
 type Detail = {
   id: string;
@@ -28,15 +28,15 @@ type Detail = {
   dibatalkan_at: string | null;
   struk_token: string;
   customers: { id: string; nama: string; whatsapp: string | null } | null;
+  nama_pelanggan: string | null;
   kasir: { nama: string } | null;
   pembatal: { nama: string } | null;
   transaction_items: { id: string; nama_produk: string; label_varian: string | null; sku: string | null; qty: number; harga_jual: number; diskon_item: number; diskon_alokasi: number; total: number; catatan: string | null }[];
   payments: { id: string; metode: string; jumlah: number; diterima: number | null; kembalian: number; referensi: string | null; jenis: string; created_at: string }[];
-  orders: { id: string; status: string; estimasi_ambil: string | null } | null;
 };
 
 const SELECT =
-  "id,no_nota,created_at,subtotal,diskon_item,diskon_transaksi,diskon_voucher,total,dibayar,sisa,status,status_bayar,catatan,alasan_batal,dibatalkan_at,struk_token,customers(id,nama,whatsapp),kasir:profiles!transactions_kasir_id_fkey(nama),pembatal:profiles!transactions_dibatalkan_oleh_fkey(nama),transaction_items(id,nama_produk,label_varian,sku,qty,harga_jual,diskon_item,diskon_alokasi,total,catatan),payments(id,metode,jumlah,diterima,kembalian,referensi,jenis,created_at),orders(id,status,estimasi_ambil)";
+  "id,no_nota,created_at,subtotal,diskon_item,diskon_transaksi,diskon_voucher,total,dibayar,sisa,status,status_bayar,catatan,alasan_batal,dibatalkan_at,struk_token,nama_pelanggan,customers(id,nama,whatsapp),kasir:profiles!transactions_kasir_id_fkey(nama),pembatal:profiles!transactions_dibatalkan_oleh_fkey(nama),transaction_items(id,nama_produk,label_varian,sku,qty,harga_jual,diskon_item,diskon_alokasi,total,catatan),payments(id,metode,jumlah,diterima,kembalian,referensi,jenis,created_at)";
 
 export function TransactionDetail({
   id,
@@ -49,6 +49,8 @@ export function TransactionDetail({
   canCancel: boolean;
   onChanged?: () => void;
 }) {
+  const canBatal = useCan("transaksi.batal");
+  canCancel = canCancel && canBatal;
   const [d, setD] = useState<Detail | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -97,7 +99,6 @@ export function TransactionDetail({
             <div className="flex flex-col gap-4 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <PayStatusTag status={d.status_bayar} trxStatus={d.status} />
-                {d.orders ? <Tag>Pesanan: {ORDER_STATUS[d.orders.status]}</Tag> : null}
               </div>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                 <dt className="text-muted">Tanggal</dt>
@@ -105,13 +106,7 @@ export function TransactionDetail({
                 <dt className="text-muted">Kasir</dt>
                 <dd>{d.kasir?.nama ?? "-"}</dd>
                 <dt className="text-muted">Pelanggan</dt>
-                <dd>{d.customers ? `${d.customers.nama} (${waDisplay(d.customers.whatsapp)})` : "Umum"}</dd>
-                {d.orders?.estimasi_ambil ? (
-                  <>
-                    <dt className="text-muted">Estimasi ambil</dt>
-                    <dd>{fmtDate(d.orders.estimasi_ambil)}</dd>
-                  </>
-                ) : null}
+                <dd>{d.customers ? `${d.customers.nama} (${waDisplay(d.customers.whatsapp)})` : d.nama_pelanggan ? `${d.nama_pelanggan} (tidak disimpan)` : "Umum"}</dd>
                 {d.catatan ? (
                   <>
                     <dt className="text-muted">Catatan</dt>
@@ -161,8 +156,6 @@ export function TransactionDetail({
                 <dd className="num text-right font-semibold">{rp(d.total)}</dd>
                 <dt className="text-muted">Dibayar</dt>
                 <dd className="num text-right">{rp(d.dibayar)}</dd>
-                <dt className="text-muted">Sisa</dt>
-                <dd className={`num text-right ${Number(d.sisa) > 0 ? "font-semibold text-warn" : ""}`}>{rp(d.sisa)}</dd>
               </dl>
 
               <div>

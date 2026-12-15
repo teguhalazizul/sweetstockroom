@@ -102,13 +102,33 @@ export function searchCatalog(products: CatalogProduct[], query: string) {
 }
 
 /** Pencocokan persis untuk scanner barcode (Enter) */
+/** Pemisah isi label scan: "Nama Produk;KODE" */
+export const SCAN_SEP = ";";
+
+/** Isi QR di label barang: nama lalu kode unik (SKU), dipisah ";" */
+export function scanPayload(nama: string, sku: string) {
+  return `${nama.split(SCAN_SEP).join(" ").trim()}${SCAN_SEP}${sku}`;
+}
+
+/**
+ * Cari varian dari hasil scan atau ketikan kode.
+ * Mendukung kode tunggal (SKU, barcode, kode lama, ID varian) dan format label "Nama;KODE":
+ * tiap bagian dicoba dari belakang, karena kode unik ada di akhir.
+ */
 export function exactMatch(products: CatalogProduct[], code: string) {
-  const c = code.trim().toUpperCase();
-  if (!c) return null;
-  for (const p of products) {
-    for (const v of p.variants) {
-      if (v.sku === c || (v.barcode && v.barcode.toUpperCase() === c) || (v.kode_lama && v.kode_lama.toUpperCase() === c)) {
-        return { product: p, variant: v };
+  const parts = code
+    .split(SCAN_SEP)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .reverse();
+  for (const part of parts) {
+    const c = part.toUpperCase();
+    const low = part.toLowerCase();
+    for (const p of products) {
+      for (const v of p.variants) {
+        if (v.sku === c || v.id === low || (v.barcode && v.barcode.toUpperCase() === c) || (v.kode_lama && v.kode_lama.toUpperCase() === c)) {
+          return { product: p, variant: v };
+        }
       }
     }
   }

@@ -3,180 +3,13 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
-import {
-  LayoutGrid,
-  Database,
-  Glasses,
-  BarChart3,
-  Store,
-  Settings,
-  Monitor,
-  LogOut,
-  Menu,
-  X,
-  ChevronDown,
-  type LucideIcon,
-} from "lucide-react";
+import { Glasses, Monitor, LogOut, Menu, X, ChevronDown } from "lucide-react";
 import { cx } from "@/components/ui";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import type { Role } from "@/lib/types";
-
-/**
- * Struktur menu mengikuti menu Database di Kasir Pintar.
- * Item `soon` belum punya halaman: tampil dengan label "Segera" dan tidak bisa diklik (bukan link mati).
- */
-type Leaf = { label: string; href?: string; icon?: LucideIcon; soon?: boolean };
-type Group = { label: string; icon?: LucideIcon; children: Item[] };
-type Item = Leaf | Group;
-
-const MENU: Item[] = [
-  { label: "Beranda", href: "/dashboard", icon: LayoutGrid },
-  {
-    label: "Database",
-    icon: Database,
-    children: [
-      { label: "Barang atau Jasa", href: "/dashboard/produk" },
-      { label: "Manajemen Stok", href: "/dashboard/stok" },
-      { label: "Kategori", href: "/dashboard/produk/kategori" },
-      {
-        label: "Pelanggan & Supplier",
-        children: [
-          { label: "Pelanggan", href: "/dashboard/pelanggan" },
-          { label: "Tipe Pelanggan", soon: true },
-          { label: "Supplier", href: "/dashboard/supplier" },
-        ],
-      },
-      {
-        label: "Diskon, Pajak, & Biaya",
-        children: [
-          { label: "Diskon", href: "/dashboard/pengaturan?tab=voucher" },
-          { label: "Pajak", soon: true },
-          { label: "Modul Biaya", soon: true },
-        ],
-      },
-      { label: "Stok Opname", href: "/dashboard/stok-opname" },
-      { label: "Pembelian", href: "/dashboard/pembelian" },
-      { label: "Keuangan", href: "/dashboard/keuangan" },
-    ],
-  },
-  { label: "Pesanan Kacamata", href: "/dashboard/pesanan", icon: Glasses },
-  {
-    label: "Laporan",
-    icon: BarChart3,
-    children: [
-      { label: "Laba Rugi", href: "/dashboard/laporan/laba-rugi" },
-      {
-        label: "Penjualan",
-        children: [
-          { label: "Harian", href: "/dashboard/laporan?tab=penjualan" },
-          { label: "Data Transaksi", href: "/dashboard/laporan?tab=transaksi" },
-          { label: "Per Barang", href: "/dashboard/laporan?tab=produk" },
-          { label: "Per Kategori", href: "/dashboard/laporan?tab=kategori" },
-          { label: "Per Kasir", href: "/dashboard/laporan?tab=kasir" },
-          { label: "Per Metode Bayar", href: "/dashboard/laporan?tab=metode" },
-        ],
-      },
-      { label: "Pembelian", href: "/dashboard/laporan/pembelian" },
-      {
-        label: "Poin",
-        children: [
-          { label: "Per Pelanggan", href: "/dashboard/laporan/poin/pelanggan" },
-          { label: "Penukaran Barang Berpoin", href: "/dashboard/laporan/poin/penukaran" },
-          { label: "Penjualan Barang Berpoin", href: "/dashboard/laporan/poin/penjualan" },
-        ],
-      },
-      {
-        label: "Hutang & Piutang",
-        children: [
-          { label: "Piutang Pelanggan", href: "/dashboard/laporan?tab=piutang" },
-          { label: "Hutang Supplier", href: "/dashboard/laporan?tab=hutang" },
-        ],
-      },
-      { label: "Shift Kasir", href: "/dashboard/laporan?tab=shift" },
-      { label: "Biaya", soon: true },
-      { label: "Pajak", soon: true },
-    ],
-  },
-  {
-    label: "Cabang",
-    icon: Store,
-    children: [
-      { label: "Ringkasan Cabang", href: "/dashboard/cabang" },
-      { label: "Barang per Cabang", href: "/dashboard/cabang/barang" },
-      { label: "Transfer Barang", href: "/dashboard/cabang/transfer" },
-      { label: "Laporan Transfer", href: "/dashboard/cabang/laporan-transfer" },
-      { label: "Pengaturan Cabang", href: "/dashboard/cabang/pengaturan" },
-    ],
-  },
-  {
-    label: "Pengaturan",
-    icon: Settings,
-    children: [
-      { label: "Profil", href: "/dashboard/pengaturan?tab=profil" },
-      {
-        label: "Toko",
-        children: [
-          { label: "Toko Fisik", href: "/dashboard/pengaturan?tab=toko" },
-          { label: "Struk", href: "/dashboard/pengaturan?tab=struk" },
-          { label: "Sistem", href: "/dashboard/pengaturan?tab=sistem" },
-        ],
-      },
-      {
-        label: "Pembayaran",
-        children: [
-          { label: "Metode Pembayaran", href: "/dashboard/pengaturan?tab=metode" },
-          { label: "Batas Diskon", href: "/dashboard/pengaturan?tab=diskon" },
-        ],
-      },
-      {
-        label: "Manajemen Staff",
-        children: [
-          { label: "Data Staff", href: "/dashboard/pengaturan/staff" },
-          { label: "Shift Kasir", href: "/dashboard/pengaturan?tab=shift" },
-          { label: "Absensi Staff", soon: true },
-        ],
-      },
-    ],
-  },
-];
+import type { Access, Role } from "@/lib/types";
+import { MENU, filterMenu, findActive, isGroup, type NavGroup as Group, type NavItem as Item } from "@/lib/nav";
 
 const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", kasir: "Kasir" };
-
-const isGroup = (i: Item): i is Group => "children" in i;
-
-/** Nilai query bawaan halaman, mis. /dashboard/laporan tanpa ?tab membuka laporan penjualan harian */
-const DEFAULT_QUERY: Record<string, Record<string, string>> = {
-  "/dashboard/laporan": { tab: "penjualan" },
-  "/dashboard/pengaturan": { tab: "toko" },
-};
-
-/** Skor kecocokan href dengan URL sekarang; href terpanjang yang cocok jadi menu aktif. */
-function matchScore(href: string, path: string, query: URLSearchParams) {
-  const [base, qs] = href.split("?");
-  if (qs) {
-    const want = new URLSearchParams(qs);
-    const fallback = DEFAULT_QUERY[base] ?? {};
-    for (const [k, v] of want) if ((query.get(k) ?? fallback[k]) !== v) return 0;
-    return path === base ? href.length : 0;
-  }
-  if (base === "/dashboard") return path === base ? base.length : 0;
-  return path === base || path.startsWith(`${base}/`) ? base.length : 0;
-}
-
-function findActive(items: Item[], path: string, query: URLSearchParams) {
-  let best: { href: string; score: number; trail: string[] } = { href: "", score: 0, trail: [] };
-  const walk = (list: Item[], trail: string[]) => {
-    for (const it of list) {
-      if (isGroup(it)) walk(it.children, [...trail, it.label]);
-      else if (it.href) {
-        const s = matchScore(it.href, path, query);
-        if (s > best.score) best = { href: it.href, score: s, trail };
-      }
-    }
-  };
-  walk(items, []);
-  return best;
-}
 
 function Brand() {
   return (
@@ -245,23 +78,6 @@ function NavItems({
           );
         }
         const Icon = it.icon;
-        if (it.soon || !it.href) {
-          return (
-            <li key={key}>
-              <span
-                aria-disabled="true"
-                className={cx(rowBase, indent[depth], "cursor-not-allowed text-subtle")}
-                title="Fitur ini belum tersedia"
-              >
-                {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
-                <span className="min-w-0 flex-1">{it.label}</span>
-                <span className="shrink-0 rounded-[6px] bg-[#f3f4f6] px-1.5 py-0.5 text-[11px] font-medium leading-4 text-[#4b5563]">
-                  Segera
-                </span>
-              </span>
-            </li>
-          );
-        }
         const active = it.href === activeHref;
         return (
           <li key={key}>
@@ -333,10 +149,11 @@ function GroupRow({
   );
 }
 
-export function Sidebar({ nama, role }: { nama: string; role: Role }) {
+export function Sidebar({ nama, role, access }: { nama: string; role: Role; access: Access }) {
   const path = usePathname();
   const query = useSearchParams();
-  const active = findActive(MENU, path, new URLSearchParams(query.toString()));
+  const menu = filterMenu(MENU, access);
+  const active = findActive(menu, path, new URLSearchParams(query.toString()));
   const activeTrailKey = active.trail.join(" / ");
 
   const [drawer, setDrawer] = useState(false);
@@ -377,7 +194,7 @@ export function Sidebar({ nama, role }: { nama: string; role: Role }) {
     <nav aria-label="Menu dashboard" className="flex-1 overflow-y-auto overscroll-contain px-3 py-2">
       <ul className="flex flex-col gap-1">
         <NavItems
-          items={MENU}
+          items={menu}
           depth={0}
           activeHref={active.href}
           activeTrail={active.trail}
@@ -400,7 +217,7 @@ export function Sidebar({ nama, role }: { nama: string; role: Role }) {
       </Link>
       <div className="flex items-center justify-between gap-2 rounded-[var(--radius-st)] border border-hairline py-1 pl-3 pr-1">
         <p className="min-w-0 truncate text-xs font-medium leading-4 text-heading">
-          {ROLE_LABEL[role]} · {nama}
+          {access.peran ?? ROLE_LABEL[role]} · {nama}
         </p>
         <button
           type="button"

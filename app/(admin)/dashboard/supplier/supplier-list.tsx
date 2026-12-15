@@ -7,6 +7,7 @@ import { errMsg } from "@/lib/errors";
 import { Button, DataState, Dialog, Switch, cx, toast } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
 import { StPagination, StSortTh, stBtnOutline, stBtnPrimary, stDataTd, stDataTh, stField, stRowBtn, type SortState } from "@/components/dash/st";
+import { useCan } from "@/components/access";
 
 type Supplier = {
   id: string;
@@ -74,7 +75,9 @@ export function SupplierList() {
     setItems((xs) => xs.map((x) => (x.id === s.id ? { ...x, aktif } : x)));
   }
 
+  const canExport = useCan("data.ekspor");
   async function exportData() {
+    if (!canExport) return;
     const XLSX = await import("xlsx");
     const head = ["Nama", "Kontak (PIC)", "Telepon", "Email", "Alamat", "Catatan", "Aktif"];
     const body = filtered.map((s) => [s.nama, s.kontak ?? "", s.telepon ?? "", s.email ?? "", s.alamat ?? "", s.catatan ?? "", s.aktif ? "Ya" : "Tidak"]);
@@ -94,7 +97,7 @@ export function SupplierList() {
               <Plus className="size-4" aria-hidden="true" />
               Tambah Supplier
             </button>
-            <button type="button" onClick={exportData} disabled={!filtered.length} className={stBtnOutline}>
+            <button type="button" hidden={!canExport} onClick={exportData} disabled={!filtered.length} className={stBtnOutline}>
               <Download className="size-4" aria-hidden="true" />
               Export Excel
             </button>

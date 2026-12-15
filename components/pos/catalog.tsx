@@ -121,12 +121,15 @@ export function CatalogResults({
   catalog,
   query,
   tab,
+  cartQty = {},
   onPick,
   onAddVariant,
 }: {
   catalog: CatalogProduct[];
   query: string;
   tab: string;
+  /** jumlah per varian yang sudah ada di keranjang */
+  cartQty?: Record<string, number>;
   onPick: (p: CatalogProduct, variants: CatalogVariant[]) => void;
   onAddVariant: (p: CatalogProduct, v: CatalogVariant) => void;
 }) {
@@ -177,7 +180,10 @@ export function CatalogResults({
                 return (
                   <tr key={v.id} className="border-b border-line last:border-0">
                     <td className="px-3 py-2">
-                      <div className="font-medium">{p.nama}</div>
+                      <div className="font-medium">
+                        {p.nama}
+                        {cartQty[v.id] ? <InCart qty={cartQty[v.id]} /> : null}
+                      </div>
                       <div className="text-xs text-muted">{v.sku}</div>
                     </td>
                     <td className="num px-3 py-2 text-right">{power(v.sph)}</td>
@@ -211,6 +217,7 @@ export function CatalogResults({
         const out = isTracked(p) && variants.every((v) => !v.is_rx && v.stok <= 0);
         const { min, max } = priceRange(p);
         const one = variants.length === 1 ? variants[0] : null;
+        const inCart = variants.reduce((n, v) => n + (cartQty[v.id] ?? 0), 0);
         const sub = one ? [one.warna, one.ukuran].filter(Boolean).join(" / ") || one.sku : `${variants.length} varian`;
         return (
           <li key={p.id}>
@@ -224,7 +231,10 @@ export function CatalogResults({
               )}
             >
               <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 text-sm font-medium leading-snug">{p.nama}</span>
+                <span className="line-clamp-2 text-sm font-medium leading-snug">
+                  {p.nama}
+                  {inCart ? <InCart qty={inCart} /> : null}
+                </span>
                 <span className="block truncate text-xs text-muted">{[p.kategori, sub].filter(Boolean).join(" · ")}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1 text-right">
@@ -236,5 +246,13 @@ export function CatalogResults({
         );
       })}
     </ul>
+  );
+}
+
+function InCart({ qty }: { qty: number }) {
+  return (
+    <span className="num ml-2 inline-flex min-w-6 items-center justify-center rounded-full bg-accent px-1.5 align-middle text-[11px] font-bold leading-5 text-white" aria-label={`${qty} di keranjang`}>
+      {qty}
+    </span>
   );
 }

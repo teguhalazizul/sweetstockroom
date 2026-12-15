@@ -23,6 +23,7 @@ import {
   stRowBtn,
   type SortState,
 } from "@/components/dash/st";
+import { useCan } from "@/components/access";
 
 export type StockRow = {
   id: string;
@@ -80,6 +81,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
   const [sort, setSort] = useState<SortState<SortKey>>({ key: "nama", dir: 1 });
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
+  const canStok = useCan("stok.ubah");
   const [ubah, setUbah] = useState<StockRow | null>(null);
   const [detail, setDetail] = useState<StockRow | null>(null);
 
@@ -160,7 +162,9 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
     habis: rows.filter((r) => r.stok <= 0).length,
   };
 
+  const canExport = useCan("data.ekspor");
   async function exportStok() {
+    if (!canExport) return;
     try {
       const XLSX = await import("xlsx");
       const head = ["Kode", "Nama", "Varian", "Kategori", "Stok", "Stok Min", "Harga Jual", "Harga Dasar", "Nilai Stok"];
@@ -208,7 +212,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
       <section aria-label="Aksi dan filter" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={exportStok} disabled={loading || !filtered.length} className={stBtnOutline}>
+            <button type="button" hidden={!canExport} onClick={exportStok} disabled={loading || !filtered.length} className={stBtnOutline}>
               <Download className="size-4" aria-hidden="true" />
               Export Stok
             </button>
@@ -312,7 +316,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
                       <td className={cx(stDataTd, "num whitespace-nowrap text-right")}>{dasar <= 1 ? <StPill tone="warn">Belum diisi</StPill> : angka(dasar)}</td>
                       <td className={cx(stDataTd, "bg-panel pr-4 lg:sticky lg:right-0 lg:z-[1] lg:shadow-[-1px_0_0_var(--color-line)]")}>
                         <div className="flex justify-end gap-2">
-                          <button type="button" onClick={() => setUbah(r)} className={stRowBtn} aria-label={`Ubah stok ${r.products.nama} ${variantLabel(r)}`}>
+                          <button type="button" hidden={!canStok} onClick={() => setUbah(r)} className={stRowBtn} aria-label={`Ubah stok ${r.products.nama} ${variantLabel(r)}`}>
                             Ubah
                           </button>
                           <Link href={`/dashboard/stok/${r.id}`} className={stRowBtn} aria-label={`Log ${r.products.nama} ${variantLabel(r)}`}>

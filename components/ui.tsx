@@ -287,9 +287,9 @@ export function Tag({ tone = "neutral", children, className }: { tone?: TagTone;
   );
 }
 
-export function PayStatusTag({ status, trxStatus }: { status: string; trxStatus?: string }) {
-  if (trxStatus === "batal") return <Tag tone="bad">Batal</Tag>;
-  return status === "lunas" ? <Tag tone="ok">Lunas</Tag> : <Tag tone="warn">Belum Lunas</Tag>;
+/** Status transaksi penjualan. Semua transaksi wajib lunas, jadi hanya Selesai atau Batal. */
+export function PayStatusTag({ trxStatus }: { status?: string; trxStatus?: string }) {
+  return trxStatus === "batal" ? <Tag tone="bad">Batal</Tag> : <Tag tone="ok">Selesai</Tag>;
 }
 
 /* ---------- Dialog (native, Escape menutup) ---------- */

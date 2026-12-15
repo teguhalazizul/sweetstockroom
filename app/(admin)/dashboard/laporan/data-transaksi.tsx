@@ -6,7 +6,8 @@ import { ChevronDown, Columns3, Download, Info, Search } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { DataState, cx, toast } from "@/components/ui";
-import { StPagination, StPill, StSelect, StSortTh, stBtnOutline, stBtnPrimary, stDataTd, stField, type SortState } from "@/components/dash/st";
+import { StPagination, StSelect, StSortTh, stBtnOutline, stBtnPrimary, stDataTd, stField, type SortState } from "@/components/dash/st";
+import { useCan } from "@/components/access";
 
 type Raw = {
   id: string;
@@ -14,8 +15,6 @@ type Raw = {
   created_at: string;
   total: number;
   dibayar: number;
-  sisa: number;
-  status_bayar: "lunas" | "belum_lunas";
   kasir_id: string;
   customers: { nama: string } | null;
   kasir: { nama: string; email: string | null } | null;
@@ -35,10 +34,6 @@ type Row = {
   untung: number;
   tagihan: number;
   dibayar: number;
-  sisa: number;
-  lunas: boolean;
-  /** Kredit: tidak dibayar penuh saat transaksi (masih ada sisa, atau dilunasi belakangan) */
-  kredit: boolean;
 };
 
 const COLS = [
@@ -50,8 +45,6 @@ const COLS = [
   { key: "untung", label: "Keuntungan (Rp)", right: true },
   { key: "tagihan", label: "Total Tagihan (Rp)", right: true },
   { key: "dibayar", label: "Yang Dibayarkan (Rp)", right: true },
-  { key: "sisa", label: "Sisa (Rp)", right: true },
-  { key: "status", label: "Status Bayar" },
 ] as const;
 type ColKey = (typeof COLS)[number]["key"];
 const COL_STORE = "laporan-data-transaksi-kolom";
@@ -84,9 +77,6 @@ function toRow(t: Raw): Row {
     untung: omzet - hpp,
     tagihan: Number(t.total),
     dibayar: Number(t.dibayar),
-    sisa: Number(t.sisa),
-    lunas: t.status_bayar === "lunas",
-    kredit: Number(t.sisa) > 0 || t.payments.some((p) => p.jenis === "pelunasan"),
   };
 }
 
@@ -99,7 +89,6 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
   const [kasirs, setKasirs] = useState<{ id: string; nama: string }[]>([]);
   const [metode, setMetode] = useState("");
   const [kasir, setKasir] = useState("");
-  const [status, setStatus] = useState("");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<SortState<ColKey>>({ key: "waktu", dir: -1 });
   const [page, setPage] = useState(1);
@@ -127,7 +116,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
       const { data, error } = await sb
         .from("transactions")
         .select(
-          "id,no_nota,created_at,total,dibayar,sisa,status_bayar,kasir_id,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama,email),payments(metode,jenis),transaction_items(qty,total,transaction_item_costs(harga_beli))",
+          "id,no_nota,created_at,total,dibayar,kasir_id,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama,email),payments(metode,jenis),transaction_items(qty,total,transaction_item_costs(harga_beli))",
         )
         .eq("status", "selesai")
         .gte("created_at", from)
@@ -155,7 +144,6 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
       (r) =>
         (!metode || r.metode.includes(metode)) &&
         (!kasir || r.kasirId === kasir) &&
-        (!status || (status === "kredit") === r.kredit) &&
         (!n || r.nota.toLowerCase().includes(n)),
     );
     const val = (r: Row): string | number => {
@@ -168,8 +156,6 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
         case "untung": return r.untung;
         case "tagihan": return r.tagihan;
         case "dibayar": return r.dibayar;
-        case "sisa": return r.sisa;
-        case "status": return r.lunas ? 1 : 0;
       }
     };
     return [...list].sort((a, b) => {
@@ -177,9 +163,9 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
       const y = val(b);
       return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
     });
-  }, [rows, metode, kasir, status, q, sort]);
+  }, [rows, metode, kasir, q, sort]);
 
-  useEffect(() => setPage(1), [metode, kasir, status, q, size, from, to]);
+  useEffect(() => setPage(1), [metode, kasir, q, size, from, to]);
   const pages = Math.max(1, Math.ceil(filtered.length / size));
   const current = Math.min(page, pages);
   const shown = filtered.slice((current - 1) * size, current * size);
@@ -197,7 +183,9 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
     });
   }
 
+  const canExport = useCan("data.ekspor");
   async function download() {
+    if (!canExport) return;
     try {
       const XLSX = await import("xlsx");
       const cell = (r: Row, k: ColKey): string | number => {
@@ -210,8 +198,6 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
           case "untung": return r.untung;
           case "tagihan": return r.tagihan;
           case "dibayar": return r.dibayar;
-          case "sisa": return r.sisa;
-          case "status": return r.lunas ? "Lunas" : "Belum Lunas";
         }
       };
       const head = cols.map((c) => c.label.replace(" (Rp)", ""));
@@ -239,7 +225,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
               .
             </span>
           </p>
-          <button type="button" onClick={download} disabled={loading || !filtered.length} className={cx(stBtnPrimary, "shrink-0")}>
+          <button type="button" hidden={!canExport} onClick={download} disabled={loading || !filtered.length} className={cx(stBtnPrimary, "shrink-0")}>
             <Download className="size-4" aria-hidden="true" />
             Download Laporan
           </button>
@@ -261,11 +247,6 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
                 {k.nama}
               </option>
             ))}
-          </StSelect>
-          <StSelect label="Tipe transaksi" value={status} onChange={setStatus}>
-            <option value="">Semua Tipe Transaksi</option>
-            <option value="tunai">Tunai</option>
-            <option value="kredit">Kredit</option>
           </StSelect>
 
         </div>
@@ -333,12 +314,6 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
                     ) : null}
                     {show("tagihan") ? <td className={cx(stDataTd, "num text-right text-heading")}>{angka(r.tagihan)}</td> : null}
                     {show("dibayar") ? <td className={cx(stDataTd, "num text-right text-heading")}>{angka(r.dibayar)}</td> : null}
-                    {show("sisa") ? <td className={cx(stDataTd, "num text-right", r.sisa > 0 ? "text-[#653e00]" : "text-muted")}>{r.sisa > 0 ? angka(r.sisa) : "-"}</td> : null}
-                    {show("status") ? (
-                      <td className={cx(stDataTd, "pr-4")}>
-                        <StPill tone={r.lunas ? "ok" : "warn"}>{r.lunas ? "Lunas" : "Belum Lunas"}</StPill>
-                      </td>
-                    ) : null}
                   </tr>
                 ))}
               </tbody>
@@ -349,7 +324,6 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
                       untung: sum((r) => r.untung),
                       tagihan: sum((r) => r.tagihan),
                       dibayar: sum((r) => r.dibayar),
-                      sisa: sum((r) => r.sisa),
                     };
                     const cls = cx("border-t border-line bg-[#f9fafb] px-2.5 py-3", i === 0 && "pl-4", i === cols.length - 1 && "pr-4");
                     if (i === 0) return <td key={c.key} className={cx(cls, "whitespace-nowrap")}>Total {angka(filtered.length)} transaksi</td>;
@@ -367,7 +341,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
         </section>
       </DataState>
       <p className="mt-3 text-xs leading-5 text-muted">
-        *) Hanya transaksi berstatus selesai. Tunai: dibayar penuh saat transaksi. Kredit: ada sisa tagihan saat transaksi, termasuk yang sudah dilunasi belakangan. Keuntungan = total penjualan barang dikurangi harga dasar yang tercatat saat transaksi.
+        *) Hanya transaksi berstatus selesai. Keuntungan = total penjualan barang dikurangi harga dasar yang tercatat saat transaksi.
       </p>
     </>
   );

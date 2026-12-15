@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
-import { rp, power, fmtDate, fmtDateTime, normalizeWa, waDisplay, todayWIB, addDays } from "@/lib/format";
+import { rp, power, fmtDateTime, normalizeWa, waDisplay } from "@/lib/format";
 import { usePos, computeTotals, type CartLine } from "@/lib/pos-store";
+import { useCan } from "@/components/access";
 import type { CatalogProduct, CatalogVariant } from "@/lib/search";
-import type { Customer, Prescription, Voucher } from "@/lib/types";
-import { SUMBER_RESEP } from "@/lib/types";
+import type { Customer, Voucher } from "@/lib/types";
 import {
   Button,
   Dialog,
@@ -15,7 +15,6 @@ import {
   Input,
   MoneyInput,
   Segmented,
-  Select,
   Textarea,
   DataState,
   Tag,
@@ -117,22 +116,28 @@ export function VariantDialog({
   );
 }
 
-/* ===== Ubah baris keranjang (KSR-05, KSR-06) ===== */
-export function LineDialog({ line, onClose }: { line: CartLine | null; onClose: () => void }) {
+/* ===== Ubah baris keranjang (KSR-05, KSR-06): qty, harga sementara, diskon, catatan ===== */
+export function LineDialog({ line, onClose, isKasir }: { line: CartLine | null; onClose: () => void; isKasir: boolean }) {
   const { update, setQty } = usePos();
+  const canHarga = useCan("kasir.ubah_harga");
   const [qty, setQ] = useState(1);
+  const [harga, setHarga] = useState(0);
   const [mode, setMode] = useState<"rupiah" | "persen">("rupiah");
   const [val, setVal] = useState(0);
   const [catatan, setCatatan] = useState("");
   useEffect(() => {
     if (!line) return;
     setQ(line.qty);
+    setHarga(line.harga);
     setMode("rupiah");
     setVal(line.manualDisc);
     setCatatan(line.catatan);
   }, [line]);
   if (!line) return null;
-  const base = (line.harga - line.unitDisc) * qty;
+  const asli = line.manual ? harga : (line.hargaAsli ?? line.harga);
+  const changed = !line.manual && harga !== asli;
+  const unitDisc = changed ? 0 : line.unitDisc;
+  const base = (harga - unitDisc) * qty;
   const disc = mode === "persen" ? Math.round((base * Math.min(val, 100)) / 100) : Math.min(val, base);
   const max = line.tracked ? line.stok : 999;
 
@@ -147,7 +152,12 @@ export function LineDialog({ line, onClose }: { line: CartLine | null; onClose: 
           variant="primary"
           onClick={() => {
             setQty(line.key, Math.min(qty, max));
-            update(line.key, { manualDisc: disc, catatan: catatan.trim() });
+            update(line.key, {
+              harga,
+              hargaAsli: line.manual ? harga : asli,
+              manualDisc: disc,
+              catatan: catatan.trim(),
+            });
             onClose();
           }}
         >
@@ -168,6 +178,24 @@ export function LineDialog({ line, onClose }: { line: CartLine | null; onClose: 
             className="num"
           />
         </Field>
+        {canHarga || line.manual ? (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="line-harga" className="text-sm font-medium">
+            {line.manual ? "Harga jual" : "Harga sementara"}
+          </label>
+          <MoneyInput id="line-harga" value={harga} onChange={(v) => setHarga(Math.max(0, v))} />
+          {changed ? (
+            <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+              Harga asli {rp(asli)}. Hanya untuk transaksi ini{line.unitDisc ? ", diskon bawaan produk tidak dipakai" : ""}.
+              <button type="button" onClick={() => setHarga(asli)} className="underline">
+                Kembalikan
+              </button>
+            </p>
+          ) : null}
+          {changed && harga < asli && isKasir ? <Tag tone="warn">Harga lebih rendah, perlu PIN Admin saat bayar</Tag> : null}
+        </div>
+        ) : null}
+        {canHarga ? (
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">Diskon item</span>
           <Segmented
@@ -188,9 +216,10 @@ export function LineDialog({ line, onClose }: { line: CartLine | null; onClose: 
             <Input type="number" min={0} max={100} value={val || ""} onChange={(e) => setVal(Number(e.target.value) || 0)} aria-label="Diskon item dalam persen" className="num" />
           )}
           <p className="text-xs text-muted">
-            Harga setelah diskon bawaan {rp(base)}, diskon item {rp(disc)}
+            Harga {unitDisc ? "setelah diskon bawaan " : ""}{rp(base)}, diskon item {rp(disc)}
           </p>
         </div>
+        ) : null}
         <Field label="Catatan item" htmlFor="line-note">
           <Textarea id="line-note" value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Contoh: lensa dipasang di frame pelanggan" />
         </Field>
@@ -199,11 +228,85 @@ export function LineDialog({ line, onClose }: { line: CartLine | null; onClose: 
   );
 }
 
+/* ===== Transaksi tambahan: barang/jasa di luar database (Ctrl+T) ===== */
+export function ExtraItemDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { addManual } = usePos();
+  const [nama, setNama] = useState("");
+  const [sku, setSku] = useState("");
+  const [harga, setHarga] = useState(0);
+  const [beli, setBeli] = useState(0);
+  const [qty, setQty] = useState(1);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    setNama("");
+    setSku("");
+    setHarga(0);
+    setBeli(0);
+    setQty(1);
+    setErr(null);
+  }, [open]);
+
+  function save(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!nama.trim()) return setErr("Nama barang wajib diisi.");
+    if (harga <= 0) return setErr("Harga jual wajib diisi.");
+    addManual({ nama: nama.trim(), sku: sku.trim(), harga, hargaBeli: beli, qty });
+    toast.ok(`${nama.trim()} masuk keranjang`);
+    onClose();
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Transaksi tambahan"
+      size="sm"
+      footer={
+        <Button variant="primary" onClick={() => save()}>
+          Tambah ke keranjang
+        </Button>
+      }
+    >
+      <form onSubmit={save} className="flex flex-col gap-4">
+        <p className="text-sm text-muted">Untuk barang atau jasa yang tidak ada di database, misalnya servis atau ongkos pasang. Stok tidak berubah.</p>
+        <Field label="Nama barang / jasa" htmlFor="extra-nama">
+          <Input id="extra-nama" value={nama} onChange={(e) => setNama(e.target.value)} autoFocus />
+        </Field>
+        <Field label="Kode (opsional)" htmlFor="extra-sku">
+          <Input id="extra-sku" value={sku} onChange={(e) => setSku(e.target.value)} />
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Harga jual" htmlFor="extra-harga">
+            <MoneyInput id="extra-harga" value={harga} onChange={setHarga} />
+          </Field>
+          <Field label="Harga dasar" htmlFor="extra-beli" hint="Untuk hitung laba">
+            <MoneyInput id="extra-beli" value={beli} onChange={setBeli} />
+          </Field>
+        </div>
+        <Field label="Qty" htmlFor="extra-qty">
+          <Input id="extra-qty" type="number" min={1} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} className="num" />
+        </Field>
+        {err ? (
+          <p role="alert" className="text-sm text-bad">
+            {err}
+          </p>
+        ) : null}
+        <button type="submit" className="hidden" />
+      </form>
+    </Dialog>
+  );
+}
+
 /* ===== Pelanggan (KSR-07) ===== */
 export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { setCustomer } = usePos();
+  const { setCustomer, setCustomerName, customerName } = usePos();
   const [q, setQ] = useState("");
-  const [rows, setRows] = useState<(Customer & { sisa: number })[]>([]);
+  const [tempName, setTempName] = useState("");
+  useEffect(() => {
+    if (open) setTempName(customerName);
+  }, [open, customerName]);
+  const [rows, setRows] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nama, setNama] = useState("");
@@ -215,7 +318,7 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
     setLoading(true);
     setError(null);
     const sb = supabaseBrowser();
-    let req = sb.from("customers").select("id,nama,whatsapp,catatan,transactions(sisa,status)").order("updated_at", { ascending: false }).limit(20);
+    let req = sb.from("customers").select("id,nama,whatsapp,catatan,poin").order("updated_at", { ascending: false }).limit(20);
     // Karakter pemisah filter PostgREST dibuang agar input tidak merusak query
     const t = term.trim().replace(/[,()*%\\]/g, " ").trim();
     if (t) {
@@ -225,14 +328,7 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
     const { data, error } = await req;
     setLoading(false);
     if (error) return setError(errMsg(error));
-    setRows(
-      (data ?? []).map((c) => ({
-        ...(c as Customer),
-        sisa: ((c as { transactions: { sisa: number; status: string }[] }).transactions ?? [])
-          .filter((t) => t.status === "selesai")
-          .reduce((s, t) => s + Number(t.sisa), 0),
-      })),
-    );
+    setRows((data ?? []) as Customer[]);
   }
 
   useEffect(() => {
@@ -252,7 +348,7 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
     const { data, error } = await supabaseBrowser()
       .from("customers")
       .insert({ nama: nama.trim(), whatsapp: waNorm || null })
-      .select("id,nama,whatsapp")
+      .select("id,nama,whatsapp,poin")
       .single();
     setSaving(false);
     if (error) return setSaveErr(errMsg(error));
@@ -288,22 +384,42 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
                 <button
                   type="button"
                   onClick={() => {
-                    setCustomer({ id: c.id, nama: c.nama, whatsapp: c.whatsapp });
+                    setCustomer({ id: c.id, nama: c.nama, whatsapp: c.whatsapp, poin: c.poin ?? 0 });
                     onClose();
                   }}
                   className="flex min-h-12 w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-cream"
                 >
                   <span>
                     <span className="block text-sm font-medium">{c.nama}</span>
-                    <span className="text-xs text-muted">{waDisplay(c.whatsapp)}</span>
+                    <span className="text-xs text-muted">
+                      {waDisplay(c.whatsapp)}
+                      {c.poin ? ` · ${c.poin} poin` : ""}
+                    </span>
                   </span>
-                  {c.sisa > 0 ? <Tag tone="warn">Sisa tagihan {rp(c.sisa)}</Tag> : null}
                 </button>
               </li>
             ))}
           </ul>
         </DataState>
       </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!tempName.trim()) return;
+          setCustomerName(tempName.trim());
+          onClose();
+        }}
+        className="mt-5 border-t border-line pt-4"
+      >
+        <h3 className="mb-1 text-sm font-semibold">Nama saja, tanpa disimpan</h3>
+        <p className="mb-3 text-xs text-muted">Nama tampil di struk, tapi tidak masuk ke data pelanggan.</p>
+        <div className="flex gap-2">
+          <Input value={tempName} onChange={(e) => setTempName(e.target.value)} aria-label="Nama pelanggan tanpa disimpan" placeholder="Contoh: Bu Rina" />
+          <Button type="submit" disabled={!tempName.trim()}>
+            Pakai
+          </Button>
+        </div>
+      </form>
       <form onSubmit={addQuick} className="mt-5 border-t border-line pt-4">
         <h3 className="mb-3 text-sm font-semibold">Tambah pelanggan cepat</h3>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -492,12 +608,12 @@ export function HoldDialog({ open, onClose, onChanged }: { open: boolean; onClos
   async function hold() {
     if (!pos.lines.length) return;
     setBusy(true);
-    const t = computeTotals(pos.lines, pos.trxDiscount, pos.voucher);
+    const t = computeTotals(pos.lines, pos.trxDiscount, pos.voucher, pos.poin);
     const { error } = await supabaseBrowser()
       .from("held_carts")
       .insert({
         label: label.trim() || pos.customer?.nama || `Keranjang ${rp(t.total)}`,
-        data: { lines: pos.lines, customer: pos.customer, trxDiscount: pos.trxDiscount, voucher: pos.voucher, order: pos.order, catatan: pos.catatan },
+        data: { lines: pos.lines, customer: pos.customer, customerName: pos.customerName, trxDiscount: pos.trxDiscount, voucher: pos.voucher, poin: pos.poin, order: pos.order, catatan: pos.catatan },
       });
     setBusy(false);
     if (error) return toast.bad(errMsg(error));
@@ -559,211 +675,6 @@ export function HoldDialog({ open, onClose, onChanged }: { open: boolean; onClos
           })}
         </ul>
       </DataState>
-    </Dialog>
-  );
-}
-
-/* ===== Pesanan kacamata resep (KSR-19) ===== */
-const EMPTY_RX = {
-  od_sph: "",
-  od_cyl: "",
-  od_axis: "",
-  od_add: "",
-  os_sph: "",
-  os_cyl: "",
-  os_axis: "",
-  os_add: "",
-  pd: "",
-};
-
-export function rxSummary(r: Partial<Prescription>) {
-  const eye = (s?: number | null, c?: number | null, a?: number | null) =>
-    [s !== null && s !== undefined ? power(s) : "", c ? `C${power(c)}` : "", a ? `x${a}` : ""].filter(Boolean).join(" ") || "-";
-  return `OD ${eye(r.od_sph, r.od_cyl, r.od_axis)} · OS ${eye(r.os_sph, r.os_cyl, r.os_axis)}${r.pd ? ` · PD ${r.pd}` : ""}`;
-}
-
-export function OrderDialog({ open, onClose, onNeedCustomer }: { open: boolean; onClose: () => void; onNeedCustomer: () => void }) {
-  const { customer, order, setOrder } = usePos();
-  const [list, setList] = useState<Prescription[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [rxId, setRxId] = useState<string | "baru" | "">("");
-  const [rx, setRx] = useState(EMPTY_RX);
-  const [tanggal, setTanggal] = useState(todayWIB());
-  const [sumber, setSumber] = useState<Prescription["sumber"]>("toko");
-  const [estimasi, setEstimasi] = useState(addDays(todayWIB(), 3));
-  const [catatanLab, setCatatanLab] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [formErr, setFormErr] = useState<string | null>(null);
-
-  async function load() {
-    if (!customer) return;
-    setLoading(true);
-    setError(null);
-    const { data, error } = await supabaseBrowser()
-      .from("prescriptions")
-      .select("*")
-      .eq("customer_id", customer.id)
-      .order("tanggal", { ascending: false })
-      .limit(10);
-    setLoading(false);
-    if (error) return setError(errMsg(error));
-    setList((data ?? []) as Prescription[]);
-    setRxId(order?.prescription_id ?? (data?.[0]?.id ?? "baru"));
-  }
-
-  useEffect(() => {
-    if (!open) return;
-    setFormErr(null);
-    if (order) {
-      setEstimasi(order.estimasi_ambil);
-      setCatatanLab(order.catatan_lab);
-    }
-    void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, customer?.id]);
-
-  if (!open) return null;
-  if (!customer)
-    return (
-      <Dialog open onClose={onClose} title="Pesanan Kacamata Resep" size="sm" footer={<Button variant="primary" onClick={onNeedCustomer}>Pilih pelanggan</Button>}>
-        <p className="text-sm">Pesanan kacamata resep wajib memilih pelanggan dulu, supaya resep dan sisa tagihan tercatat atas namanya.</p>
-      </Dialog>
-    );
-
-  const num = (s: string) => (s.trim() === "" ? null : Number(s.replace(",", ".")));
-  async function save() {
-    setFormErr(null);
-    let prescriptionId: string | null = rxId && rxId !== "baru" ? rxId : null;
-    let ringkasan = prescriptionId ? rxSummary(list.find((r) => r.id === prescriptionId) ?? {}) : "";
-    if (rxId === "baru") {
-      const payload = {
-        customer_id: customer!.id,
-        tanggal,
-        sumber,
-        od_sph: num(rx.od_sph),
-        od_cyl: num(rx.od_cyl),
-        od_axis: num(rx.od_axis),
-        od_add: num(rx.od_add),
-        os_sph: num(rx.os_sph),
-        os_cyl: num(rx.os_cyl),
-        os_axis: num(rx.os_axis),
-        os_add: num(rx.os_add),
-        pd: num(rx.pd),
-      };
-      if (Object.values(payload).some((v) => typeof v === "number" && Number.isNaN(v))) return setFormErr("Isi resep dengan angka, contoh -2.25.");
-      for (const a of [payload.od_axis, payload.os_axis]) if (a !== null && (a < 0 || a > 180)) return setFormErr("AXIS harus 0 sampai 180.");
-      setBusy(true);
-      const { data, error } = await supabaseBrowser().from("prescriptions").insert(payload).select("*").single();
-      setBusy(false);
-      if (error) return setFormErr(errMsg(error));
-      prescriptionId = data.id;
-      ringkasan = rxSummary(data as Prescription);
-    }
-    setOrder({ prescription_id: prescriptionId, estimasi_ambil: estimasi, catatan_lab: catatanLab.trim(), ringkasan });
-    onClose();
-  }
-
-  const rxInput = (k: keyof typeof EMPTY_RX, label: string) => (
-    <Input
-      aria-label={label}
-      inputMode="decimal"
-      value={rx[k]}
-      onChange={(e) => setRx({ ...rx, [k]: e.target.value })}
-      className="num min-h-10 px-2 text-center"
-    />
-  );
-
-  return (
-    <Dialog
-      open
-      onClose={onClose}
-      title="Pesanan Kacamata Resep"
-      size="lg"
-      footer={
-        <Button variant="primary" onClick={save} loading={busy}>
-          Simpan pesanan
-        </Button>
-      }
-    >
-      <p className="mb-3 text-sm">
-        Pelanggan: <strong>{customer.nama}</strong> {customer.whatsapp ? <span className="text-muted">({waDisplay(customer.whatsapp)})</span> : null}
-      </p>
-      <DataState loading={loading} error={error} empty={false} onRetry={load} emptyTitle="" rows={2}>
-        <Field label="Resep" htmlFor="rx-pick">
-          <Select id="rx-pick" value={rxId} onChange={(e) => setRxId(e.target.value)}>
-            {list.map((r) => (
-              <option key={r.id} value={r.id}>
-                {fmtDate(r.tanggal)}: {rxSummary(r)}
-              </option>
-            ))}
-            <option value="baru">Isi resep baru</option>
-          </Select>
-        </Field>
-      </DataState>
-
-      {rxId === "baru" ? (
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[420px] text-sm">
-            <thead>
-              <tr className="text-xs text-muted">
-                <th className="py-1 text-left font-semibold">Mata</th>
-                <th className="py-1 font-semibold">SPH</th>
-                <th className="py-1 font-semibold">CYL</th>
-                <th className="py-1 font-semibold">AXIS</th>
-                <th className="py-1 font-semibold">ADD</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row" className="py-1 pr-2 text-left font-medium">OD (Kanan)</th>
-                <td className="p-1">{rxInput("od_sph", "SPH kanan")}</td>
-                <td className="p-1">{rxInput("od_cyl", "CYL kanan")}</td>
-                <td className="p-1">{rxInput("od_axis", "AXIS kanan")}</td>
-                <td className="p-1">{rxInput("od_add", "ADD kanan")}</td>
-              </tr>
-              <tr>
-                <th scope="row" className="py-1 pr-2 text-left font-medium">OS (Kiri)</th>
-                <td className="p-1">{rxInput("os_sph", "SPH kiri")}</td>
-                <td className="p-1">{rxInput("os_cyl", "CYL kiri")}</td>
-                <td className="p-1">{rxInput("os_axis", "AXIS kiri")}</td>
-                <td className="p-1">{rxInput("os_add", "ADD kiri")}</td>
-              </tr>
-            </tbody>
-          </table>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <Field label="PD (mm)" htmlFor="rx-pd">
-              <Input id="rx-pd" inputMode="decimal" value={rx.pd} onChange={(e) => setRx({ ...rx, pd: e.target.value })} />
-            </Field>
-            <Field label="Tanggal periksa" htmlFor="rx-tgl">
-              <Input id="rx-tgl" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} />
-            </Field>
-            <Field label="Sumber resep" htmlFor="rx-sumber">
-              <Select id="rx-sumber" value={sumber} onChange={(e) => setSumber(e.target.value as Prescription["sumber"])}>
-                {Object.entries(SUMBER_RESEP).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <Field label="Estimasi tanggal ambil" htmlFor="rx-ambil">
-          <Input id="rx-ambil" type="date" value={estimasi} min={todayWIB()} onChange={(e) => setEstimasi(e.target.value)} />
-        </Field>
-        <Field label="Catatan untuk lab" htmlFor="rx-lab">
-          <Input id="rx-lab" value={catatanLab} onChange={(e) => setCatatanLab(e.target.value)} />
-        </Field>
-      </div>
-      {formErr ? (
-        <p role="alert" className="mt-3 text-sm text-bad">
-          {formErr}
-        </p>
-      ) : null}
     </Dialog>
   );
 }

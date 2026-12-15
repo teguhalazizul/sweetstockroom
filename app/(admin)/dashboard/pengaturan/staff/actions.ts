@@ -12,6 +12,7 @@ const NO_KEY =
 async function guard() {
   const me = await getProfile();
   if (!me || !me.aktif || (me.role !== "owner" && me.role !== "admin")) return { me: null, error: "Hanya Owner atau Admin yang boleh mengelola user." };
+  if (me.role !== "owner" && me.access_role_id) return { me: null, error: "Hanya Owner atau Admin dengan akses penuh yang boleh mengelola user." };
   return { me, error: null };
 }
 

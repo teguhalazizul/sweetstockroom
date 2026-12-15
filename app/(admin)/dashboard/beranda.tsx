@@ -21,7 +21,6 @@ type Summary = {
   item: number;
   hpp: number;
   laba_kotor: number;
-  piutang: number;
   harga_beli_kosong: number;
 };
 
@@ -51,7 +50,6 @@ export function Beranda() {
   const p = usePeriod("hari_ini");
   const [summary, setSummary] = useState<Summary | null>(null);
   const [prevBersih, setPrevBersih] = useState<number | null>(null);
-  const [counts, setCounts] = useState({ lunas: 0, belum: 0, piutangTrx: 0 });
   const [daily, setDaily] = useState<{ tanggal: string; nilai: number }[]>([]);
   const [top, setTop] = useState<{ nama: string; label: string | null; qty: number }[]>([]);
   const [produkTerjual, setProdukTerjual] = useState(0);
@@ -72,8 +70,7 @@ export function Beranda() {
     setLoading(true);
     setError(null);
     const sb = supabaseBrowser();
-    const inRange = () => sb.from("transactions").select("id", { count: "exact", head: true }).eq("status", "selesai").gte("created_at", from).lt("created_at", to);
-    const [s, ps, d, t, l, r, cLunas, cBelum, cPiutang] = await Promise.all([
+    const [s, ps, d, t, l, r] = await Promise.all([
       sb.rpc("report_summary", { p_from: from, p_to: to }),
       sb.rpc("report_summary", { p_from: prev.from, p_to: prev.to }),
       sb.rpc("report_daily", { p_from: `${chartFrom}T00:00:00+07:00`, p_to: to }),
@@ -84,16 +81,12 @@ export function Beranda() {
         .select("id,no_nota,created_at,total,status,status_bayar,customers(nama)")
         .order("created_at", { ascending: false })
         .limit(6),
-      inRange().eq("status_bayar", "lunas"),
-      inRange().eq("status_bayar", "belum_lunas"),
-      sb.from("transactions").select("id", { count: "exact", head: true }).eq("status", "selesai").gt("sisa", 0),
     ]);
     setLoading(false);
-    const err = s.error ?? ps.error ?? d.error ?? t.error ?? l.error ?? r.error ?? cLunas.error ?? cBelum.error ?? cPiutang.error;
+    const err = s.error ?? ps.error ?? d.error ?? t.error ?? l.error ?? r.error;
     if (err) return setError(errMsg(err));
     setSummary(s.data as Summary);
     setPrevBersih(Number((ps.data as Summary).penjualan_bersih));
-    setCounts({ lunas: cLunas.count ?? 0, belum: cBelum.count ?? 0, piutangTrx: cPiutang.count ?? 0 });
     // isi tanggal tanpa transaksi dengan 0 agar sumbu waktu jujur
     const map = new Map<string, number>(((d.data ?? []) as { tanggal: string; bersih: number }[]).map((x) => [x.tanggal, Number(x.bersih)]));
     const days: { tanggal: string; nilai: number }[] = [];
@@ -154,7 +147,7 @@ export function Beranda() {
       ) : summary ? (
         <>
           {/* Ringkasan periode: penjualan bersih jadi angka utama */}
-          <dl className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+          <dl className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
             <Kpi label="Penjualan" value={rp(bersih)}>
               {delta === null ? (
                 <span className="text-subtle">Belum ada pembanding</span>
@@ -166,16 +159,13 @@ export function Beranda() {
               )}
             </Kpi>
             <Kpi label="Transaksi" value={num(summary.transaksi)}>
-              {num(counts.lunas)} lunas · {num(counts.belum)} belum lunas
+              {summary.transaksi ? `rata-rata ${rp(Math.round(bersih / Number(summary.transaksi)))}` : "Belum ada transaksi"}
             </Kpi>
             <Kpi label="Item Terjual" value={num(summary.item)}>
               dari {num(produkTerjual)} produk
             </Kpi>
             <Kpi label="Laba Kotor" value={rp(summary.laba_kotor)} valueClass="text-[#12883e]">
               {margin === null ? "Margin -" : `Margin ${pct(margin)}`}
-            </Kpi>
-            <Kpi label="Total Piutang" value={rp(summary.piutang)} valueClass="text-[#a56a07]" className="col-span-2 md:col-span-1">
-              {num(counts.piutangTrx)} transaksi belum lunas
             </Kpi>
           </dl>
 

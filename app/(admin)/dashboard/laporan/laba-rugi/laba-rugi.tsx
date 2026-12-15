@@ -10,34 +10,32 @@ import { DataState, cx, toast } from "@/components/ui";
 import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page-head";
 import { StPagination, StSortTh, stBtnOutline, stBtnPrimary, stDataTd, type SortState } from "@/components/dash/st";
 import { TransactionDetail } from "@/components/trx/transaction-detail";
+import { useCan } from "@/components/access";
 
 type Items = { qty: number; total: number; transaction_item_costs: { harga_beli: number } | null }[];
-type Trx = { id: string; no_nota: string; created_at: string; total: number; sisa: number; status: string; transaction_items: Items };
+type Trx = { id: string; no_nota: string; created_at: string; total: number; status: string; transaction_items: Items };
 type Pay = { id: string; jenis: "bayar" | "pelunasan" | "refund"; jumlah: number; created_at: string; transactions: Trx };
 type Cash = { id: string; tanggal: string; jenis: "masuk" | "keluar"; kategori: string; nominal: number; catatan: string | null };
 
-type Kategori = "Penjualan" | "Pelunasan Piutang" | "Refund" | "Pemasukan Lain" | "Pengeluaran Lain";
+type Kategori = "Penjualan" | "Refund" | "Pemasukan Lain" | "Pengeluaran Lain";
 /** Satu baris rincian: pembayaran/transaksi kasir, atau catatan Keuangan (trxId null) */
-type Row = { id: string; trxId: string | null; waktu: string; kategori: Kategori; nominal: number; hpp: number; catatan: string; belumLunas: boolean };
+type Row = { id: string; trxId: string | null; waktu: string; kategori: Kategori; nominal: number; hpp: number; catatan: string };
 type SortKey = "waktu" | "kategori" | "nominal" | "hpp" | "catatan";
 
-const KATEGORI: Kategori[] = ["Penjualan", "Pelunasan Piutang", "Refund", "Pemasukan Lain", "Pengeluaran Lain"];
-const PENJUALAN = new Set<Kategori>(["Penjualan", "Pelunasan Piutang", "Refund"]);
+const KATEGORI: Kategori[] = ["Penjualan", "Refund", "Pemasukan Lain", "Pengeluaran Lain"];
+const PENJUALAN = new Set<Kategori>(["Penjualan", "Refund"]);
 const hppOf = (items: Items) => items.reduce((s, i) => s + Number(i.transaction_item_costs?.harga_beli ?? 0) * i.qty, 0);
 const angka = (n: number) => new Intl.NumberFormat("id-ID").format(Math.round(n));
 const neg = (n: number) => (n < 0 ? `-${rp(-n)}` : rp(n));
 
 /**
  * Laporan Laba Rugi.
- * Penjualan & HPP dari kasir. Bawaan (basis kas): pemasukan dihitung saat uang diterima; pembayaran sebagian
- * dan pelunasan piutang masuk di tanggal pembayarannya, dengan HPP sebanding porsi yang dibayar.
- * "Tampilkan pemasukan sebelum piutang dibayar": seluruh nilai transaksi masuk di tanggal transaksi.
+ * Penjualan & HPP dari pembayaran kasir (semua transaksi wajib lunas), dikurangi refund.
  * Pemasukan & pengeluaran lain dari Database > Keuangan (cash_entries).
  */
 export function LabaRugi() {
   const p = usePeriod("hari_ini");
   const { from, to } = p.range;
-  const [akrual, setAkrual] = useState(false);
   const [rows, setRows] = useState<Row[]>([]);
   const [hargaKosong, setHargaKosong] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -53,29 +51,23 @@ export function LabaRugi() {
     setLoading(true);
     setError(null);
     const sb = supabaseBrowser();
-    const trxCols = "id,no_nota,created_at,total,sisa,status,transaction_items(qty,total,transaction_item_costs(harga_beli))";
+    const trxCols = "id,no_nota,created_at,total,status,transaction_items(qty,total,transaction_item_costs(harga_beli))";
     const out: Row[] = [];
     for (let off = 0; ; off += 1000) {
-      const res = akrual
-        ? await sb.from("transactions").select(trxCols).eq("status", "selesai").gte("created_at", from).lt("created_at", to).order("created_at").range(off, off + 999)
-        : await sb
-            .from("payments")
-            .select(`id,jenis,jumlah,created_at,transactions!inner(${trxCols})`)
-            .eq("transactions.status", "selesai")
-            .gte("created_at", from)
-            .lt("created_at", to)
-            .order("created_at")
-            .range(off, off + 999);
+      const res = await sb
+        .from("payments")
+        .select(`id,jenis,jumlah,created_at,transactions!inner(${trxCols})`)
+        .eq("transactions.status", "selesai")
+        .gte("created_at", from)
+        .lt("created_at", to)
+        .order("created_at")
+        .range(off, off + 999);
       if (res.error) {
         setLoading(false);
         return setError(errMsg(res.error));
       }
       const data = (res.data ?? []) as unknown[];
-      if (akrual) {
-        for (const t of data as Trx[]) {
-          out.push({ id: t.id, trxId: t.id, waktu: t.created_at, kategori: "Penjualan", nominal: Number(t.total), hpp: hppOf(t.transaction_items), catatan: t.no_nota, belumLunas: Number(t.sisa) > 0 });
-        }
-      } else {
+      {
         for (const pay of data as Pay[]) {
           const t = pay.transactions;
           const total = Number(t.total);
@@ -84,11 +76,10 @@ export function LabaRugi() {
             id: pay.id,
             trxId: t.id,
             waktu: pay.created_at,
-            kategori: pay.jenis === "pelunasan" ? "Pelunasan Piutang" : pay.jenis === "refund" ? "Refund" : "Penjualan",
+            kategori: pay.jenis === "refund" ? "Refund" : "Penjualan",
             nominal,
             hpp: total > 0 ? (hppOf(t.transaction_items) * nominal) / total : 0,
             catatan: t.no_nota,
-            belumLunas: Number(t.sisa) > 0,
           });
         }
       }
@@ -113,7 +104,6 @@ export function LabaRugi() {
         nominal: c.jenis === "masuk" ? n : -n,
         hpp: 0,
         catatan: [c.kategori, c.catatan].filter(Boolean).join(": "),
-        belumLunas: false,
       });
     }
     setHargaKosong(Number((sum.data as { harga_beli_kosong?: number } | null)?.harga_beli_kosong ?? 0));
@@ -123,7 +113,7 @@ export function LabaRugi() {
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [from, to, akrual]);
+  }, [from, to]);
 
   const jual = rows.filter((r) => PENJUALAN.has(r.kategori));
   const penjualan = jual.reduce((s, r) => s + r.nominal, 0);
@@ -158,18 +148,19 @@ export function LabaRugi() {
     });
   }, [rows, pilih, sort]);
 
-  useEffect(() => setPage(1), [pilih, size, from, to, akrual]);
+  useEffect(() => setPage(1), [pilih, size, from, to]);
   const pages = Math.max(1, Math.ceil(filtered.length / size));
   const current = Math.min(page, pages);
   const shown = filtered.slice((current - 1) * size, current * size);
   const periode = `${fmtDate(from)} - ${fmtDate(new Date(new Date(to).getTime() - 1))}`;
 
+  const canExport = useCan("data.ekspor");
   async function exportXlsx() {
+    if (!canExport) return;
     try {
       const XLSX = await import("xlsx");
       const ringkas = [
         ["Laporan Laba Rugi", periode],
-        ["Basis", akrual ? "Pemasukan dihitung saat transaksi (termasuk piutang)" : "Pemasukan dihitung saat dibayar"],
         [],
         ["Penjualan", Math.round(penjualan)],
         ["Pemasukan Lain", Math.round(pemasukanLain)],
@@ -208,20 +199,6 @@ export function LabaRugi() {
       <PageHead title="Laba Rugi" crumbs={["Laporan"]}>
         <PeriodFilter p={p} />
       </PageHead>
-
-      <section aria-label="Pengaturan laporan" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
-        <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-heading sm:items-center">
-          <input type="checkbox" checked={akrual} onChange={(e) => setAkrual(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[#e11d74] sm:mt-0" />
-          <span>
-            <span className="font-medium">Tampilkan pemasukan sebelum piutang dibayar</span>
-            <span className="block text-xs text-muted">
-              {akrual
-                ? "Seluruh nilai transaksi dihitung di tanggal transaksi, walau belum lunas."
-                : "Pemasukan dihitung saat uang diterima. Pelunasan piutang masuk di tanggal pelunasannya."}
-            </span>
-          </span>
-        </label>
-      </section>
 
       {!loading && hargaKosong > 0 ? (
         <p role="note" className="mb-4 rounded-[var(--radius-st-md)] border border-[#f5d9a8] bg-[#fff8eb] px-4 py-3 text-sm text-[#653e00]">
@@ -269,11 +246,11 @@ export function LabaRugi() {
             </p>
             <p>
               <strong>Penjualan</strong>{" "}
-              {akrual ? "= total transaksi selesai di periode ini, termasuk yang belum lunas." : "= uang yang diterima di periode ini: pembayaran transaksi dan pelunasan piutang, dikurangi refund."}
+= uang yang diterima dari transaksi kasir di periode ini, dikurangi refund.
             </p>
             <p>
               <strong>HPP</strong> = harga dasar barang yang tercatat saat transaksi
-              {akrual ? "." : ", sebanding dengan porsi tagihan yang dibayar."} Transaksi yang dibatalkan tidak dihitung.
+. Transaksi yang dibatalkan tidak dihitung.
             </p>
             <p>
               <strong>Pemasukan dan Pengeluaran Lain</strong> diambil dari{" "}
@@ -318,7 +295,7 @@ export function LabaRugi() {
               ))}
             </fieldset>
           </div>
-          <button type="button" onClick={exportXlsx} disabled={loading || !rows.length} className={cx(stBtnPrimary, "shrink-0 sm:min-w-36")}>
+          <button type="button" hidden={!canExport} onClick={exportXlsx} disabled={loading || !rows.length} className={cx(stBtnPrimary, "shrink-0 sm:min-w-36")}>
             <Download className="size-4" aria-hidden="true" />
             Export
           </button>
@@ -359,7 +336,6 @@ export function LabaRugi() {
                           >
                             {r.catatan}
                           </button>
-                          {akrual && r.belumLunas ? <span className="ml-2 text-xs text-[#653e00]">belum lunas</span> : null}
                         </>
                       ) : (
                         <span className="text-heading">{r.catatan}</span>

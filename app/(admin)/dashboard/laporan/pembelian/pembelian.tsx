@@ -9,6 +9,7 @@ import { fmtDate } from "@/lib/format";
 import { DataState, cx, toast } from "@/components/ui";
 import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page-head";
 import { StPagination, StSelect, StSortTh, stBtnPrimary, stDataTd, stField, type SortState } from "@/components/dash/st";
+import { useCan } from "@/components/access";
 
 type Row = {
   id: string;
@@ -113,7 +114,9 @@ export function Pembelian() {
   const totQty = basis.reduce((s, e) => s + e.qty, 0);
   const totHutang = [...perPembelian.values()].reduce((s, n) => s + n, 0);
 
+  const canExport = useCan("data.ekspor");
   async function download() {
+    if (!canExport) return;
     try {
       const XLSX = await import("xlsx");
       const aoa = [
@@ -150,7 +153,7 @@ export function Pembelian() {
             </Link>
             . Pembelian yang dibatalkan tidak dihitung.
           </p>
-          <button type="button" onClick={download} disabled={loading || !list.length} className={cx(stBtnPrimary, "shrink-0")}>
+          <button type="button" hidden={!canExport} onClick={download} disabled={loading || !list.length} className={cx(stBtnPrimary, "shrink-0")}>
             <Download className="size-4" aria-hidden="true" />
             Download Laporan
           </button>

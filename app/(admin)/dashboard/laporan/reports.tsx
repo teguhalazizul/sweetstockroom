@@ -20,7 +20,6 @@ const TABS = [
   { value: "kategori", label: "Penjualan per Kategori" },
   { value: "kasir", label: "Penjualan per Kasir" },
   { value: "metode", label: "Penjualan per Metode Bayar" },
-  { value: "piutang", label: "Piutang Pelanggan" },
   { value: "hutang", label: "Hutang Supplier" },
   { value: "shift", label: "Shift Kasir" },
 ] as const;
@@ -74,7 +73,6 @@ type Item = { variant_id: string; nama: string; label: string | null; kategori: 
 type Cat = { kategori: string; qty: number; bersih: number; hpp: number; laba: number };
 type Method = { metode: string; jenis: string; transaksi: number; jumlah: number };
 type Cashier = { kasir_id: string; nama: string | null; transaksi: number; bersih: number };
-type Debt = { id: string; no_nota: string; created_at: string; total: number; dibayar: number; sisa: number; customers: { nama: string; whatsapp: string | null } | null };
 type Hutang = { id: string; no_pembelian: string; tanggal: string; jatuh_tempo: string | null; total: number; dibayar: number; sisa: number; suppliers: { nama: string } | null };
 type Shift = {
   id: string;
@@ -133,14 +131,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
               ? await sb.rpc("report_methods", args)
               : tab === "kasir"
                 ? await sb.rpc("report_cashiers", args)
-                : tab === "piutang"
-                  ? await sb
-                      .from("transactions")
-                      .select("id,no_nota,created_at,total,dibayar,sisa,customers(nama,whatsapp)")
-                      .eq("status", "selesai")
-                      .gt("sisa", 0)
-                      .order("created_at")
-                  : await sb
+                : await sb
                       .from("shifts")
                       .select("id,dibuka,ditutup,kas_awal,kas_seharusnya,kas_akhir_fisik,catatan,profiles(nama)")
                       .gte("dibuka", from)
@@ -161,7 +152,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
     window.history.replaceState(null, "", `?tab=${t}`);
   }
 
-  const periodic = tab !== "piutang" && tab !== "hutang";
+  const periodic = tab !== "hutang";
 
   let body: ReactNode = null;
   if (tab === "penjualan") {
@@ -275,28 +266,6 @@ export function Reports({ initialTab }: { initialTab: string }) {
         ]}
       />
     );
-  } else if (tab === "piutang") {
-    body = (
-      <ReportTable<Debt>
-        rows={data as Debt[]}
-        rowKey={(r) => r.id}
-        cols={[
-          {
-            label: "No. Nota",
-            cell: (r) => (
-              <button type="button" className="num min-h-10 font-medium underline underline-offset-2" onClick={() => setDetail(r.id)}>
-                {r.no_nota}
-              </button>
-            ),
-          },
-          { label: "Tanggal", cell: (r) => fmtDate(r.created_at) },
-          { label: "Pelanggan", cell: (r) => r.customers?.nama ?? "Umum" },
-          { label: "Total", right: true, cell: (r) => rp(r.total) },
-          { label: "Dibayar", right: true, cell: (r) => rp(r.dibayar) },
-          { label: "Sisa", right: true, cell: (r) => <span className="font-medium text-warn">{rp(r.sisa)}</span>, total: (x) => rp(sum(x, (r) => r.sisa)) },
-        ]}
-      />
-    );
   } else {
     body = (
       <ReportTable<Shift>
@@ -337,7 +306,6 @@ export function Reports({ initialTab }: { initialTab: string }) {
           </option>
         ))}
       </StSelect>
-      {tab === "piutang" ? <p className="mb-3 text-sm text-muted">Semua transaksi yang belum lunas, tanpa batas periode.</p> : null}
       {tab === "hutang" ? <p className="mb-3 text-sm text-muted">Semua pembelian ke supplier yang belum lunas, tanpa batas periode. Klik nomor untuk membayar.</p> : null}
       {tab === "transaksi" ? (
         <DataTransaksi from={from} to={to} onDetail={setDetail} />
@@ -347,7 +315,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
         error={error}
         empty={!data.length}
         onRetry={load}
-        emptyTitle={tab === "piutang" ? "Tidak ada piutang" : tab === "hutang" ? "Tidak ada hutang ke supplier" : tab === "shift" ? "Tidak ada shift di periode ini" : "Belum ada data di periode ini"}
+        emptyTitle={tab === "hutang" ? "Tidak ada hutang ke supplier" : tab === "shift" ? "Tidak ada shift di periode ini" : "Belum ada data di periode ini"}
         emptyText={tab === "shift" ? "Shift hanya tercatat bila fitur shift diaktifkan di Pengaturan." : undefined}
       >
         {body}

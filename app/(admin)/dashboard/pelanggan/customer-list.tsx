@@ -14,7 +14,7 @@ type Row = {
   whatsapp: string | null;
   catatan: string | null;
   created_at: string;
-  transactions: { total: number; sisa: number; status: string; created_at: string }[];
+  transactions: { total: number; status: string; created_at: string }[];
 };
 
 export function CustomerList() {
@@ -22,7 +22,6 @@ export function CustomerList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState("");
-  const [onlyDebt, setOnlyDebt] = useState(false);
   const [form, setForm] = useState<{ nama: string; wa: string; catatan: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [formErr, setFormErr] = useState<string | null>(null);
@@ -32,7 +31,7 @@ export function CustomerList() {
     setError(null);
     const { data, error } = await supabaseBrowser()
       .from("customers")
-      .select("id,nama,whatsapp,catatan,created_at,transactions(total,sisa,status,created_at)")
+      .select("id,nama,whatsapp,catatan,created_at,transactions(total,status,created_at)")
       .order("nama")
       .limit(5000);
     setLoading(false);
@@ -52,13 +51,12 @@ export function CustomerList() {
         return {
           ...r,
           belanja: ok.reduce((s, t) => s + Number(t.total), 0),
-          sisa: ok.reduce((s, t) => s + Number(t.sisa), 0),
           terakhir: ok.map((t) => t.created_at).sort().at(-1) ?? null,
           jumlah: ok.length,
         };
       })
-      .filter((r) => (!onlyDebt || r.sisa > 0) && (!n || r.nama.toLowerCase().includes(n) || (digits.length >= 3 && (r.whatsapp ?? "").includes(normalizeWa(digits)))));
-  }, [rows, q, onlyDebt]);
+      .filter((r) => (!n || r.nama.toLowerCase().includes(n) || (digits.length >= 3 && (r.whatsapp ?? "").includes(normalizeWa(digits)))));
+  }, [rows, q]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -84,10 +82,6 @@ export function CustomerList() {
       </PageHead>
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama atau nomor WhatsApp" aria-label="Cari pelanggan" className="sm:max-w-sm" />
-        <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input type="checkbox" className="size-5 accent-ink" checked={onlyDebt} onChange={(e) => setOnlyDebt(e.target.checked)} />
-          Hanya yang punya sisa tagihan
-        </label>
       </div>
       <DataState
         loading={loading}
@@ -105,7 +99,6 @@ export function CustomerList() {
                 <th className={th}>WhatsApp</th>
                 <th className={thR}>Transaksi</th>
                 <th className={thR}>Total belanja</th>
-                <th className={thR}>Sisa tagihan</th>
                 <th className={th}>Terakhir belanja</th>
               </tr>
             </thead>
@@ -120,7 +113,6 @@ export function CustomerList() {
                   <td className={td}>{waDisplay(r.whatsapp)}</td>
                   <td className={tdR}>{r.jumlah}</td>
                   <td className={tdR}>{rp(r.belanja)}</td>
-                  <td className={tdR}>{r.sisa > 0 ? <span className="font-medium text-warn">{rp(r.sisa)}</span> : "-"}</td>
                   <td className={td}>{r.terakhir ? fmtDate(r.terakhir) : "-"}</td>
                 </tr>
               ))}
