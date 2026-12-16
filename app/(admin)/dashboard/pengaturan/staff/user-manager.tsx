@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import type { Profile, Role } from "@/lib/types";
-import { Button, DataState, Dialog, Field, Input, Select, Tag, toast, td, th, Table } from "@/components/ui";
+import { KeyRound, Pencil, RectangleEllipsis, Trash2 } from "lucide-react";
+import { Button, DataState, Dialog, Field, IconButton, Input, Select, Tag, toast, td, th, Table } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
 import { changeUserEmail, createUser, deleteUser, resetPassword } from "./actions";
 import { JENIS, normalizeRole, type AccessRole } from "../peran/peran-manager";
@@ -122,26 +123,33 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
                 </td>
                 <td className={td}>{p.aktif ? <Tag tone="ok">Aktif</Tag> : <Tag tone="warn">Nonaktif</Tag>}</td>
                 <td className={td}>
-                  {(
-                    <div className="flex justify-end gap-1">
-                      <Button variant="ghost" className="min-h-10" onClick={() => setEdit(p)}>
-                        Ubah
-                      </Button>
-                      <Button variant="ghost" className="min-h-10" onClick={() => setReset(p)} disabled={!hasServiceKey}>
-                        Reset password
-                      </Button>
-                      {punyaPin && p.aktif ? (
-                        <Button variant="ghost" className="min-h-10" onClick={() => setPinFor(p)}>
-                          {punyaPin.has(p.id) ? "Ubah PIN penjual" : "Atur PIN penjual"}
-                        </Button>
-                      ) : null}
-                      {p.id !== me.id ? (
-                        <Button variant="ghost" className="min-h-10 text-bad" onClick={() => setHapus(p)} disabled={!hasServiceKey}>
-                          Hapus
-                        </Button>
-                      ) : null}
-                    </div>
-                  )}
+                  {/* Slot ikon tetap 4 kolom agar baris tanpa PIN/Hapus tetap sejajar */}
+                  <div className="flex justify-end gap-1">
+                    <IconButton label={`Ubah ${p.nama}`} onClick={() => setEdit(p)}>
+                      <Pencil className="size-[18px]" aria-hidden="true" />
+                    </IconButton>
+                    <IconButton label={`Reset password ${p.nama}`} onClick={() => setReset(p)} disabled={!hasServiceKey}>
+                      <KeyRound className="size-[18px]" aria-hidden="true" />
+                    </IconButton>
+                    {punyaPin && p.aktif ? (
+                      <IconButton
+                        label={`${punyaPin.has(p.id) ? "Ubah" : "Atur"} PIN penjual ${p.nama}`}
+                        onClick={() => setPinFor(p)}
+                        className={punyaPin.has(p.id) ? undefined : "text-muted"}
+                      >
+                        <RectangleEllipsis className="size-[18px]" aria-hidden="true" />
+                      </IconButton>
+                    ) : (
+                      <span className="size-11" aria-hidden="true" />
+                    )}
+                    {p.id !== me.id ? (
+                      <IconButton label={`Hapus ${p.nama}`} onClick={() => setHapus(p)} disabled={!hasServiceKey} className="text-bad hover:bg-bad-bg">
+                        <Trash2 className="size-[18px]" aria-hidden="true" />
+                      </IconButton>
+                    ) : (
+                      <span className="size-11" aria-hidden="true" />
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
