@@ -16,8 +16,10 @@ type Raw = {
   total: number;
   dibayar: number;
   kasir_id: string;
+  penjual_id: string | null;
   customers: { nama: string } | null;
   kasir: { nama: string; email: string | null } | null;
+  penjual: { nama: string } | null;
   payments: { metode: string; jenis: string }[];
   transaction_items: { qty: number; total: number; transaction_item_costs: { harga_beli: number } | null }[];
 };
@@ -29,6 +31,8 @@ type Row = {
   kasirId: string;
   kasir: string;
   email: string;
+  penjualId: string;
+  penjual: string;
   pelanggan: string;
   metode: string[];
   untung: number;
@@ -39,6 +43,7 @@ type Row = {
 const COLS = [
   { key: "nota", label: "No. Nota" },
   { key: "kasir", label: "Staf" },
+  { key: "penjual", label: "Penjual" },
   { key: "waktu", label: "Tanggal" },
   { key: "pelanggan", label: "Pelanggan" },
   { key: "metode", label: "Metode Pembayaran" },
@@ -72,6 +77,9 @@ function toRow(t: Raw): Row {
     kasirId: t.kasir_id,
     kasir: t.kasir?.nama ?? "-",
     email: t.kasir?.email ?? "",
+    // transaksi tanpa penjual tercatat atas nama kasirnya
+    penjualId: t.penjual_id ?? t.kasir_id,
+    penjual: t.penjual?.nama ?? t.kasir?.nama ?? "-",
     pelanggan: t.customers?.nama ?? "Umum",
     metode: [...new Set(bayar.map((p) => p.metode))],
     untung: omzet - hpp,
@@ -89,6 +97,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
   const [kasirs, setKasirs] = useState<{ id: string; nama: string }[]>([]);
   const [metode, setMetode] = useState("");
   const [kasir, setKasir] = useState("");
+  const [penjual, setPenjual] = useState("");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<SortState<ColKey>>({ key: "waktu", dir: -1 });
   const [page, setPage] = useState(1);
@@ -116,7 +125,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
       const { data, error } = await sb
         .from("transactions")
         .select(
-          "id,no_nota,created_at,total,dibayar,kasir_id,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama,email),payments(metode,jenis),transaction_items(qty,total,transaction_item_costs(harga_beli))",
+          "id,no_nota,created_at,total,dibayar,kasir_id,penjual_id,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama,email),penjual:profiles!transactions_penjual_id_fkey(nama),payments(metode,jenis),transaction_items(qty,total,transaction_item_costs(harga_beli))",
         )
         .eq("status", "selesai")
         .gte("created_at", from)
@@ -144,12 +153,14 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
       (r) =>
         (!metode || r.metode.includes(metode)) &&
         (!kasir || r.kasirId === kasir) &&
+        (!penjual || r.penjualId === penjual) &&
         (!n || r.nota.toLowerCase().includes(n)),
     );
     const val = (r: Row): string | number => {
       switch (sort.key) {
         case "nota": return r.nota;
         case "kasir": return (r.email || r.kasir).toLowerCase();
+        case "penjual": return r.penjual.toLowerCase();
         case "waktu": return r.waktu;
         case "pelanggan": return r.pelanggan.toLowerCase();
         case "metode": return r.metode.join(", ").toLowerCase();
@@ -163,9 +174,9 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
       const y = val(b);
       return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
     });
-  }, [rows, metode, kasir, q, sort]);
+  }, [rows, metode, kasir, penjual, q, sort]);
 
-  useEffect(() => setPage(1), [metode, kasir, q, size, from, to]);
+  useEffect(() => setPage(1), [metode, kasir, penjual, q, size, from, to]);
   const pages = Math.max(1, Math.ceil(filtered.length / size));
   const current = Math.min(page, pages);
   const shown = filtered.slice((current - 1) * size, current * size);
@@ -192,6 +203,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
         switch (k) {
           case "nota": return r.nota;
           case "kasir": return r.email || r.kasir;
+          case "penjual": return r.penjual;
           case "waktu": return waktu(r.waktu);
           case "pelanggan": return r.pelanggan;
           case "metode": return r.metode.join(", ");
@@ -248,7 +260,14 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
               </option>
             ))}
           </StSelect>
-
+          <StSelect label="Penjual" value={penjual} onChange={setPenjual}>
+            <option value="">Semua Penjual</option>
+            {kasirs.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.nama}
+              </option>
+            ))}
+          </StSelect>
         </div>
         <div className="mt-3 flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
           <label className="relative block w-full sm:w-80">
@@ -270,7 +289,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
       >
         <section aria-label="Data transaksi" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
           <div className="min-w-0 overflow-x-auto">
-            <table className="w-full min-w-[960px] border-separate border-spacing-0 text-sm">
+            <table className="w-full min-w-[1080px] border-separate border-spacing-0 text-sm">
               <thead>
                 <tr>
                   {cols.map((c, i) => (
@@ -306,6 +325,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
                         {r.email ? <span className="block text-xs text-muted">{r.email}</span> : null}
                       </td>
                     ) : null}
+                    {show("penjual") ? <td className={cx(stDataTd, "whitespace-nowrap text-heading")}>{r.penjual}</td> : null}
                     {show("waktu") ? <td className={cx(stDataTd, "num whitespace-nowrap text-heading")}>{waktu(r.waktu)}</td> : null}
                     {show("pelanggan") ? <td className={cx(stDataTd, "whitespace-nowrap")}>{r.pelanggan}</td> : null}
                     {show("metode") ? <td className={cx(stDataTd, "whitespace-nowrap")}>{r.metode.join(", ") || <span className="text-muted">-</span>}</td> : null}

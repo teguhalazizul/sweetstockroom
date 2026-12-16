@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { addDays, fmtDate, fmtDateTime, num, rp } from "@/lib/format";
-import { DataState, Segmented, Table, Tag, td, tdR, th, thR } from "@/components/ui";
+import { DataState, Segmented, Table, Tag, cx, td, tdR, th, thR } from "@/components/ui";
 import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page-head";
 import { DailyBarChart } from "@/components/dash/bar-chart";
 import { TransactionDetail } from "@/components/trx/transaction-detail";
@@ -261,6 +261,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
             { label: "Penjualan bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
           ]}
         />
+        <PenjualLog from={from} to={to} />
       </>
     );
   } else if (tab === "hutang") {
@@ -347,5 +348,75 @@ export function Reports({ initialTab }: { initialTab: string }) {
       )}
       <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel onChanged={load} />
     </Shell>
+  );
+}
+
+type LogRow = {
+  id: number;
+  created_at: string;
+  akun: { nama: string } | null;
+  dari: { nama: string } | null;
+  ke: { nama: string } | null;
+};
+
+/** Riwayat pergantian penjual di layar kasir pada periode yang sama */
+function PenjualLog({ from, to }: { from: string; to: string }) {
+  const [rows, setRows] = useState<LogRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const { data, error } = await supabaseBrowser()
+      .from("penjual_log")
+      .select("id,created_at,akun:profiles!penjual_log_akun_id_fkey(nama),dari:profiles!penjual_log_dari_id_fkey(nama),ke:profiles!penjual_log_ke_id_fkey(nama)")
+      .gte("created_at", from)
+      .lt("created_at", to)
+      .order("created_at", { ascending: false })
+      .limit(500);
+    setLoading(false);
+    if (error) {
+      // tabel belum ada: migrasi riwayat penjual belum dijalankan
+      return setError(error.code === "42P01" || error.code === "PGRST205" ? "Riwayat ganti penjual aktif setelah pembaruan database dijalankan." : errMsg(error));
+    }
+    setRows((data ?? []) as unknown as LogRow[]);
+  }, [from, to]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // akun kasir yang login, atau penjual kosong = akun itu sendiri
+  const nama = (p: { nama: string } | null, akun: LogRow["akun"]) => p?.nama ?? `${akun?.nama ?? "-"} (akun sendiri)`;
+
+  return (
+    <section aria-labelledby="penjual-log-judul" className="mt-6">
+      <h2 id="penjual-log-judul" className="mb-1 text-base font-semibold text-heading">
+        Riwayat ganti penjual
+      </h2>
+      <p className="mb-3 text-sm text-muted">Dicatat setiap kali penjual diganti di layar kasir, termasuk akun yang sedang login saat itu.</p>
+      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum ada pergantian penjual di periode ini">
+        <Table>
+          <thead>
+            <tr>
+              <th className={th}>Waktu</th>
+              <th className={th}>Akun kasir</th>
+              <th className={th}>Dari</th>
+              <th className={th}>Menjadi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <td className={td}>{fmtDateTime(r.created_at)}</td>
+                <td className={td}>{r.akun?.nama ?? "-"}</td>
+                <td className={td}>{nama(r.dari, r.akun)}</td>
+                <td className={cx(td, "font-medium")}>{nama(r.ke, r.akun)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </DataState>
+    </section>
   );
 }

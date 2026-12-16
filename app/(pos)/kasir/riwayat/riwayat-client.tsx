@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { rp, fmtTime, todayWIB, wibRange } from "@/lib/format";
-import { DataState, Input, PayStatusTag, Segmented, Table, td, tdR, th, thR } from "@/components/ui";
+import { DataState, Input, PayStatusTag, Segmented, Select, Table, td, tdR, th, thR } from "@/components/ui";
 import { TransactionDetail } from "@/components/trx/transaction-detail";
 
 type Row = {
@@ -15,7 +15,10 @@ type Row = {
   sisa: number;
   status: string;
   status_bayar: string;
+  kasir_id: string;
   customers: { nama: string } | null;
+  kasir: { nama: string } | null;
+  penjual: { nama: string } | null;
   payments: { metode: string; jumlah: number; tipe_metode: string; jenis: string }[];
   transaction_items: { qty: number }[];
 };
@@ -26,6 +29,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"semua" | "selesai" | "batal">("semua");
+  const [penjual, setPenjual] = useState("");
   const [open, setOpen] = useState<string | null>(null);
 
   async function load() {
@@ -35,7 +39,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
     const { from, to } = wibRange(today, today);
     const { data, error } = await supabaseBrowser()
       .from("transactions")
-      .select("id,no_nota,created_at,total,sisa,status,status_bayar,customers(nama),payments(metode,jumlah,tipe_metode,jenis),transaction_items(qty)")
+      .select("id,no_nota,created_at,total,sisa,status,status_bayar,kasir_id,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama),penjual:profiles!transactions_penjual_id_fkey(nama),payments(metode,jumlah,tipe_metode,jenis),transaction_items(qty)")
       .gte("created_at", from)
       .lt("created_at", to)
       .order("created_at", { ascending: false });
@@ -47,14 +51,19 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
     void load();
   }, []);
 
+  // transaksi tanpa penjual tercatat atas nama kasirnya
+  const namaPenjual = (r: Row) => r.penjual?.nama ?? r.kasir?.nama ?? "-";
+  const daftarPenjual = useMemo(() => [...new Set(rows.map(namaPenjual))].sort((a, b) => a.localeCompare(b, "id")), [rows]);
+
   const filtered = useMemo(
     () =>
       rows.filter(
         (r) =>
           (tab === "semua" ? true : tab === "batal" ? r.status === "batal" : r.status === "selesai") &&
+          (!penjual || namaPenjual(r) === penjual) &&
           (!q || r.no_nota.toLowerCase().includes(q.toLowerCase()) || r.customers?.nama.toLowerCase().includes(q.toLowerCase())),
       ),
-    [rows, q, tab],
+    [rows, q, tab, penjual],
   );
 
   const ok = rows.filter((r) => r.status === "selesai");
@@ -89,6 +98,12 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
             { value: "batal", label: "Batal" },
           ]}
         />
+        <Select value={penjual} onChange={(e) => setPenjual(e.target.value)} aria-label="Filter penjual" className="sm:w-48">
+          <option value="">Semua penjual</option>
+          {daftarPenjual.map((n) => (
+            <option key={n}>{n}</option>
+          ))}
+        </Select>
       </div>
       <DataState
         loading={loading}
@@ -103,6 +118,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
               <th className={th}>Jam</th>
               <th className={th}>No. Nota</th>
               <th className={th}>Pelanggan</th>
+              <th className={th}>Penjual</th>
               <th className={thR}>Item</th>
               <th className={th}>Metode</th>
               <th className={thR}>Total</th>
@@ -119,6 +135,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
                   </button>
                 </td>
                 <td className={td}>{r.customers?.nama ?? "Umum"}</td>
+                <td className={td}>{namaPenjual(r)}</td>
                 <td className={tdR}>{r.transaction_items.reduce((s, i) => s + i.qty, 0)}</td>
                 <td className={td}>{[...new Set(r.payments.map((p) => p.metode))].join(", ") || "-"}</td>
                 <td className={tdR}>{rp(r.total)}</td>
