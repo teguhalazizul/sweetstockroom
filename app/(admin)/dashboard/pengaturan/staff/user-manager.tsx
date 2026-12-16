@@ -6,7 +6,7 @@ import { errMsg } from "@/lib/errors";
 import type { Profile, Role } from "@/lib/types";
 import { Button, DataState, Dialog, Field, Input, Select, Tag, toast, td, th, Table } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
-import { createUser, resetPassword } from "./actions";
+import { changeUserEmail, createUser, deleteUser, resetPassword } from "./actions";
 import { JENIS, normalizeRole, type AccessRole } from "../peran/peran-manager";
 
 type Peran = Pick<AccessRole, "id" | "nama" | "dasar" | "jenis">;
@@ -40,6 +40,7 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
   const [create, setCreate] = useState(false);
   const [reset, setReset] = useState<Profile | null>(null);
   const [pinFor, setPinFor] = useState<Profile | null>(null);
+  const [hapus, setHapus] = useState<Profile | null>(null);
   /** id staf yang sudah punya PIN penjual; null = fitur penjual belum ada di database */
   const [punyaPin, setPunyaPin] = useState<Set<string> | null>(null);
   const [peran, setPeran] = useState<Peran[]>([]);
@@ -73,7 +74,7 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
       </PageHead>
       {!hasServiceKey ? (
         <div role="status" className="mb-4 rounded-[var(--radius-ui)] bg-warn-bg px-4 py-3 text-sm text-warn">
-          Tambah user dan reset password butuh <code className="font-semibold">SUPABASE_SERVICE_ROLE_KEY</code> di file <code>.env.local</code> server.
+          Tambah user, ganti email, reset password, dan hapus akun butuh <code className="font-semibold">SUPABASE_SERVICE_ROLE_KEY</code> di file <code>.env.local</code> server.
           Ubah nama, role, dan status akun yang sudah ada tetap bisa dilakukan tanpa key ini.
         </div>
       ) : null}
@@ -134,6 +135,11 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
                           {punyaPin.has(p.id) ? "Ubah PIN penjual" : "Atur PIN penjual"}
                         </Button>
                       ) : null}
+                      {p.id !== me.id ? (
+                        <Button variant="ghost" className="min-h-10 text-bad" onClick={() => setHapus(p)} disabled={!hasServiceKey}>
+                          Hapus
+                        </Button>
+                      ) : null}
                     </div>
                   )}
                 </td>
@@ -143,7 +149,8 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
         </Table>
       </DataState>
 
-      <EditDialog p={edit} me={me} peran={peran} onClose={() => setEdit(null)} onSaved={load} />
+      <EditDialog p={edit} me={me} peran={peran} hasServiceKey={hasServiceKey} onClose={() => setEdit(null)} onSaved={load} />
+      <DeleteDialog p={hapus} onClose={() => setHapus(null)} onDone={load} />
       <CreateDialog open={create} peran={peran} onClose={() => setCreate(false)} onSaved={load} />
       <ResetDialog p={reset} onClose={() => setReset(null)} />
       <PinPenjualDialog
@@ -159,16 +166,19 @@ function EditDialog({
   p,
   me,
   peran,
+  hasServiceKey,
   onClose,
   onSaved,
 }: {
   p: Profile | null;
   me: { id: string };
   peran: Peran[];
+  hasServiceKey: boolean;
   onClose: () => void;
   onSaved: () => void;
 }) {
   const [nama, setNama] = useState("");
+  const [email, setEmail] = useState("");
   const [pick, setPick] = useState("kasir");
   const [aktif, setAktif] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -176,6 +186,7 @@ function EditDialog({
   useEffect(() => {
     if (p) {
       setNama(p.nama);
+      setEmail(p.email ?? "");
       setPick(toPick(p));
       setAktif(p.aktif);
       setErr(null);
@@ -189,7 +200,16 @@ function EditDialog({
     const chosen = pick.startsWith("p:") ? peran.find((x) => `p:${x.id}` === pick) : undefined;
     if (!self && pick !== "owner" && !chosen) return setErr("Pilih peran untuk user ini.");
     const role: Role = chosen ? chosen.dasar : self ? p.role : "owner";
+    const emailBaru = email.trim().toLowerCase();
+    const gantiEmail = !self && emailBaru !== (p.email ?? "").toLowerCase();
     setBusy(true);
+    if (gantiEmail) {
+      const r = await changeUserEmail({ id: p.id, email: emailBaru });
+      if (!r.ok) {
+        setBusy(false);
+        return setErr(r.error);
+      }
+    }
     const sb = supabaseBrowser();
     const { error } = await sb.rpc("update_user", { p_id: p.id, p_nama: nama, p_role: role, p_aktif: aktif });
     if (error) {
@@ -207,7 +227,7 @@ function EditDialog({
       }
     }
     setBusy(false);
-    toast.ok("User disimpan.");
+    toast.ok(gantiEmail ? `User disimpan. ${nama} sekarang masuk dengan ${emailBaru}.` : "User disimpan.");
     onClose();
     onSaved();
   }
@@ -218,6 +238,13 @@ function EditDialog({
         <form onSubmit={save} className="flex flex-col gap-4">
           <Field label="Nama" htmlFor="u-nama">
             <Input id="u-nama" value={nama} onChange={(e) => setNama(e.target.value)} />
+          </Field>
+          <Field
+            label="Email login"
+            htmlFor="u-email"
+            hint={self ? "Ganti email akun sendiri di Pengaturan, Profil." : hasServiceKey ? "User langsung masuk dengan email baru. Password tidak berubah." : "Butuh SUPABASE_SERVICE_ROLE_KEY untuk mengganti email."}
+          >
+            <Input id="u-email" type="email" autoComplete="off" value={email} disabled={self || !hasServiceKey} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <Field label="Peran" htmlFor="u-role" hint={self ? "Peran akun sendiri tidak bisa diubah." : "Peran diatur di Pengaturan, Peran & Hak Akses."}>
             <PeranSelect id="u-role" value={pick} disabled={self} onChange={setPick} peran={peran} />
@@ -232,6 +259,46 @@ function EditDialog({
             <Button type="submit" variant="primary" loading={busy}>Simpan</Button>
           </div>
         </form>
+      ) : null}
+    </Dialog>
+  );
+}
+
+function DeleteDialog({ p, onClose, onDone }: { p: Profile | null; onClose: () => void; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => setErr(null), [p]);
+  async function hapus() {
+    if (!p) return;
+    setBusy(true);
+    const r = await deleteUser({ id: p.id });
+    setBusy(false);
+    if (!r.ok) return setErr(r.error);
+    toast.ok(`Akun ${p.nama} dihapus.`);
+    onClose();
+    onDone();
+  }
+  return (
+    <Dialog
+      open={!!p}
+      onClose={onClose}
+      title="Hapus akun"
+      size="sm"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>Batal</Button>
+          <Button variant="danger" onClick={hapus} loading={busy}>Hapus akun</Button>
+        </>
+      }
+    >
+      {p ? (
+        <div className="flex flex-col gap-3 text-sm text-heading">
+          <p>
+            Hapus akun <strong>{p.nama}</strong> ({p.email ?? "tanpa email"})? Akun tidak bisa login lagi dan tindakan ini tidak bisa dibatalkan.
+          </p>
+          <p className="text-muted">Akun yang sudah punya transaksi atau shift tidak bisa dihapus. Untuk akun seperti itu, nonaktifkan saja lewat tombol Ubah.</p>
+          {err ? <p role="alert" className="text-bad">{err}</p> : null}
+        </div>
       ) : null}
     </Dialog>
   );

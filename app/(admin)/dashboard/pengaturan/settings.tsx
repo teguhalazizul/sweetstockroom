@@ -13,6 +13,7 @@ import { Button, Card, DataState, Dialog, ErrorState, Field, Input, LoadingRows,
 import { useAccess } from "@/components/access";
 import { PageHead, Shell } from "@/components/dash/page-head";
 import { PrinterSettings } from "@/components/printer-settings";
+import { changeMyEmail } from "./staff/actions";
 
 /** Bagian pengaturan; setiap bagian punya submenu sendiri di sidebar (?tab=...) */
 const SECTIONS = [
@@ -368,6 +369,9 @@ function ProfileTab() {
   const [pin2, setPin2] = useState("");
   const [pinBusy, setPinBusy] = useState(false);
   const [hasPin, setHasPin] = useState(false);
+  const [emailBaru, setEmailBaru] = useState("");
+  const [emailPw, setEmailPw] = useState("");
+  const [emailBusy, setEmailBusy] = useState(false);
 
   async function load() {
     setError(null);
@@ -409,6 +413,21 @@ function ProfileTab() {
     toast.ok("Password diganti.");
   }
 
+  async function saveEmail(e: React.FormEvent) {
+    e.preventDefault();
+    if (!me) return;
+    setEmailBusy(true);
+    const r = await changeMyEmail({ email: emailBaru, password: emailPw });
+    if (r.ok) await supabaseBrowser().auth.refreshSession();
+    setEmailBusy(false);
+    if (!r.ok) return toast.bad(r.error);
+    const baru = emailBaru.trim().toLowerCase();
+    setMe({ ...me, email: baru });
+    setEmailBaru("");
+    setEmailPw("");
+    toast.ok(`Email diganti. Mulai sekarang masuk dengan ${baru}.`);
+  }
+
   async function savePin(e: React.FormEvent) {
     e.preventDefault();
     if (!/^\d{6}$/.test(pin)) return toast.bad("PIN harus 6 digit angka.");
@@ -433,7 +452,11 @@ function ProfileTab() {
           <Field label="Nama" htmlFor="p-nama">
             <Input id="p-nama" value={nama} onChange={(e) => setNama(e.target.value)} autoComplete="name" />
           </Field>
-          <Field label="Email" htmlFor="p-email" hint="Email dipakai untuk masuk dan tidak bisa diubah di sini.">
+          <Field
+            label="Email"
+            htmlFor="p-email"
+            hint={me.role === "owner" ? "Email dipakai untuk masuk. Ganti lewat kartu Ganti email." : "Email dipakai untuk masuk. Minta Owner bila perlu diganti."}
+          >
             <Input id="p-email" value={me.email} readOnly className="bg-cream text-muted" />
           </Field>
           <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
@@ -458,6 +481,21 @@ function ProfileTab() {
           </div>
         </form>
       </Card>
+      {me.role === "owner" ? (
+        <Card title="Ganti email">
+          <form onSubmit={saveEmail} className="flex flex-col gap-4">
+            <Field label="Email baru" htmlFor="p-email-baru">
+              <Input id="p-email-baru" type="email" autoComplete="email" value={emailBaru} onChange={(e) => setEmailBaru(e.target.value)} />
+            </Field>
+            <Field label="Password saat ini" htmlFor="p-email-pw" hint="Untuk memastikan ini memang Anda.">
+              <Input id="p-email-pw" type="password" autoComplete="current-password" value={emailPw} onChange={(e) => setEmailPw(e.target.value)} />
+            </Field>
+            <div>
+              <Button type="submit" variant="primary" loading={emailBusy}>Simpan Email</Button>
+            </div>
+          </form>
+        </Card>
+      ) : null}
       {me.role === "owner" ? (
       <Card title="PIN persetujuan">
         <form onSubmit={savePin} className="flex flex-col gap-4">
