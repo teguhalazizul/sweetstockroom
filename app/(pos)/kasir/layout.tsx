@@ -15,7 +15,7 @@ export default async function KasirLayout({
   if (!access.kasir) redirect("/dashboard");
   return (
     <AccessProvider value={access}>
-      <div className="flex min-h-dvh flex-col text-base">
+      <div data-kasir className="flex min-h-dvh flex-col text-base">
         <KasirHeader nama={profile.nama} role={profile.role} />
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         <Toaster lift />

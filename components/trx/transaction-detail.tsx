@@ -17,6 +17,7 @@ type Detail = {
   diskon_item: number;
   diskon_transaksi: number;
   diskon_voucher: number;
+  pajak: number;
   total: number;
   dibayar: number;
   sisa: number;
@@ -36,7 +37,7 @@ type Detail = {
 };
 
 const SELECT =
-  "id,no_nota,created_at,subtotal,diskon_item,diskon_transaksi,diskon_voucher,total,dibayar,sisa,status,status_bayar,catatan,alasan_batal,dibatalkan_at,struk_token,nama_pelanggan,customers(id,nama,whatsapp),kasir:profiles!transactions_kasir_id_fkey(nama),pembatal:profiles!transactions_dibatalkan_oleh_fkey(nama),transaction_items(id,nama_produk,label_varian,sku,qty,harga_jual,diskon_item,diskon_alokasi,total,catatan),payments(id,metode,jumlah,diterima,kembalian,referensi,jenis,created_at)";
+  "id,no_nota,created_at,subtotal,diskon_item,diskon_transaksi,diskon_voucher,pajak,total,dibayar,sisa,status,status_bayar,catatan,alasan_batal,dibatalkan_at,struk_token,nama_pelanggan,customers(id,nama,whatsapp),kasir:profiles!transactions_kasir_id_fkey(nama),pembatal:profiles!transactions_dibatalkan_oleh_fkey(nama),transaction_items(id,nama_produk,label_varian,sku,qty,harga_jual,diskon_item,diskon_alokasi,total,catatan),payments(id,metode,jumlah,diterima,kembalian,referensi,jenis,created_at)";
 
 export function TransactionDetail({
   id,
@@ -161,6 +162,12 @@ export function TransactionDetail({
                   <>
                     <dt className="text-muted">Voucher</dt>
                     <dd className="num text-right">-{rp(d.diskon_voucher)}</dd>
+                  </>
+                ) : null}
+                {Number(d.pajak) ? (
+                  <>
+                    <dt className="text-muted">Pajak</dt>
+                    <dd className="num text-right">{rp(d.pajak)}</dd>
                   </>
                 ) : null}
                 <dt className="font-semibold">Total</dt>

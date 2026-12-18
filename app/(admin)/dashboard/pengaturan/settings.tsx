@@ -25,6 +25,7 @@ const SECTIONS = [
   { value: "poin", label: "Poin Pelanggan", crumbs: ["Pengaturan", "Toko"] },
   { value: "metode", label: "Metode Pembayaran", crumbs: ["Pengaturan", "Pembayaran"] },
   { value: "diskon", label: "Batas Diskon", crumbs: ["Pengaturan", "Pembayaran"] },
+  { value: "pajak", label: "Pajak", crumbs: ["Pengaturan", "Pembayaran"] },
   // Voucher dibuka dari Database > Diskon
   { value: "voucher", label: "Diskon", crumbs: ["Database"] },
   { value: "shift", label: "Shift Kasir", crumbs: ["Pengaturan", "Manajemen User"] },
@@ -60,6 +61,8 @@ export function Settings({ initialTab }: { initialTab: string }) {
         <MethodsTab />
       ) : tab === "voucher" ? (
         <VouchersTab />
+      ) : tab === "pajak" ? (
+        <TaxesTab />
       ) : tab === "printer" ? (
         <PrinterSettings />
       ) : tab === "sistem" ? (
@@ -758,6 +761,135 @@ function VouchersTab() {
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setEdit(null)}>Batal</Button>
               <Button type="submit" variant="primary" loading={busy}>Simpan</Button>
+            </div>
+          </form>
+        ) : null}
+      </Dialog>
+    </>
+  );
+}
+
+type TaxRow = { id: string; nama: string; persen: number; otomatis: boolean; aktif: boolean };
+
+/** Daftar pajak (tabel taxes). Kasir memilih pajak per transaksi; pajak "otomatis" langsung terpilih. */
+function TaxesTab() {
+  const [rows, setRows] = useState<TaxRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [edit, setEdit] = useState<Partial<TaxRow> | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    setLoading(true);
+    setError(null);
+    const { data, error } = await supabaseBrowser().from("taxes").select("id,nama,persen,otomatis,aktif").order("aktif", { ascending: false }).order("created_at");
+    setLoading(false);
+    if (error) return setError(errMsg(error));
+    setRows((data ?? []).map((x) => ({ ...x, persen: Number(x.persen) })) as TaxRow[]);
+  }
+  useEffect(() => {
+    void load();
+  }, []);
+
+  async function patch(t: TaxRow, p: Partial<TaxRow>) {
+    const { error } = await supabaseBrowser().from("taxes").update(p).eq("id", t.id);
+    if (error) return toast.bad(errMsg(error));
+    setRows((r) => r.map((x) => (x.id === t.id ? { ...x, ...p } : x)));
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!edit) return;
+    const nama = (edit.nama ?? "").trim();
+    const persen = Number(edit.persen ?? 0);
+    if (!nama) return toast.bad("Nama pajak wajib diisi.");
+    if (!(persen > 0 && persen <= 100)) return toast.bad("Persen pajak harus lebih dari 0 dan paling besar 100.");
+    setBusy(true);
+    const payload = { nama, persen, otomatis: edit.otomatis ?? true, aktif: edit.aktif ?? true };
+    const sb = supabaseBrowser();
+    const { error } = edit.id ? await sb.from("taxes").update(payload).eq("id", edit.id) : await sb.from("taxes").insert(payload);
+    setBusy(false);
+    if (error) return toast.bad(errMsg(error));
+    toast.ok("Pajak disimpan.");
+    setEdit(null);
+    void load();
+  }
+
+  return (
+    <>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-sm text-muted">Pajak dihitung dari total belanja setelah semua diskon, lalu ditambahkan ke tagihan dan dicetak di struk.</p>
+        <Button variant="primary" onClick={() => setEdit({ otomatis: true, aktif: true })}>
+          Tambah pajak
+        </Button>
+      </div>
+      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum ada pajak" emptyText="Contoh: PPN 11% atau PB1 10%.">
+        <Table>
+          <thead>
+            <tr>
+              <th className={th}>Nama</th>
+              <th className={thR}>Persen</th>
+              <th className={th}>Otomatis di kasir</th>
+              <th className={th}>Aktif</th>
+              <th className={th}>
+                <span className="sr-only">Aksi</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((t) => (
+              <tr key={t.id} className={t.aktif ? "" : "text-muted"}>
+                <td className={td}>{t.nama}</td>
+                <td className={tdR}>{t.persen}%</td>
+                <td className={td}>
+                  <Toggle checked={t.otomatis} onChange={(v) => patch(t, { otomatis: v })} label="Otomatis" id={`tx-o-${t.id}`} />
+                </td>
+                <td className={td}>
+                  <Toggle checked={t.aktif} onChange={(v) => patch(t, { aktif: v })} label="Aktif" id={`tx-a-${t.id}`} />
+                </td>
+                <td className={td}>
+                  <Button variant="ghost" className="min-h-10" onClick={() => setEdit(t)}>
+                    Ubah
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </DataState>
+
+      <Dialog open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? "Ubah pajak" : "Tambah pajak"} size="sm">
+        {edit ? (
+          <form onSubmit={save} className="flex flex-col gap-4">
+            <Field label="Nama pajak" htmlFor="tx-nama">
+              <Input id="tx-nama" value={edit.nama ?? ""} onChange={(e) => setEdit({ ...edit, nama: e.target.value })} placeholder="PPN" />
+            </Field>
+            <Field label="Persen" htmlFor="tx-persen" hint="Boleh desimal, contoh 11 atau 2.5.">
+              <Input
+                id="tx-persen"
+                type="number"
+                min={0.01}
+                max={100}
+                step="0.01"
+                className="num w-32"
+                value={edit.persen ?? ""}
+                onChange={(e) => setEdit({ ...edit, persen: e.target.value === "" ? undefined : Number(e.target.value) })}
+              />
+            </Field>
+            <Toggle
+              checked={edit.otomatis ?? true}
+              onChange={(v) => setEdit({ ...edit, otomatis: v })}
+              label="Otomatis di kasir"
+              description="Langsung terpilih di setiap transaksi. Kasir tetap bisa mematikannya lewat tombol Pajak."
+              id="tx-otomatis"
+            />
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setEdit(null)}>
+                Batal
+              </Button>
+              <Button type="submit" variant="primary" loading={busy}>
+                Simpan
+              </Button>
             </div>
           </form>
         ) : null}

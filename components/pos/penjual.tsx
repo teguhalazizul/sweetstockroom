@@ -12,12 +12,12 @@ export function usePenjualAktif() {
   return { tersedia: list !== null, penjual: list?.find((p) => p.dipilih) ?? null };
 }
 
-/** Baris "Penjual" di atas keranjang. Tidak tampil bila fitur belum ada di database. */
+/** Baris "Penjual" di bawah rincian total keranjang. Tidak tampil bila fitur belum ada di database. */
 export function PenjualBar({ onPilih }: { onPilih: () => void }) {
   const { tersedia, penjual } = usePenjualAktif();
   if (!tersedia) return null;
   return (
-    <div className={cx("flex items-center gap-2 border-b border-line px-4 py-2", !penjual && "bg-warn/10")}>
+    <div className={cx("mt-3 flex items-center gap-2 rounded-[var(--radius-ui)] border px-3 py-1.5", penjual ? "border-line" : "border-warn/40 bg-warn/10")}>
       {penjual ? <StAvatar nama={penjual.nama} warna /> : <BadgeCheck className="size-5 shrink-0 text-warn" aria-hidden="true" />}
       <div className="min-w-0 flex-1">
         <p className="text-xs text-muted">Penjual</p>

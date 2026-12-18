@@ -38,6 +38,8 @@ export type CartOrder = {
   ringkasan: string;
 };
 export type TrxDiscount = { mode: "persen" | "rupiah"; value: number };
+/** Pajak aktif dari Pengaturan › Pajak */
+export type Tax = { id: string; nama: string; persen: number; otomatis: boolean };
 
 export type ManualItem = { nama: string; sku: string; harga: number; hargaBeli: number; qty: number };
 
@@ -51,6 +53,8 @@ type PosState = {
   poin: CartPoin | null;
   order: CartOrder | null;
   catatan: string;
+  /** Pajak yang dipilih untuk transaksi ini; null = pajak otomatis dari pengaturan */
+  pajakIds: string[] | null;
   /** UUID transaksi dari client: sama untuk setiap kirim ulang agar tidak dobel (AC-06) */
   pendingId: string | null;
   add: (line: Omit<CartLine, "key" | "qty" | "manualDisc" | "catatan">, qty?: number) => void;
@@ -65,6 +69,7 @@ type PosState = {
   setPoin: (p: CartPoin | null) => void;
   setOrder: (o: CartOrder | null) => void;
   setCatatan: (s: string) => void;
+  setPajakIds: (ids: string[] | null) => void;
   ensurePendingId: () => string;
   clear: () => void;
   load: (s: Partial<Pick<PosState, "lines" | "customer" | "customerName" | "trxDiscount" | "voucher" | "poin" | "order" | "catatan">>) => void;
@@ -79,6 +84,7 @@ const empty = {
   poin: null,
   order: null,
   catatan: "",
+  pajakIds: null as string[] | null,
   pendingId: null,
 };
 
@@ -141,6 +147,7 @@ export const usePos = create<PosState>()(
       setPoin: (poin) => set({ poin: poin && poin.jumlah > 0 ? poin : null, pendingId: null }),
       setOrder: (order) => set({ order, pendingId: null }),
       setCatatan: (catatan) => set({ catatan }),
+      setPajakIds: (pajakIds) => set({ pajakIds, pendingId: null }),
       ensurePendingId: () => {
         const cur = get().pendingId;
         if (cur) return cur;
@@ -165,6 +172,9 @@ export type Totals = {
   voucherDisc: number;
   /** potongan dari tukar poin */
   poinDisc: number;
+  /** pajak per jenis, dihitung dari harga setelah semua potongan */
+  pajakRows: { id: string; nama: string; persen: number; nominal: number }[];
+  pajak: number;
   total: number;
   items: number;
   /** ada harga barang yang diturunkan dari harga asli (perlu PIN untuk kasir) */
@@ -181,7 +191,7 @@ export function isPriceChanged(l: CartLine) {
 }
 
 /** Sama persis dengan perhitungan create_transaction di database */
-export function computeTotals(lines: CartLine[], trxDiscount: TrxDiscount, voucher: CartVoucher | null, poin: CartPoin | null = null): Totals {
+export function computeTotals(lines: CartLine[], trxDiscount: TrxDiscount, voucher: CartVoucher | null, poin: CartPoin | null = null, taxes: Tax[] = []): Totals {
   let gross = 0;
   let defaultDisc = 0;
   let manualDisc = 0;
@@ -208,7 +218,16 @@ export function computeTotals(lines: CartLine[], trxDiscount: TrxDiscount, vouch
   const afterVoucher = subtotal - trxDisc - voucherDisc;
   // Potongan poin tidak boleh melebihi sisa belanja (database menolak bila lebih)
   const poinDisc = poin ? Math.min(poin.jumlah * poin.nilai, afterVoucher) : 0;
-  return { gross, defaultDisc, manualDisc, itemDisc, subtotal, trxDisc, voucherDisc, poinDisc, total: afterVoucher - poinDisc, items, priceDown };
+  const base = afterVoucher - poinDisc;
+  // Pajak = pembulatan (dasar x persen / 100) per jenis pajak, sama dengan create_transaction
+  const pajakRows = taxes.map((x) => ({ id: x.id, nama: x.nama, persen: x.persen, nominal: Math.round((base * x.persen) / 100) }));
+  const pajak = pajakRows.reduce((s, x) => s + x.nominal, 0);
+  return { gross, defaultDisc, manualDisc, itemDisc, subtotal, trxDisc, voucherDisc, poinDisc, pajakRows, pajak, total: base + pajak, items, priceDown };
+}
+
+/** Pajak yang berlaku: pilihan kasir, atau pajak otomatis bila kasir belum mengubah */
+export function pickTaxes(taxes: Tax[], ids: string[] | null) {
+  return ids === null ? taxes.filter((t) => t.otomatis) : taxes.filter((t) => ids.includes(t.id));
 }
 
 /** Diskon manual kasir dibanding batas (BR-15) */

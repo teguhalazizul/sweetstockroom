@@ -91,6 +91,7 @@ export const MENU: NavItem[] = [
         children: [
           { label: "Metode Pembayaran", href: "/dashboard/pengaturan?tab=metode" },
           { label: "Batas Diskon", href: "/dashboard/pengaturan?tab=diskon" },
+          { label: "Pajak", href: "/dashboard/pengaturan?tab=pajak" },
         ],
       },
       {

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
@@ -26,6 +27,8 @@ type Receipt = {
   penjual?: string | null;
   pelanggan: { nama: string; whatsapp: string | null } | null;
   voucher: string | null;
+  /** pajak, biaya, ongkir per jenis */
+  charges?: { jenis: string; nama: string; persen: number | null; nominal: number }[];
   items: { nama: string; label: string | null; qty: number; harga: number; diskon: number; total: number; catatan: string | null }[];
   payments: { metode: string; jumlah: number; diterima: number | null; kembalian: number; jenis: string; referensi: string | null; created_at: string }[];
   toko: { nama: string; alamat: string | null; whatsapp: string | null; instagram: string | null; logo_url: string | null; footer: string | null; ukuran_kertas: "58" | "80" };
@@ -131,6 +134,15 @@ export default async function StrukPage({
               <dd className="num text-right">-{rp(diskonTotal)}</dd>
             </>
           ) : null}
+          {(r.charges ?? []).map((c, i) => (
+            <Fragment key={`c${i}`}>
+              <dt>
+                {c.nama}
+                {c.persen ? ` ${Number(c.persen)}%` : ""}
+              </dt>
+              <dd className="num text-right">{rp(c.nominal)}</dd>
+            </Fragment>
+          ))}
           <dt className="text-[14px] font-bold">TOTAL</dt>
           <dd className="num text-right text-[14px] font-bold">{rp(t.total)}</dd>
           {r.payments

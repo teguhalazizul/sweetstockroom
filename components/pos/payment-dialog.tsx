@@ -1,23 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Banknote, QrCode, Landmark, CreditCard, X, CheckCircle2, Printer, MessageCircle, Link2, Delete } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Banknote, QrCode, Landmark, CreditCard, X, CheckCircle2, Printer, MessageCircle, Link2, Delete, Split } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { rp } from "@/lib/format";
-import { usePos, computeTotals, needsAdminPin, isPriceChanged } from "@/lib/pos-store";
+import { usePos, needsAdminPin, isPriceChanged } from "@/lib/pos-store";
+import { useCartTotals } from "@/lib/pos-totals";
+import { usePenjualAktif } from "./penjual";
 import { usePosData } from "@/lib/pos-data";
 import { printReceipt, receiptUrl, waShareUrl } from "@/lib/print";
 import type { PaymentMethod } from "@/lib/types";
-import { Button, Dialog, Field, Input, MoneyInput, cx, toast } from "@/components/ui";
+import { Button, Dialog, Field, IconButton, Input, MoneyInput, cx, toast } from "@/components/ui";
 
 export type PayLine = { method_id: string; nama: string; tipe: PaymentMethod["tipe"]; jumlah: number; diterima: number | null; referensi: string };
+/** Satu baris pembayaran yang sedang diisi kasir. Split payment = lebih dari satu baris. */
+type Entry = { key: string; methodId: string; amount: number; ref: string };
 
 const ICON = { tunai: Banknote, qris: QrCode, transfer: Landmark, edc: CreditCard } as const;
 
-export function MethodTiles({ methods, value, onChange }: { methods: PaymentMethod[]; value: string; onChange: (id: string) => void }) {
+function MethodTiles({ methods, value, onChange }: { methods: PaymentMethod[]; value: string; onChange: (id: string) => void }) {
   return (
-    <div role="radiogroup" aria-label="Metode pembayaran" className="grid grid-cols-2 gap-2">
+    <div role="radiogroup" aria-label="Metode pembayaran" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {methods.map((m) => {
         const Icon = ICON[m.tipe];
         return (
@@ -28,12 +32,12 @@ export function MethodTiles({ methods, value, onChange }: { methods: PaymentMeth
             aria-checked={value === m.id}
             onClick={() => onChange(m.id)}
             className={cx(
-              "flex min-h-14 items-center gap-2 rounded-[var(--radius-ui)] border px-3 text-left text-sm font-medium",
+              "flex min-h-14 flex-col items-center justify-center gap-1 rounded-[var(--radius-ui)] border px-2 text-center text-xs font-medium",
               value === m.id ? "border-ink bg-ink text-white" : "border-line-strong bg-panel hover:bg-cream",
             )}
           >
             <Icon className="size-5 shrink-0" aria-hidden="true" />
-            {m.nama}
+            <span className="line-clamp-2">{m.nama}</span>
           </button>
         );
       })}
@@ -41,136 +45,46 @@ export function MethodTiles({ methods, value, onChange }: { methods: PaymentMeth
   );
 }
 
-export type Draft = { methodId: string; amount: number; ref: string };
-
-/** Gabungkan nominal yang sedang diketik ke rincian, supaya kasir tidak wajib menekan "Tambah" dulu */
-export function mergeDraft(lines: PayLine[], draft: Draft, methods: PaymentMethod[], tagihan: number): PayLine[] {
-  const m = methods.find((x) => x.id === draft.methodId);
-  const paid = lines.reduce((s, l) => s + l.jumlah, 0);
-  const sisa = Math.max(tagihan - paid, 0);
-  if (!m || draft.amount <= 0 || sisa <= 0) return lines;
-  const jumlah = Math.min(draft.amount, sisa);
-  return [...lines, { method_id: m.id, nama: m.nama, tipe: m.tipe, jumlah, diterima: m.tipe === "tunai" ? draft.amount : null, referensi: draft.ref.trim() }];
-}
-
-/** Form satu pembayaran + daftar split payment. */
-export function PaymentForm({
-  methods,
-  tagihan,
-  lines,
-  setLines,
-  draft,
-  setDraft,
-}: {
-  methods: PaymentMethod[];
-  tagihan: number;
-  lines: PayLine[];
-  setLines: (l: PayLine[]) => void;
-  draft: Draft;
-  setDraft: (d: Draft) => void;
-}) {
-  const { methodId, amount, ref } = draft;
-  const setAmount = (a: number) => setDraft({ ...draft, amount: a });
-  const setRef = (r: string) => setDraft({ ...draft, ref: r });
-  const setMethodId = (id: string) => setDraft({ ...draft, methodId: id });
-  const method = methods.find((m) => m.id === methodId);
-  const paid = lines.reduce((s, l) => s + l.jumlah, 0);
-  const sisa = Math.max(tagihan - paid, 0);
-
-  function add() {
-    const merged = mergeDraft(lines, draft, methods, tagihan);
-    if (merged === lines) return;
-    setLines(merged);
-    setDraft({ ...draft, amount: 0, ref: "" });
+/**
+ * Bagi nominal tiap baris ke tagihan. Non-tunai dihitung pas (tidak boleh lebih dari tagihan),
+ * tunai menutup sisanya dan kelebihannya jadi kembalian. Sama dengan aturan create_transaction.
+ */
+function allocate(entries: Entry[], methods: PaymentMethod[], tagihan: number) {
+  const byId = new Map(methods.map((m) => [m.id, m]));
+  const used = entries.filter((e) => e.amount > 0 && byId.has(e.methodId));
+  const nonTunai = used.filter((e) => byId.get(e.methodId)!.tipe !== "tunai").reduce((s, e) => s + e.amount, 0);
+  if (nonTunai > tagihan) return { lines: [] as PayLine[], paid: nonTunai, sisa: 0, kembalian: 0, error: `Pembayaran non-tunai lebih ${rp(nonTunai - tagihan)} dari tagihan. Kurangi nominalnya.` };
+  let rest = tagihan - nonTunai;
+  let error: string | null = null;
+  const lines: PayLine[] = [];
+  for (const e of used) {
+    const m = byId.get(e.methodId)!;
+    if (m.tipe === "tunai") {
+      const jumlah = Math.min(e.amount, rest);
+      if (jumlah <= 0) {
+        error = "Ada pembayaran tunai yang tidak diperlukan karena tagihan sudah tertutup. Hapus baris itu.";
+        continue;
+      }
+      rest -= jumlah;
+      lines.push({ method_id: m.id, nama: m.nama, tipe: m.tipe, jumlah, diterima: e.amount, referensi: "" });
+    } else lines.push({ method_id: m.id, nama: m.nama, tipe: m.tipe, jumlah: e.amount, diterima: null, referensi: e.ref.trim() });
   }
-
-  const kembalianPreview = method?.tipe === "tunai" && amount > sisa ? amount - sisa : 0;
-
-  return (
-    <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
-      <div className="flex flex-col gap-3">
-        <MethodTiles methods={methods} value={methodId} onChange={(id) => setMethodId(id)} />
-        {method?.info ? <p className="rounded-[var(--radius-ui)] bg-cream px-3 py-2 text-sm">{method.info}</p> : null}
-        {method?.gambar_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={method.gambar_url} alt={`Kode ${method.nama} toko`} width={200} height={200} className="mx-auto size-48 rounded-[var(--radius-ui)] border border-line object-contain" />
-        ) : null}
-      </div>
-      <div className="flex flex-col gap-3">
-        <Field label={method?.tipe === "tunai" ? "Uang diterima" : "Nominal"} htmlFor="pay-amount">
-          <MoneyInput
-            id="pay-amount"
-            value={amount}
-            onChange={setAmount}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                add();
-              }
-            }}
-            className="text-lg"
-          />
-        </Field>
-        <Keypad value={amount} onChange={setAmount} />
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={() => setAmount(sisa)} disabled={!sisa} className="min-h-10" title="F2">
-            Uang Pas <kbd className="text-[10px] text-muted">F2</kbd>
-          </Button>
-          {method?.tipe === "tunai"
-            ? [20000, 50000, 100000, 200000].map((v) => (
-                <Button key={v} onClick={() => setAmount(v)} className="num min-h-10">
-                  {v / 1000}rb
-                </Button>
-              ))
-            : null}
-        </div>
-        {method && method.tipe !== "tunai" ? (
-          <Field label="No. referensi (opsional)" htmlFor="pay-ref">
-            <Input id="pay-ref" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="4 digit terakhir / ID transaksi" />
-          </Field>
-        ) : null}
-        {kembalianPreview ? <p className="text-sm text-ok">Kembalian {rp(kembalianPreview)}</p> : null}
-        <Button onClick={add} disabled={!amount || !sisa}>
-          Tambah metode lain (split)
-        </Button>
-      </div>
-
-      <div className="md:col-span-2">
-        <h3 className="mb-2 text-sm font-semibold">Rincian pembayaran</h3>
-        {lines.length === 0 ? (
-          <p className="text-sm text-muted">
-            Nominal yang diketik langsung dipakai saat disimpan. Untuk split payment, tekan &quot;Tambah metode lain&quot; lalu pilih metode berikutnya.
-          </p>
-        ) : (
-          <ul className="divide-y divide-line rounded-[var(--radius-ui)] border border-line">
-            {lines.map((l, i) => (
-              <li key={i} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
-                <span>
-                  {l.nama}
-                  {l.referensi ? <span className="text-muted"> · Ref {l.referensi}</span> : null}
-                  {l.diterima && l.diterima > l.jumlah ? <span className="text-muted"> · diterima {rp(l.diterima)}</span> : null}
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="num font-medium">{rp(l.jumlah)}</span>
-                  <button
-                    type="button"
-                    aria-label={`Hapus pembayaran ${l.nama}`}
-                    onClick={() => setLines(lines.filter((_, j) => j !== i))}
-                    className="inline-flex size-9 items-center justify-center rounded hover:bg-line/60"
-                  >
-                    <X className="size-4" aria-hidden="true" />
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
-  );
+  const paid = lines.reduce((s, l) => s + l.jumlah, 0);
+  const kembalian = lines.reduce((s, l) => s + (l.diterima ? l.diterima - l.jumlah : 0), 0);
+  return { lines, paid, sisa: tagihan - paid, kembalian, error };
 }
 
-/** Keypad angka di layar, seperti Kasir Pintar: untuk layar sentuh */
+/** Pilihan uang cepat: uang pas lalu pecahan bulat terdekat di atas tagihan */
+function quickAmounts(need: number) {
+  const out = new Set<number>();
+  for (const step of [10_000, 50_000, 100_000]) {
+    const v = Math.ceil(need / step) * step;
+    if (v > need) out.add(v);
+  }
+  return [...out].sort((a, b) => a - b).slice(0, 3);
+}
+
+/** Keypad angka di layar untuk layar sentuh */
 function Keypad({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   const push = (d: string) => {
     const next = Number(String(value || "") + d);
@@ -198,50 +112,73 @@ function Keypad({ value, onChange }: { value: number; onChange: (n: number) => v
   );
 }
 
-export function payPayload(lines: PayLine[]) {
-  return lines.map((l) => ({ method_id: l.method_id, jumlah: l.jumlah, diterima: l.diterima, referensi: l.referensi || null }));
-}
-
 type Result = { id: string; no_nota: string; struk_token: string; total: number; dibayar: number; sisa: number; kembalian: number };
 
 export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClose: () => void; isKasir: boolean }) {
   const pos = usePos();
   const { methods, settings, refreshCatalog } = usePosData();
-  const totals = useMemo(() => computeTotals(pos.lines, pos.trxDiscount, pos.voucher, pos.poin), [pos.lines, pos.trxDiscount, pos.voucher, pos.poin]);
-  const [lines, setLines] = useState<PayLine[]>([]);
-  const [draft, setDraft] = useState<Draft>({ methodId: "", amount: 0, ref: "" });
+  const { totals, chosen } = useCartTotals();
+  const { penjual } = usePenjualAktif();
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [active, setActive] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pinOpen, setPinOpen] = useState(false);
   const [pin, setPin] = useState("");
   const [result, setResult] = useState<(Result & { wa: string | null }) | null>(null);
   const submitting = useRef(false);
+  const amountRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) {
-      setLines([]);
-      setDraft({ methodId: methods[0]?.id ?? "", amount: 0, ref: "" });
+      setEntries([{ key: crypto.randomUUID(), methodId: methods[0]?.id ?? "", amount: 0, ref: "" }]);
+      setActive(0);
       setError(null);
       setPin("");
     }
-  }, [open, methods]);
+    // Hanya saat jendela dibuka: daftar metode yang dimuat ulang tidak boleh menghapus isian kasir
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
-  const allLines = mergeDraft(lines, draft, methods, totals.total);
-  const paid = allLines.reduce((s, l) => s + l.jumlah, 0);
-  const sisa = totals.total - paid;
-  const kembalian = allLines.reduce((s, l) => s + (l.diterima ? l.diterima - l.jumlah : 0), 0);
+  const tagihan = totals.total;
+  const alloc = allocate(entries, methods, tagihan);
+  const { paid, kembalian } = alloc;
+  const sisa = Math.max(alloc.sisa, 0);
+  const cur = entries[active];
+  const curMethod = methods.find((m) => m.id === cur?.methodId);
+  /** Nominal yang masih dibutuhkan baris aktif = tagihan dikurangi baris lain */
+  const needActive = Math.max(tagihan - entries.reduce((s, e, i) => (i === active ? s : s + e.amount), 0), 0);
   const needPin = isKasir && needsAdminPin(totals, settings?.batas_diskon ?? 0);
   const submitRef = useRef<() => void>(() => {});
   submitRef.current = () => void submit(pin || undefined);
 
-  // F2 uang pas, F12 simpan (seperti Kasir Pintar)
-  const sisaDraft = Math.max(totals.total - lines.reduce((s, l) => s + l.jumlah, 0), 0);
+  function patch(i: number, p: Partial<Entry>) {
+    setEntries((list) => list.map((e, j) => (j === i ? { ...e, ...p } : e)));
+    setError(null);
+  }
+  function setAmount(n: number) {
+    patch(active, { amount: n });
+  }
+  function split() {
+    const usedIds = new Set(entries.map((e) => e.methodId));
+    const next = methods.find((m) => !usedIds.has(m.id) && m.tipe !== "tunai") ?? methods.find((m) => !usedIds.has(m.id)) ?? methods[0];
+    setEntries((list) => [...list, { key: crypto.randomUUID(), methodId: next?.id ?? "", amount: sisa, ref: "" }]);
+    setActive(entries.length);
+    setError(null);
+    setTimeout(() => amountRef.current?.focus(), 0);
+  }
+  function removeEntry(i: number) {
+    setEntries((list) => list.filter((_, j) => j !== i));
+    setActive((a) => (a >= i && a > 0 ? a - 1 : a));
+  }
+
+  // F2 uang pas, F12 simpan
   useEffect(() => {
     if (!open || pinOpen || result) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "F2") {
         e.preventDefault();
-        setDraft((d) => ({ ...d, amount: sisaDraft }));
+        setEntries((list) => list.map((x, j) => (j === active ? { ...x, amount: needActive } : x)));
       } else if (e.key === "F12") {
         e.preventDefault();
         submitRef.current();
@@ -249,15 +186,13 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, pinOpen, result, sisaDraft]);
+  }, [open, pinOpen, result, active, needActive]);
 
   async function submit(adminPin?: string) {
     if (submitting.current) return; // cegah klik ganda (AC-06)
     setError(null);
-    if (sisa > 0) {
-      setError(`Pembayaran belum lunas. Kurang ${rp(sisa)}.`);
-      return;
-    }
+    if (alloc.error) return setError(alloc.error);
+    if (alloc.sisa > 0) return setError(`Pembayaran belum lunas. Kurang ${rp(alloc.sisa)}.`);
     if (needPin && !adminPin) {
       setPinOpen(true);
       return;
@@ -284,7 +219,8 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
         diskon_transaksi: totals.trxDisc,
         voucher_id: pos.voucher?.id ?? null,
         poin_tukar: pos.customer && pos.poin ? pos.poin.jumlah : 0,
-        payments: payPayload(allLines),
+        pajak_ids: chosen.map((x) => x.id),
+        payments: alloc.lines.map((l) => ({ method_id: l.method_id, jumlah: l.jumlah, diterima: l.diterima, referensi: l.referensi || null })),
         admin_pin: adminPin ?? null,
         catatan: pos.catatan || null,
       },
@@ -370,41 +306,151 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
       </Dialog>
     );
 
+  const lunas = sisa <= 0 && !alloc.error;
   return (
     <>
       <Dialog
         open={open && !pinOpen}
         onClose={onClose}
         title="Pembayaran"
-        size="lg"
+        size="xl"
         footer={
           <>
             <Button onClick={onClose}>Kembali</Button>
-            <Button variant="accent" onClick={() => submit(pin || undefined)} loading={busy} className="min-w-48" title="F12">
-              Simpan & Cetak Struk <kbd className="text-xs font-normal opacity-75">F12</kbd>
+            <Button variant="accent" onClick={() => submit(pin || undefined)} loading={busy} disabled={!lunas} className="min-w-52" title="F12">
+              {lunas ? "Simpan & Cetak Struk" : alloc.error ? "Periksa pembayaran" : `Kurang ${rp(sisa)}`} <kbd className="text-xs font-normal opacity-75">F12</kbd>
             </Button>
           </>
         }
       >
-        <div className="mb-4 grid grid-cols-3 gap-2 rounded-[var(--radius-ui)] bg-cream p-3 text-center">
-          <div>
-            <p className="text-xs text-muted">Total tagihan</p>
-            <p className="num text-lg font-bold">{rp(totals.total)}</p>
+        <div className="grid gap-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          {/* Kiri: ringkasan tagihan dan daftar pembayaran */}
+          <div className="flex flex-col gap-3">
+            <div className="rounded-[var(--radius-ui)] bg-ink p-4 text-white">
+              <p className="text-xs opacity-75">Total tagihan</p>
+              <p className="num text-3xl font-bold">{rp(tagihan)}</p>
+              <p className="mt-1 text-xs opacity-75">
+                {totals.items} item
+                {pos.customer || pos.customerName ? ` · ${pos.customer?.nama ?? pos.customerName}` : ""}
+                {penjual ? ` · Penjual ${penjual.nama}` : ""}
+              </p>
+            </div>
+            <dl className="grid grid-cols-[1fr_auto] gap-y-0.5 px-1 text-sm">
+              <dt className="text-muted">Subtotal</dt>
+              <dd className="num text-right">{rp(totals.gross)}</dd>
+              {totals.itemDisc + totals.trxDisc + totals.voucherDisc + totals.poinDisc ? (
+                <>
+                  <dt className="text-muted">Total diskon</dt>
+                  <dd className="num text-right text-accent">-{rp(totals.itemDisc + totals.trxDisc + totals.voucherDisc + totals.poinDisc)}</dd>
+                </>
+              ) : null}
+              {totals.pajakRows.map((x) => (
+                <Fragment key={x.id}>
+                  <dt className="text-muted">
+                    {x.nama} {x.persen}%
+                  </dt>
+                  <dd className="num text-right">{rp(x.nominal)}</dd>
+                </Fragment>
+              ))}
+            </dl>
+
+            <div>
+              <h3 className="mb-2 text-sm font-semibold">Pembayaran</h3>
+              <ul className="flex flex-col gap-1.5">
+                {entries.map((e, i) => {
+                  const m = methods.find((x) => x.id === e.methodId);
+                  const Icon = m ? ICON[m.tipe] : Banknote;
+                  return (
+                    <li key={e.key} className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActive(i);
+                          amountRef.current?.focus();
+                        }}
+                        aria-pressed={i === active}
+                        className={cx(
+                          "flex min-h-12 flex-1 items-center gap-2 rounded-[var(--radius-ui)] border px-3 text-left text-sm",
+                          i === active ? "border-ink bg-cream shadow-[inset_0_0_0_1px_var(--color-ink)]" : "border-line-strong hover:bg-cream",
+                        )}
+                      >
+                        <Icon className="size-4 shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 flex-1 truncate font-medium">{m?.nama ?? "Pilih metode"}</span>
+                        <span className={cx("num font-semibold", !e.amount && "text-muted")}>{rp(e.amount)}</span>
+                      </button>
+                      {entries.length > 1 ? (
+                        <IconButton label={`Hapus pembayaran ${m?.nama ?? ""}`} onClick={() => removeEntry(i)}>
+                          <X className="size-4" aria-hidden="true" />
+                        </IconButton>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+              <Button onClick={split} disabled={!cur?.amount || sisa <= 0 || entries.length >= 5} className="mt-2 w-full text-sm">
+                <Split className="size-4" aria-hidden="true" />
+                Bagi ke metode lain (split)
+              </Button>
+            </div>
+
+            <div className={cx("rounded-[var(--radius-ui)] px-4 py-3", alloc.error || sisa > 0 ? "bg-warn/10" : "bg-ok/10")}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-sm">{alloc.error ? "Periksa pembayaran" : sisa > 0 ? "Kurang" : kembalian > 0 ? "Kembalian" : "Lunas"}</span>
+                <span className={cx("num text-2xl font-bold", sisa > 0 || alloc.error ? "text-warn" : "text-ok")}>{rp(sisa > 0 ? sisa : kembalian)}</span>
+              </div>
+              <p className="num text-xs text-muted">Dibayar {rp(paid)}</p>
+            </div>
           </div>
-          <div>
-            <p className="text-xs text-muted">Dibayar</p>
-            <p className="num text-lg font-semibold">{rp(paid)}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted">{kembalian > 0 && sisa <= 0 ? "Kembalian" : "Sisa"}</p>
-            <p className={cx("num text-lg font-semibold", sisa > 0 ? "text-warn" : "text-ok")}>{rp(kembalian > 0 && sisa <= 0 ? kembalian : Math.max(sisa, 0))}</p>
-          </div>
+
+          {/* Kanan: isi baris pembayaran yang aktif */}
+          {cur ? (
+            <div className="flex flex-col gap-3">
+              <MethodTiles methods={methods} value={cur.methodId} onChange={(id) => patch(active, { methodId: id })} />
+              <Field label={curMethod?.tipe === "tunai" ? "Uang diterima" : `Nominal ${curMethod?.nama ?? ""}`} htmlFor="pay-amount">
+                <MoneyInput
+                  ref={amountRef}
+                  id="pay-amount"
+                  value={cur.amount}
+                  onChange={setAmount}
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      submitRef.current();
+                    }
+                  }}
+                  className="min-h-14 text-2xl font-semibold"
+                />
+              </Field>
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={() => setAmount(needActive)} disabled={!needActive} className="min-h-11" title="F2">
+                  Uang pas <kbd className="text-[10px] text-muted">F2</kbd>
+                </Button>
+                {curMethod?.tipe === "tunai"
+                  ? quickAmounts(needActive).map((v) => (
+                      <Button key={v} onClick={() => setAmount(v)} className="num min-h-11">
+                        {rp(v)}
+                      </Button>
+                    ))
+                  : null}
+              </div>
+              <Keypad value={cur.amount} onChange={setAmount} />
+              {curMethod && curMethod.tipe !== "tunai" ? (
+                <Field label="No. referensi (opsional)" htmlFor="pay-ref">
+                  <Input id="pay-ref" value={cur.ref} onChange={(e) => patch(active, { ref: e.target.value })} placeholder="4 digit terakhir / ID transaksi" />
+                </Field>
+              ) : null}
+              {curMethod?.info ? <p className="rounded-[var(--radius-ui)] bg-cream px-3 py-2 text-sm">{curMethod.info}</p> : null}
+              {curMethod?.gambar_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={curMethod.gambar_url} alt={`Kode ${curMethod.nama} toko`} width={200} height={200} className="mx-auto size-48 rounded-[var(--radius-ui)] border border-line object-contain" />
+              ) : null}
+            </div>
+          ) : null}
         </div>
-        {pos.customer || pos.customerName ? <p className="mb-3 text-sm">Pelanggan: {pos.customer?.nama ?? pos.customerName}</p> : null}
-        <PaymentForm methods={methods} tagihan={totals.total} lines={lines} setLines={setLines} draft={draft} setDraft={setDraft} />
-        {error ? (
+        {error || alloc.error ? (
           <p role="alert" className="mt-3 rounded-[var(--radius-ui)] bg-bad-bg px-3 py-2 text-sm text-bad">
-            {error}
+            {error ?? alloc.error}
           </p>
         ) : null}
       </Dialog>

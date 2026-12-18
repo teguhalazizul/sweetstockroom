@@ -131,7 +131,7 @@ export function MoneyInput({
   id,
   className,
   ...rest
-}: { value: number; onChange: (n: number) => void; id?: string } & Omit<
+}: { value: number; onChange: (n: number) => void; id?: string; ref?: React.Ref<HTMLInputElement> } & Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "value" | "onChange"
 >) {

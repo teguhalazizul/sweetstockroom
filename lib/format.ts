@@ -37,6 +37,20 @@ export function fmtDateTime(iso: string | Date | null | undefined) {
   }).format(new Date(iso));
 }
 
+/** Tanggal dan jam lengkap sampai detik, contoh 18 Des 2026 14.05.09 */
+export function fmtDateTimeSec(iso: string | Date | null | undefined) {
+  if (!iso) return "-";
+  return new Intl.DateTimeFormat("id-ID", {
+    timeZone: TZ,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).format(new Date(iso));
+}
+
 export function fmtTime(iso: string | Date | null | undefined) {
   if (!iso) return "-";
   return new Intl.DateTimeFormat("id-ID", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));

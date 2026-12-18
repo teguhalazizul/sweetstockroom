@@ -4,7 +4,7 @@ import { getAccess, requireRole } from "@/lib/auth";
 import { canAksi } from "@/lib/nav";
 import { RiwayatKasir } from "./riwayat-client";
 
-export const metadata: Metadata = { title: "Riwayat hari ini" };
+export const metadata: Metadata = { title: "Riwayat transaksi" };
 
 export default async function RiwayatPage() {
   const p = await requireRole(["owner", "admin", "kasir"]);

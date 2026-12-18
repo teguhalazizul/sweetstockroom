@@ -5,6 +5,7 @@ import { supabaseBrowser } from "./supabase/client";
 import { errMsg } from "./errors";
 import type { CatalogProduct } from "./search";
 import type { PaymentMethod, StoreSettings } from "./types";
+import type { Tax } from "./pos-store";
 
 type Shift = { id: string; kas_awal: number; dibuka: string } | null;
 /** Lokasi jualan kasir: Toko Utama (id null) atau cabang/bazar */
@@ -16,6 +17,8 @@ type PosData = {
   catalog: CatalogProduct[];
   categories: { id: string; nama: string }[];
   methods: PaymentMethod[];
+  /** Pajak aktif (Pengaturan › Pajak) */
+  taxes: Tax[];
   settings: StoreSettings | null;
   shift: Shift;
   shiftLoaded: boolean;
@@ -102,6 +105,7 @@ export const usePosData = create<PosData>((set, get) => ({
   catalog: [],
   categories: [],
   methods: [],
+  taxes: [],
   settings: null,
   shift: null,
   shiftLoaded: false,
@@ -114,11 +118,12 @@ export const usePosData = create<PosData>((set, get) => ({
     set({ loading: true, error: null });
     try {
       const sb = supabaseBrowser();
-      const [{ catalog, lokasi }, cats, methods, settings] = await Promise.all([
+      const [{ catalog, lokasi }, cats, methods, settings, taxes] = await Promise.all([
         fetchCatalog(),
         sb.from("categories").select("id,nama").eq("aktif", true).order("nama"),
         sb.from("payment_methods").select("*").eq("aktif", true).order("urutan"),
         sb.from("store_settings").select("*").eq("id", 1).single(),
+        sb.from("taxes").select("id,nama,persen,otomatis").eq("aktif", true).order("created_at"),
       ]);
       if (cats.error) throw cats.error;
       if (methods.error) throw methods.error;
@@ -128,6 +133,8 @@ export const usePosData = create<PosData>((set, get) => ({
         lokasi,
         categories: cats.data ?? [],
         methods: (methods.data ?? []) as PaymentMethod[],
+        // Pajak gagal dimuat tidak menghentikan kasir; transaksi berjalan tanpa pajak
+        taxes: taxes.error ? [] : (taxes.data ?? []).map((x) => ({ ...x, persen: Number(x.persen) }) as Tax),
         settings: { ...(settings.data as StoreSettings), batas_diskon: Number(settings.data.batas_diskon) },
         loading: false,
         loadedAt: Date.now(),

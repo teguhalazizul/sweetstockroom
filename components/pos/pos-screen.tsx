@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ShoppingCart, X } from "lucide-react";
-import { usePos, computeTotals, unitDiscount } from "@/lib/pos-store";
+import { usePos, unitDiscount } from "@/lib/pos-store";
+import { useCartTotals } from "@/lib/pos-totals";
 import { useCan } from "@/components/access";
 import { usePosData } from "@/lib/pos-data";
 import { exactMatch, SCAN_SEP, type CatalogProduct, type CatalogVariant } from "@/lib/search";
@@ -96,7 +97,7 @@ export function PosScreen({ role }: { role: Role }) {
     }
   }
 
-  const totals = computeTotals(pos.lines, pos.trxDiscount, pos.voucher, pos.poin);
+  const { totals } = useCartTotals();
   const cartQty = useMemo(() => {
     const m: Record<string, number> = {};
     for (const l of pos.lines) if (!l.manual) m[l.variant_id] = (m[l.variant_id] ?? 0) + l.qty;
@@ -171,7 +172,7 @@ export function PosScreen({ role }: { role: Role }) {
   return (
     <main className="flex min-h-0 flex-1">
       <h1 className="sr-only">Layar kasir</h1>
-      <section aria-label="Produk" className="flex min-w-0 flex-1 flex-col gap-3 p-3 pb-24 sm:p-4 lg:pb-4">
+      <section aria-label="Produk" className="flex min-w-0 flex-1 flex-col gap-3 p-3 pb-24 sm:p-4 lg:w-3/5 lg:flex-none lg:pb-4">
         <SearchBar ref={searchRef} value={query} onChange={setQuery} onEnter={onEnter} />
         {!query ? <CategoryTabs value={tab} onChange={setTab} categories={categories} hasFavorites={catalog.some((p) => p.favorit)} /> : null}
         <div className="min-h-0 flex-1">
@@ -185,8 +186,8 @@ export function PosScreen({ role }: { role: Role }) {
         </div>
       </section>
 
-      {/* Desktop: keranjang selalu terlihat */}
-      <aside aria-label="Keranjang" className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-[380px] shrink-0 border-l border-line bg-panel lg:block xl:w-[420px]">
+      {/* Desktop: produk 60%, keranjang 40% dan selalu terlihat */}
+      <aside aria-label="Keranjang" className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-2/5 shrink-0 border-l border-line bg-panel lg:block">
         {cart}
       </aside>
 

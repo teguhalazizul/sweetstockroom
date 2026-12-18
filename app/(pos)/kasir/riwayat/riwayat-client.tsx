@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
-import { rp, fmtTime, todayWIB, wibRange } from "@/lib/format";
-import { DataState, Input, PayStatusTag, Segmented, Select, Table, td, tdR, th, thR } from "@/components/ui";
+import { rp, fmtDate, fmtDateTimeSec, todayWIB, addDays, wibRange } from "@/lib/format";
+import { DataState, Input, PayStatusTag, Segmented, Select, Table, cx, td, tdR, th, thR } from "@/components/ui";
 import { TransactionDetail } from "@/components/trx/transaction-detail";
 
 type Row = {
@@ -31,12 +31,25 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
   const [tab, setTab] = useState<"semua" | "selesai" | "batal">("semua");
   const [penjual, setPenjual] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  // Riwayat kasir hanya bulan berjalan; bulan sebelumnya ada di Dashboard › Laporan
+  const today = todayWIB();
+  const awalBulan = `${today.slice(0, 8)}01`;
+  const kemarin = addDays(today, -1);
+  const [periode, setPeriode] = useState<"hari_ini" | "kemarin" | "bulan_ini" | "tanggal">("hari_ini");
+  const [tanggal, setTanggal] = useState(today);
+  const range =
+    periode === "hari_ini"
+      ? { a: today, b: today }
+      : periode === "kemarin"
+        ? { a: kemarin, b: kemarin }
+        : periode === "bulan_ini"
+          ? { a: awalBulan, b: today }
+          : { a: tanggal, b: tanggal };
 
   async function load() {
     setLoading(true);
     setError(null);
-    const today = todayWIB();
-    const { from, to } = wibRange(today, today);
+    const { from, to } = wibRange(range.a, range.b);
     const { data, error } = await supabaseBrowser()
       .from("transactions")
       .select("id,no_nota,created_at,total,sisa,status,status_bayar,kasir_id,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama),penjual:profiles!transactions_penjual_id_fkey(nama),payments(metode,jumlah,tipe_metode,jenis),transaction_items(qty)")
@@ -49,7 +62,9 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
   }
   useEffect(() => {
     void load();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [range.a, range.b]);
+  const judulPeriode = range.a === range.b ? (range.a === today ? "hari ini" : fmtDate(`${range.a}T12:00:00+07:00`)) : "bulan ini";
 
   // transaksi tanpa penjual tercatat atas nama kasirnya
   const namaPenjual = (r: Row) => r.penjual?.nama ?? r.kasir?.nama ?? "-";
@@ -72,7 +87,36 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
 
   return (
     <main className="mx-auto w-full max-w-6xl p-3 sm:p-4">
-      <h1 className="mb-3 text-lg font-semibold">Riwayat transaksi hari ini</h1>
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-lg font-semibold">Riwayat transaksi {judulPeriode}</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            label="Periode"
+            value={periode}
+            onChange={setPeriode}
+            options={[
+              { value: "hari_ini", label: "Hari ini" },
+              // tanggal 1: kemarin sudah bulan lalu
+              ...(kemarin >= awalBulan ? [{ value: "kemarin" as const, label: "Kemarin" }] : []),
+              { value: "bulan_ini", label: "Bulan ini" },
+            ]}
+          />
+          <Input
+            type="date"
+            aria-label="Pilih tanggal di bulan ini"
+            min={awalBulan}
+            max={today}
+            value={periode === "tanggal" ? tanggal : ""}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (!v || v < awalBulan || v > today) return;
+              setTanggal(v);
+              setPeriode("tanggal");
+            }}
+            className="w-auto"
+          />
+        </div>
+      </div>
       <dl className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
           ["Transaksi", String(ok.length)],
@@ -87,7 +131,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
         ))}
       </dl>
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nomor nota atau nama pelanggan" aria-label="Cari transaksi" className="sm:max-w-xs" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari no. transaksi atau nama pelanggan" aria-label="Cari transaksi" className="sm:max-w-xs" />
         <Segmented
           label="Filter status"
           value={tab}
@@ -98,8 +142,8 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
             { value: "batal", label: "Batal" },
           ]}
         />
-        <Select value={penjual} onChange={(e) => setPenjual(e.target.value)} aria-label="Filter penjual" className="sm:w-48">
-          <option value="">Semua penjual</option>
+        <Select value={penjual} onChange={(e) => setPenjual(e.target.value)} aria-label="Filter staff" className="sm:w-48">
+          <option value="">Semua staff</option>
           {daftarPenjual.map((n) => (
             <option key={n}>{n}</option>
           ))}
@@ -110,17 +154,17 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
         error={error}
         empty={!filtered.length}
         onRetry={load}
-        emptyTitle={rows.length ? "Tidak ada yang cocok" : "Belum ada transaksi hari ini"}
+        emptyTitle={rows.length ? "Tidak ada yang cocok" : `Belum ada transaksi ${judulPeriode}`}
       >
         <Table>
           <thead>
             <tr>
-              <th className={th}>Jam</th>
-              <th className={th}>No. Nota</th>
+              <th className={th}>Tanggal</th>
+              <th className={th}>No. Transaksi</th>
               <th className={th}>Pelanggan</th>
-              <th className={th}>Penjual</th>
+              <th className={th}>Staff</th>
               <th className={thR}>Item</th>
-              <th className={th}>Metode</th>
+              <th className={th}>Metode Pembayaran</th>
               <th className={thR}>Total</th>
               <th className={th}>Status</th>
             </tr>
@@ -128,7 +172,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
           <tbody>
             {filtered.map((r) => (
               <tr key={r.id} className="hover:bg-cream/60">
-                <td className={td}>{fmtTime(r.created_at)}</td>
+                <td className={cx(td, "num whitespace-nowrap")}>{fmtDateTimeSec(r.created_at)}</td>
                 <td className={td}>
                   <button type="button" onClick={() => setOpen(r.id)} className="num font-medium underline underline-offset-2">
                     {r.no_nota}

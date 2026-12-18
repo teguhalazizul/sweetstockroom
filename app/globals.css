@@ -136,3 +136,16 @@
 @media (prefers-reduced-motion: reduce) {
   .nav-progress-run { animation: none; transform: scaleX(0.6); }
 }
+
+/*
+ * Layar kasir hitam putih: warna aksen (pink) diganti hitam, termasuk tombol Bayar,
+ * tab aktif, harga diskon, dan garis fokus. Merah untuk Batalkan dan galat tetap.
+ * Hanya berlaku di dalam [data-kasir], jadi Dashboard tidak terpengaruh.
+ */
+[data-kasir] {
+  --color-ink: #111111;
+  --color-ink-soft: #2b2b2b;
+  --color-accent: #111111;
+  --color-accent-dark: #000000;
+  --color-rose: #111111;
+}
