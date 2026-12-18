@@ -5,6 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 18 Des 2026 | `c0f940c` | teguh23ti | Kasir: hapus Ganti akun, Pilih Pelanggan lebih ringkas | - |
 | 18 Des 2026 | `54235b1` | teguhalazizul | Revisi owner: pembulatan, struk & invoice, barcode, detail member, input stok, label & nama file | 20261218000001 (sudah dijalankan) |
 | 18 Des 2026 | `90d0a27` | teguh23ti | Kasir: 60/40, pembayaran split baru, pajak, ubah harga & catatan, resep, riwayat bulan ini, hitam putih | - |
 | 16 Des 2026 | `8308ab1` | teguhalazizul | Penjual: kolom & filter di Data Transaksi dan Riwayat, riwayat ganti penjual | 20261216000002 (sudah dijalankan) |
@@ -35,6 +36,11 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 ---
 
 ## 18 Desember 2026
+
+### `c0f940c` Hapus Ganti akun, Pilih Pelanggan lebih ringkas
+*teguh23ti* · Tanpa migrasi
+- Tombol Ganti akun di layar kasir dihapus: satu akun kasir dipakai bersama, penjual dipilih lewat Penjual.
+- Pilih Pelanggan: pilihan Cari, Pelanggan baru, Nama saja; tombol Tambah di samping kolom cari; daftar pendek dengan scroll di dalamnya.
 
 ### `54235b1` Revisi owner: pembulatan, struk & invoice, detail member, input stok
 *teguhalazizul* · Migrasi `20261218000001_pembulatan.sql` (sudah dijalankan)
