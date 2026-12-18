@@ -476,7 +476,7 @@ export function ProductForm({ id }: { id: string | null }) {
                   ) : null}
                 </div>
               </Field>
-              <Field label="Poin per unit" htmlFor="poin" hint="Barang berpoin: pelanggan terdaftar dapat poin tambahan setiap membeli 1 unit. Isi 0 bila tidak ada.">
+              <Field label="Point Yang Didapatkan" htmlFor="poin" hint="Barang berpoin: pelanggan terdaftar dapat poin tambahan setiap membeli 1 unit. Isi 0 bila tidak ada.">
                 <Input id="poin" type="number" min={0} value={form.poin || ""} placeholder="0" onChange={(e) => set("poin", Number(e.target.value))} className="num w-32" />
               </Field>
             </div>
@@ -516,7 +516,7 @@ export function ProductForm({ id }: { id: string | null }) {
                 <th className="px-1 pb-2 font-semibold">Kode lama</th>
                 <th className="px-1 pb-2 font-semibold">Harga beli</th>
                 <th className="px-1 pb-2 font-semibold">Harga jual</th>
-                {tracked ? <th className="px-1 pb-2 font-semibold">{id ? "Stok" : "Stok awal"}</th> : null}
+                {tracked ? <th className="px-1 pb-2 font-semibold">Stok</th> : null}
                 {tracked ? <th className="px-1 pb-2 font-semibold">Stok min</th> : null}
                 <th className="px-1 pb-2 font-semibold">Aktif</th>
                 <th className="px-1 pb-2">
@@ -573,7 +573,7 @@ export function ProductForm({ id }: { id: string | null }) {
                       {r.id ? (
                         <span className="num inline-flex min-h-10 items-center px-2">{r.is_rx ? "-" : r.stok}</span>
                       ) : (
-                        <Input className={cx(cellInput, "num w-20")} type="number" min={0} value={r.stok_awal || ""} disabled={r.is_rx} onChange={(e) => setRow(r.key, { stok_awal: Math.max(0, Math.floor(Number(e.target.value))) })} aria-label={`Stok awal varian ${i + 1}`} />
+                        <Input className={cx(cellInput, "num w-20")} type="number" min={0} value={r.stok_awal || ""} disabled={r.is_rx} onChange={(e) => setRow(r.key, { stok_awal: Math.max(0, Math.floor(Number(e.target.value))) })} aria-label={`Stok varian ${i + 1}`} />
                       )}
                     </td>
                   ) : null}

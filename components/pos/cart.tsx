@@ -34,8 +34,8 @@ export function Cart({
   /** Rupiah per 1 poin; null bila fitur poin mati */
   poinNilai: number | null;
 }) {
-  const { lines, customer, customerName, voucher, poin, pajakIds, setQty, remove, clear, setCustomer, setCustomerName, setVoucher, setPoin, setPajakIds } = usePos();
-  const { totals: t, taxes, chosen } = useCartTotals();
+  const { lines, customer, customerName, voucher, poin, pajakIds, setQty, remove, clear, setCustomer, setCustomerName, setVoucher, setPoin, setPajakIds, bulatkan, setBulatkan } = usePos();
+  const { totals: t, taxes, chosen, rounding } = useCartTotals();
   const canTambahan = useCan("kasir.tambahan");
   const canHarga = useCan("kasir.ubah_harga");
   const canTukar = useCan("kasir.tukar_poin");
@@ -63,7 +63,7 @@ export function Cart({
         {customer ? (
           <Button onClick={() => setResepOpen(true)} className="min-h-10 px-3 text-xs">
             <Glasses className="size-4" aria-hidden="true" />
-            Resep
+            Detail
           </Button>
         ) : null}
         {customer || customerName ? (
@@ -226,6 +226,17 @@ export function Cart({
               <dd className="num text-right">{rp(x.nominal)}</dd>
             </Fragment>
           ))}
+          {rounding ? (
+            <>
+              <dt className="text-muted">
+                <label className="inline-flex items-center gap-1.5">
+                  <input type="checkbox" className="size-4 accent-black" checked={bulatkan} onChange={(e) => setBulatkan(e.target.checked)} />
+                  Pembulatan
+                </label>
+              </dt>
+              <dd className="num text-right">{t.pembulatan ? `${t.pembulatan > 0 ? "+" : "-"}${rp(Math.abs(t.pembulatan))}` : "-"}</dd>
+            </>
+          ) : null}
           <dt className="mt-1 text-base font-semibold">Total</dt>
           <dd className="num mt-1 text-right text-xl font-bold">{rp(t.total)}</dd>
         </dl>
@@ -277,7 +288,7 @@ export function Cart({
           onClose={() => setTukarOpen(false)}
           saldo={saldoPoin}
           nilai={poinNilai}
-          sisaBelanja={t.total - t.pajak + t.poinDisc}
+          sisaBelanja={t.total - t.pajak - t.pembulatan + t.poinDisc}
           current={poin?.jumlah ?? 0}
           onApply={(n) => setPoin(n > 0 ? { jumlah: n, nilai: poinNilai } : null)}
         />

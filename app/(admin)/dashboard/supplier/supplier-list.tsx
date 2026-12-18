@@ -1,5 +1,7 @@
 "use client";
 
+import { fileStamp } from "@/lib/format";
+
 import { useEffect, useMemo, useState } from "react";
 import { Download, Plus, Search } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -83,7 +85,7 @@ export function SupplierList() {
     const body = filtered.map((s) => [s.nama, s.kontak ?? "", s.telepon ?? "", s.email ?? "", s.alamat ?? "", s.catatan ?? "", s.aktif ? "Ya" : "Tidak"]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head, ...body]), "SUPPLIER");
-    XLSX.writeFile(wb, `supplier-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    XLSX.writeFile(wb, `supplier-${fileStamp()}.xlsx`);
   }
 
   return (

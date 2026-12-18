@@ -5,9 +5,9 @@ import Link from "next/link";
 import { Download, Search } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
-import { fmtDate, num, rp, variantLabel } from "@/lib/format";
+import { fileStamp, fmtDate, num, rp, variantLabel } from "@/lib/format";
 import type { Category } from "@/lib/types";
-import { Button, DataState, Dialog, LoadingRows, ErrorState, MoneyInput, Segmented, cx, toast } from "@/components/ui";
+import { Button, DataState, Dialog, LoadingRows, ErrorState, Segmented, cx, toast } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
 import {
   StAvatar,
@@ -61,9 +61,9 @@ const namaOf = (r: StockRow) => r.products.nama;
 export function HargaDasarNote() {
   return (
     <>
-      <strong className="mb-1 block font-semibold">Perubahan harga dasar saat menambah stok:</strong>
+      <strong className="mb-1 block font-semibold">Tentang harga dasar:</strong>
       <ul className="list-disc space-y-1 pl-4">
-        <li>Harga dasar langsung diperbarui ke harga yang diisi saat Tambah Stok (harga terbaru).</li>
+        <li>Harga dasar diubah lewat form Barang atau Jasa, atau otomatis dari Pembelian ke supplier. Ubah stok di sini tidak mengubahnya.</li>
         <li>Laba di laporan memakai harga dasar yang tercatat saat transaksi terjadi, jadi transaksi lama tidak ikut berubah.</li>
       </ul>
     </>
@@ -182,7 +182,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
       const ws = XLSX.utils.aoa_to_sheet([head, ...body]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "STOK");
-      XLSX.writeFile(wb, `stok-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.writeFile(wb, `stok-${fileStamp()}.xlsx`);
       toast.ok(`${body.length} baris stok diekspor.`);
     } catch (e) {
       toast.bad(errMsg(e));
@@ -374,9 +374,10 @@ function ItemHead({ r }: { r: StockRow }) {
 }
 
 function UbahStokDialog({ row, onClose, onDone }: { row: StockRow | null; onClose: () => void; onDone: () => void }) {
-  const [mode, setMode] = useState<"tambah" | "kurang">("tambah");
+  const [mode, setMode] = useState<"tambah" | "kurang" | "input">("tambah");
   const [qty, setQty] = useState(1);
-  const [harga, setHarga] = useState(0);
+  /** Mode input: stok sebenarnya hasil hitung fisik */
+  const [stokBaru, setStokBaru] = useState(0);
   const [ket, setKet] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -385,7 +386,7 @@ function UbahStokDialog({ row, onClose, onDone }: { row: StockRow | null; onClos
     if (row) {
       setMode("tambah");
       setQty(1);
-      setHarga(dasarOf(row));
+      setStokBaru(row.stok);
       setKet("");
       setErr(null);
     }
@@ -393,21 +394,30 @@ function UbahStokDialog({ row, onClose, onDone }: { row: StockRow | null; onClos
 
   if (!row) return <Dialog open={false} onClose={onClose} title="">{null}</Dialog>;
   const r = row;
-  const delta = mode === "tambah" ? qty : -qty;
+  const delta = mode === "input" ? stokBaru - r.stok : mode === "tambah" ? qty : -qty;
   const after = r.stok + delta;
   const hariIni = fmtDate(new Date());
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (qty <= 0) return setErr("Isi jumlah lebih dari 0.");
+    if (mode === "input") {
+      if (stokBaru < 0) return setErr("Stok tidak boleh minus.");
+      if (delta === 0) return setErr(`Stok sudah ${r.stok}, tidak ada yang berubah.`);
+    } else if (qty <= 0) return setErr("Isi jumlah lebih dari 0.");
     if (after < 0) return setErr(`Stok tidak boleh minus. Sisa stok sekarang ${r.stok}.`);
     if (mode === "kurang" && !ket.trim()) return setErr("Tulis keterangan pengurangan stok, mis. barang rusak atau selisih opname.");
     setBusy(true);
     const sb = supabaseBrowser();
+    // Tambah stok memakai harga dasar yang sudah ada (tidak diubah dari sini) agar Detail sisa stok tetap punya harga
+    const dasar = dasarOf(r);
     const { error } =
       mode === "tambah"
-        ? await sb.rpc("stock_in", { p_variant: r.id, p_qty: qty, p_harga_beli: harga, p_catatan: ket })
-        : await sb.rpc("adjust_stock", { p_variant: r.id, p_delta: delta, p_alasan: ket.trim() });
+        ? await sb.rpc("stock_in", { p_variant: r.id, p_qty: qty, p_harga_beli: dasar > 1 ? dasar : null, p_catatan: ket })
+        : await sb.rpc("adjust_stock", {
+            p_variant: r.id,
+            p_delta: delta,
+            p_alasan: ket.trim() || (mode === "input" ? `Input stok: ${r.stok} menjadi ${stokBaru}` : ""),
+          });
     setBusy(false);
     if (error) return setErr(errMsg(error));
     toast.ok(`Stok ${r.products.nama} sekarang ${after}.`);
@@ -427,7 +437,7 @@ function UbahStokDialog({ row, onClose, onDone }: { row: StockRow | null; onClos
             Batal
           </Button>
           <Button type="submit" form="ubah-stok" variant="primary" loading={busy}>
-            {mode === "tambah" ? "Tambah Stok" : "Kurangi Stok"}
+            {mode === "tambah" ? "Tambah Stok" : mode === "kurang" ? "Kurangi Stok" : "Simpan Stok"}
           </Button>
         </>
       }
@@ -445,6 +455,7 @@ function UbahStokDialog({ row, onClose, onDone }: { row: StockRow | null; onClos
             options={[
               { value: "tambah", label: "Tambahkan" },
               { value: "kurang", label: "Kurangkan" },
+              { value: "input", label: "Input stok" },
             ]}
           />
         </div>
@@ -457,33 +468,36 @@ function UbahStokDialog({ row, onClose, onDone }: { row: StockRow | null; onClos
               <span className="ml-2 text-xs text-muted">dicatat otomatis saat disimpan</span>
             </p>
           </div>
-          {mode === "tambah" ? (
-            <div className="flex flex-col gap-1.5">
-              <span className="inline-flex h-5 items-center gap-0.5">
-                <label htmlFor="us-harga" className="text-sm font-medium text-heading">
-                  Harga Dasar
-                </label>
-                <StInfoTip label="Catatan harga dasar" align="start">
-                  <HargaDasarNote />
-                </StInfoTip>
-              </span>
-              <MoneyInput id="us-harga" value={harga} onChange={setHarga} />
-            </div>
-          ) : null}
-          <div className={cx("flex flex-col gap-1.5", mode === "kurang" && "sm:col-span-2")}>
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
             <label htmlFor="us-qty" className="text-sm font-medium text-heading">
-              Jumlah
+              {mode === "input" ? "Stok sebenarnya" : "Jumlah"}
             </label>
-            <input
-              id="us-qty"
-              type="number"
-              min={1}
-              inputMode="numeric"
-              autoFocus
-              value={qty || ""}
-              onChange={(e) => setQty(Math.max(0, Math.floor(Number(e.target.value))))}
-              className={cx(stField, "num px-3")}
-            />
+            {mode === "input" ? (
+              <input
+                key="input"
+                id="us-qty"
+                type="number"
+                min={0}
+                inputMode="numeric"
+                autoFocus
+                value={Number.isFinite(stokBaru) ? stokBaru : ""}
+                onChange={(e) => setStokBaru(Math.max(0, Math.floor(Number(e.target.value))))}
+                className={cx(stField, "num px-3")}
+              />
+            ) : (
+              <input
+                key="qty"
+                id="us-qty"
+                type="number"
+                min={1}
+                inputMode="numeric"
+                autoFocus
+                value={qty || ""}
+                onChange={(e) => setQty(Math.max(0, Math.floor(Number(e.target.value))))}
+                className={cx(stField, "num px-3")}
+              />
+            )}
+            {mode === "input" ? <p className="text-xs text-muted">Isi jumlah barang yang benar-benar ada, misalnya hasil hitung di rak. Selisihnya dicatat di Log Barang.</p> : null}
           </div>
           <div className="flex flex-col gap-1.5 sm:col-span-2">
             <label htmlFor="us-ket" className="text-sm font-medium text-heading">
@@ -501,7 +515,7 @@ function UbahStokDialog({ row, onClose, onDone }: { row: StockRow | null; onClos
 
         <p className="rounded-[var(--radius-st)] bg-[#f3f4f6] px-3 py-2 text-sm text-heading">
           Stok setelah ini: <strong className={cx("num", after < 0 && "text-bad")}>{angka(after)}</strong>
-          <span className="text-muted"> ({mode === "tambah" ? "+" : "−"}{angka(qty)} dari {angka(r.stok)})</span>
+          <span className="text-muted"> ({delta >= 0 ? "+" : "−"}{angka(Math.abs(delta))} dari {angka(r.stok)})</span>
         </p>
         {err ? (
           <p role="alert" className="text-sm text-bad">

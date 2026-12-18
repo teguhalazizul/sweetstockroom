@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Download, Plus, Search } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
-import { fmtDate, rp } from "@/lib/format";
+import { fileStamp, fmtDate, rp } from "@/lib/format";
 import { DataState, cx } from "@/components/ui";
 import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page-head";
 import { StPagination, StPill, StSelect, stBtnOutline, stBtnPrimary, stDataTd, stDataTh, stField, stRowBtn } from "@/components/dash/st";
@@ -104,7 +104,7 @@ export function PurchaseList({ initialFilter, openId }: { initialFilter: string;
     ]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head, ...body]), "PEMBELIAN");
-    XLSX.writeFile(wb, `pembelian-${today()}.xlsx`);
+    XLSX.writeFile(wb, `pembelian-${fileStamp()}.xlsx`);
   }
 
   return (

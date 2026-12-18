@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
-import { rp, variantLabel } from "@/lib/format";
+import { fileStamp, rp, variantLabel } from "@/lib/format";
 import type { Brand, Category, Product } from "@/lib/types";
 import { DataState, cx, toast } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
@@ -235,7 +235,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
       const ws = XLSX.utils.aoa_to_sheet([[...TEMPLATE_HEADER], ...body]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "DATA_BARANG");
-      XLSX.writeFile(wb, `barang-atau-jasa-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.writeFile(wb, `barang-atau-jasa-${fileStamp()}.xlsx`);
       toast.ok(`${body.length} baris diekspor.`);
     } catch (e) {
       toast.bad(errMsg(e));

@@ -1,40 +1,12 @@
 import { Fragment } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
-import { rp, fmtDateTime, fmtDate, waDisplay } from "@/lib/format";
+import { rp, fmtDateTimeSec, fmtDate, waDisplay } from "@/lib/format";
+import { getReceipt, itemName, signedRp, RECEIPT_TOKEN, type Receipt } from "@/lib/receipt";
+import { Barcode } from "@/components/barcode";
 import { PrintSheet, ReceiptActions } from "./receipt-client";
 
 export const metadata: Metadata = { title: "Struk", robots: { index: false } };
-
-type Receipt = {
-  transaksi: {
-    no_nota: string;
-    created_at: string;
-    subtotal: number;
-    diskon_item: number;
-    diskon_transaksi: number;
-    diskon_voucher: number;
-    total: number;
-    dibayar: number;
-    sisa: number;
-    status_bayar: string;
-    status: string;
-    catatan: string | null;
-  };
-  kasir: string | null;
-  /** null bila migrasi penjual belum dijalankan */
-  penjual?: string | null;
-  pelanggan: { nama: string; whatsapp: string | null } | null;
-  voucher: string | null;
-  /** pajak, biaya, ongkir per jenis */
-  charges?: { jenis: string; nama: string; persen: number | null; nominal: number }[];
-  items: { nama: string; label: string | null; qty: number; harga: number; diskon: number; total: number; catatan: string | null }[];
-  payments: { metode: string; jumlah: number; diterima: number | null; kembalian: number; jenis: string; referensi: string | null; created_at: string }[];
-  toko: { nama: string; alamat: string | null; whatsapp: string | null; instagram: string | null; logo_url: string | null; footer: string | null; ukuran_kertas: "58" | "80" };
-};
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function StrukPage({
   params,
@@ -45,21 +17,17 @@ export default async function StrukPage({
 }) {
   const { token } = await params;
   const sp = await searchParams;
-  if (!UUID.test(token)) notFound();
+  if (!RECEIPT_TOKEN.test(token)) notFound();
 
   // Struk publik dibaca lewat RPC get_receipt (token acak, tanpa login)
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-    auth: { persistSession: false },
-  });
-  const { data, error } = await sb.rpc("get_receipt", { p_token: token });
-  if (error) throw new Error("Struk tidak bisa dimuat. Coba muat ulang halaman.");
-  if (!data) notFound();
-  const r = data as Receipt;
+  const r = await getReceipt(token);
+  if (!r) notFound();
   const t = r.transaksi;
   const lebar = r.toko.ukuran_kertas === "58" ? 58 : 80;
   const printing = sp.print === "1";
   const pelunasan = r.payments.filter((p) => p.jenis === "pelunasan");
-  const diskonTotal = Number(t.diskon_item) + Number(t.diskon_transaksi) + Number(t.diskon_voucher);
+  const diskonTotal = Number(t.diskon_item) + Number(t.diskon_transaksi) + Number(t.diskon_voucher) + Number(t.diskon_poin ?? 0);
+  const pembulatan = Number(t.pembulatan ?? 0);
 
   const article = (
       <article
@@ -80,10 +48,10 @@ export default async function StrukPage({
         </header>
         <hr className="my-2 border-dashed border-black" />
         <dl className="grid grid-cols-[auto_1fr] gap-x-2">
-          <dt>No</dt>
+          <dt>No. Transaksi</dt>
           <dd className="text-right font-semibold">{t.no_nota}</dd>
           <dt>Tanggal</dt>
-          <dd className="text-right">{fmtDateTime(t.created_at)}</dd>
+          <dd className="text-right">{fmtDateTimeSec(t.created_at)}</dd>
           <dt>Kasir</dt>
           <dd className="text-right">{r.kasir ?? "-"}</dd>
           {r.penjual && r.penjual !== r.kasir ? (
@@ -104,10 +72,7 @@ export default async function StrukPage({
         <ul className="flex flex-col gap-1.5">
           {r.items.map((i, idx) => (
             <li key={idx}>
-              <p>
-                {i.nama}
-                {i.label ? ` (${i.label})` : ""}
-              </p>
+              <p>{itemName(i)}</p>
               <p className="flex justify-between">
                 <span className="num">
                   {i.qty} x {rp(i.harga)}
@@ -143,8 +108,14 @@ export default async function StrukPage({
               <dd className="num text-right">{rp(c.nominal)}</dd>
             </Fragment>
           ))}
-          <dt className="text-[14px] font-bold">TOTAL</dt>
-          <dd className="num text-right text-[14px] font-bold">{rp(t.total)}</dd>
+          {pembulatan ? (
+            <>
+              <dt>Pembulatan</dt>
+              <dd className="num text-right">{signedRp(pembulatan, rp)}</dd>
+            </>
+          ) : null}
+          <dt className="font-bold">TOTAL</dt>
+          <dd className="num text-right font-bold">{rp(t.total)}</dd>
           {r.payments
             .filter((p) => p.jenis === "bayar")
             .map((p, i) => (
@@ -156,6 +127,27 @@ export default async function StrukPage({
           ))}
 
         </dl>
+        {Number(t.poin_didapat ?? 0) > 0 || Number(r.pelanggan?.poin ?? 0) > 0 ? (
+          <>
+            <hr className="my-2 border-dashed border-black" />
+            <dl className="grid grid-cols-[1fr_auto] gap-x-2">
+              {Number(t.poin_didapat ?? 0) > 0 ? (
+                <>
+                  <dt>Poin didapat</dt>
+                  <dd className="num text-right">+{t.poin_didapat}</dd>
+                </>
+              ) : null}
+              {Number(r.pelanggan?.poin ?? 0) > 0 ? (
+                <>
+                  <dt>Total poin</dt>
+                  <dd className="num text-right">{r.pelanggan?.poin}</dd>
+                </>
+              ) : null}
+            </dl>
+          </>
+        ) : null}
+        <hr className="my-2 border-dashed border-black" />
+        <Barcode value={t.no_nota} className="mx-auto w-full max-w-[60mm]" />
         {r.toko.footer ? (
           <>
             <hr className="my-2 border-dashed border-black" />
@@ -177,7 +169,7 @@ export default async function StrukPage({
     <main className="min-h-dvh bg-cream px-3 py-6">
       <style>{`@page { size: ${lebar}mm auto; margin: 0; } @media print { body { background: #fff; } }`}</style>
       {article}
-      <ReceiptActions storeWa={r.toko.whatsapp} noNota={t.no_nota} />
+      <ReceiptActions storeWa={r.toko.whatsapp} noNota={t.no_nota} invoiceHref={`/struk/${token}/invoice`} />
     </main>
   );
 }

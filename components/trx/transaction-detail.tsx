@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Printer, Link2, MessageCircle } from "lucide-react";
+import { Printer, Link2, MessageCircle, FileText } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
-import { rp, fmtDateTime, waDisplay } from "@/lib/format";
+import { rp, fmtDate, fmtDateTime, fmtDateTimeSec, waDisplay } from "@/lib/format";
+import { Barcode } from "@/components/barcode";
+import { RxTable } from "@/components/rx-table";
+import { SUMBER_RESEP, type Prescription } from "@/lib/types";
 import { printReceipt, receiptUrl, waShareUrl } from "@/lib/print";
 import { Button, Dialog, Field, Textarea, DataState, PayStatusTag, Tag, toast } from "@/components/ui";
 import { useCan } from "@/components/access";
@@ -31,6 +34,8 @@ type Detail = {
   nama_pelanggan: string | null;
   kasir: { nama: string } | null;
   penjual: { nama: string } | null;
+  /** selisih pembulatan; 0 sebelum migrasi pembulatan */
+  pembulatan: number;
   pembatal: { nama: string } | null;
   transaction_items: { id: string; nama_produk: string; label_varian: string | null; sku: string | null; qty: number; harga_jual: number; diskon_item: number; diskon_alokasi: number; total: number; catatan: string | null }[];
   payments: { id: string; metode: string; jumlah: number; diterima: number | null; kembalian: number; referensi: string | null; jenis: string; created_at: string }[];
@@ -58,6 +63,8 @@ export function TransactionDetail({
   const [cancelOpen, setCancelOpen] = useState(false);
   const [alasan, setAlasan] = useState("");
   const [busy, setBusy] = useState(false);
+  /** Resep pelanggan saat transaksi: dari pesanan lab, atau resep terakhir sebelum tanggal transaksi */
+  const [rx, setRx] = useState<Prescription | null>(null);
   const [cancelErr, setCancelErr] = useState<string | null>(null);
 
   async function load() {
@@ -66,13 +73,37 @@ export function TransactionDetail({
     setError(null);
     const sb = supabaseBrowser();
     // Penjual dibaca terpisah: kolomnya baru ada setelah migrasi penjual, jadi kegagalannya tidak boleh menggagalkan detail nota
-    const [{ data, error }, pj] = await Promise.all([
+    // Pembulatan juga dibaca terpisah karena kolomnya dari migrasi pembulatan
+    const [{ data, error }, pj, pb] = await Promise.all([
       sb.from("transactions").select(SELECT).eq("id", id).single(),
       sb.from("transactions").select("penjual:profiles!transactions_penjual_id_fkey(nama)").eq("id", id).maybeSingle(),
+      sb.from("transactions").select("pembulatan").eq("id", id).maybeSingle(),
     ]);
     setLoading(false);
     if (error) return setError(errMsg(error));
-    setD({ ...(data as unknown as Detail), penjual: pj.error ? null : ((pj.data as { penjual: { nama: string } | null } | null)?.penjual ?? null) });
+    const det = data as unknown as Detail;
+    setRx(null);
+    if (det.customers) {
+      const ord = await sb.from("orders").select("prescriptions(*)").eq("transaction_id", det.id).not("prescription_id", "is", null).limit(1).maybeSingle();
+      const dariPesanan = (ord.data as { prescriptions: Prescription | null } | null)?.prescriptions ?? null;
+      if (dariPesanan) setRx(dariPesanan);
+      else {
+        const last = await sb
+          .from("prescriptions")
+          .select("*")
+          .eq("customer_id", det.customers.id)
+          .lte("tanggal", det.created_at.slice(0, 10))
+          .order("tanggal", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        setRx((last.data as Prescription | null) ?? null);
+      }
+    }
+    setD({
+      ...(data as unknown as Detail),
+      penjual: pj.error ? null : ((pj.data as { penjual: { nama: string } | null } | null)?.penjual ?? null),
+      pembulatan: pb.error ? 0 : Number((pb.data as { pembulatan: number } | null)?.pembulatan ?? 0),
+    });
   }
   useEffect(() => {
     setD(null);
@@ -108,7 +139,7 @@ export function TransactionDetail({
               </div>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                 <dt className="text-muted">Tanggal</dt>
-                <dd>{fmtDateTime(d.created_at)}</dd>
+                <dd>{fmtDateTimeSec(d.created_at)}</dd>
                 <dt className="text-muted">Kasir</dt>
                 <dd>{d.kasir?.nama ?? "-"}</dd>
                 {d.penjual ? (
@@ -170,11 +201,34 @@ export function TransactionDetail({
                     <dd className="num text-right">{rp(d.pajak)}</dd>
                   </>
                 ) : null}
+                {d.pembulatan ? (
+                  <>
+                    <dt className="text-muted">Pembulatan</dt>
+                    <dd className="num text-right">{`${d.pembulatan > 0 ? "+" : "-"}${rp(Math.abs(d.pembulatan))}`}</dd>
+                  </>
+                ) : null}
                 <dt className="font-semibold">Total</dt>
                 <dd className="num text-right font-semibold">{rp(d.total)}</dd>
                 <dt className="text-muted">Dibayar</dt>
                 <dd className="num text-right">{rp(d.dibayar)}</dd>
               </dl>
+
+              {d.customers ? (
+                <div>
+                  <h3 className="mb-1 font-semibold">Resep</h3>
+                  {rx ? (
+                    <div className="rounded-[var(--radius-ui)] border border-line p-3">
+                      <p className="mb-2 text-xs text-muted">
+                        {fmtDate(rx.tanggal)} · {SUMBER_RESEP[rx.sumber]}
+                      </p>
+                      <RxTable r={rx} />
+                      {rx.catatan ? <p className="mt-2 text-xs text-muted">{rx.catatan}</p> : null}
+                    </div>
+                  ) : (
+                    <p className="text-muted">Belum ada resep tersimpan sebelum tanggal transaksi ini.</p>
+                  )}
+                </div>
+              ) : null}
 
               <div>
                 <h3 className="mb-1 font-semibold">Pembayaran</h3>
@@ -200,6 +254,8 @@ export function TransactionDetail({
                   </ul>
                 )}
               </div>
+
+              <Barcode value={d.no_nota} className="w-56 self-center" />
 
               <div className="flex flex-wrap gap-2 border-t border-line pt-4">
                 <Button onClick={() => printReceipt(d.struk_token)}>
@@ -227,6 +283,15 @@ export function TransactionDetail({
                 >
                   <MessageCircle className="size-4" aria-hidden="true" />
                   Kirim WhatsApp
+                </a>
+                <a
+                  href={`/struk/${d.struk_token}/invoice`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream"
+                >
+                  <FileText className="size-4" aria-hidden="true" />
+                  Invoice
                 </a>
                 {canCancel && d.status === "selesai" ? (
                   <Button variant="danger" onClick={() => setCancelOpen(true)} className="sm:ml-auto">

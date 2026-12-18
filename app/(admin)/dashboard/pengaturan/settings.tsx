@@ -26,6 +26,7 @@ const SECTIONS = [
   { value: "metode", label: "Metode Pembayaran", crumbs: ["Pengaturan", "Pembayaran"] },
   { value: "diskon", label: "Batas Diskon", crumbs: ["Pengaturan", "Pembayaran"] },
   { value: "pajak", label: "Pajak", crumbs: ["Pengaturan", "Pembayaran"] },
+  { value: "pembulatan", label: "Pembulatan", crumbs: ["Pengaturan", "Pembayaran"] },
   // Voucher dibuka dari Database > Diskon
   { value: "voucher", label: "Diskon", crumbs: ["Database"] },
   { value: "shift", label: "Shift Kasir", crumbs: ["Pengaturan", "Manajemen User"] },
@@ -79,6 +80,8 @@ export function Settings({ initialTab }: { initialTab: string }) {
         <DiscountTab s={s} onSaved={setS} />
       ) : tab === "poin" ? (
         <PointsTab s={s} onSaved={setS} />
+      ) : tab === "pembulatan" ? (
+        <RoundingTab s={s} onSaved={setS} />
       ) : (
         <ShiftTab s={s} onSaved={setS} />
       )}
@@ -276,6 +279,61 @@ function DiscountTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSetti
   );
 }
 
+/** Pembulatan total di kasir (kolom store_settings.pembulatan dari migrasi 20261218000001) */
+function RoundingTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings) => void }) {
+  const [step, setStep] = useState(String(s.pembulatan ?? 0));
+  const [mode, setMode] = useState<NonNullable<StoreSettings["pembulatan_mode"]>>(s.pembulatan_mode ?? "bawah");
+  const [busy, setBusy] = useState(false);
+  const belumSiap = s.pembulatan === undefined;
+  const n = Number(step);
+  const contoh = 123_456;
+  const hasil = n > 0 ? (mode === "atas" ? Math.ceil : mode === "terdekat" ? Math.round : Math.floor)(contoh / n) * n : contoh;
+
+  async function save() {
+    setBusy(true);
+    try {
+      onSaved(await saveSettings({ pembulatan: n, pembulatan_mode: mode }));
+      toast.ok(n ? "Pembulatan disimpan." : "Pembulatan dimatikan.");
+    } catch (err) {
+      toast.bad(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title="Pembulatan total transaksi" className="max-w-2xl">
+      {belumSiap ? (
+        <p className="text-sm text-warn">Pembulatan aktif setelah pembaruan database (migrasi pembulatan) dijalankan.</p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <Field label="Bulatkan ke kelipatan" htmlFor="r-step" hint="Kasir tetap bisa mematikan pembulatan per transaksi lewat centang Pembulatan di keranjang.">
+            <Select id="r-step" value={step} onChange={(e) => setStep(e.target.value)} className="w-48">
+              <option value="0">Tidak dibulatkan</option>
+              <option value="100">Rp100</option>
+              <option value="500">Rp500</option>
+              <option value="1000">Rp1.000</option>
+            </Select>
+          </Field>
+          <Field label="Arah pembulatan" htmlFor="r-mode">
+            <Select id="r-mode" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="w-48" disabled={!n}>
+              <option value="bawah">Ke bawah</option>
+              <option value="terdekat">Terdekat</option>
+              <option value="atas">Ke atas</option>
+            </Select>
+          </Field>
+          <p className="text-sm text-muted">
+            Contoh: total {rp(contoh)} menjadi <span className="num font-medium text-ink">{rp(hasil)}</span>.
+          </p>
+          <div>
+            <Button variant="primary" onClick={save} loading={busy}>Simpan</Button>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function PointsTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings) => void }) {
   const [aktif, setAktif] = useState(s.poin_aktif);
   const [per, setPer] = useState(Number(s.poin_per_belanja));
@@ -318,7 +376,7 @@ function PointsTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSetting
           </div>
         </Field>
         <p className="text-sm text-muted">
-          Barang tertentu bisa diberi poin tambahan per unit lewat kolom <strong className="font-medium text-heading">Poin per unit</strong> di form barang. Poin dihitung dari total setelah diskon.
+          Barang tertentu bisa diberi poin tambahan per unit lewat kolom <strong className="font-medium text-heading">Point Yang Didapatkan</strong> di form barang. Poin dihitung dari total setelah diskon.
         </p>
         <div>
           <Button variant="primary" onClick={save} loading={busy}>

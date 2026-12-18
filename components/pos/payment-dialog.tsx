@@ -220,6 +220,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
         voucher_id: pos.voucher?.id ?? null,
         poin_tukar: pos.customer && pos.poin ? pos.poin.jumlah : 0,
         pajak_ids: chosen.map((x) => x.id),
+        bulatkan: totals.pembulatan !== 0,
         payments: alloc.lines.map((l) => ({ method_id: l.method_id, jumlah: l.jumlah, diterima: l.diterima, referensi: l.referensi || null })),
         admin_pin: adminPin ?? null,
         catatan: pos.catatan || null,
@@ -352,6 +353,12 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
                   <dd className="num text-right">{rp(x.nominal)}</dd>
                 </Fragment>
               ))}
+              {totals.pembulatan ? (
+                <>
+                  <dt className="text-muted">Pembulatan</dt>
+                  <dd className="num text-right">{`${totals.pembulatan > 0 ? "+" : "-"}${rp(Math.abs(totals.pembulatan))}`}</dd>
+                </>
+              ) : null}
             </dl>
 
             <div>

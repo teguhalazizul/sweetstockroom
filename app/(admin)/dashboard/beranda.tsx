@@ -162,7 +162,7 @@ export function Beranda() {
               {summary.transaksi ? `rata-rata ${rp(Math.round(bersih / Number(summary.transaksi)))}` : "Belum ada transaksi"}
             </Kpi>
             <Kpi label="Item Terjual" value={num(summary.item)}>
-              dari {num(produkTerjual)} produk
+              unit dari {num(produkTerjual)} jenis produk
             </Kpi>
             <Kpi label="Laba Kotor" value={rp(summary.laba_kotor)} valueClass="text-[#12883e]">
               {margin === null ? "Margin -" : `Margin ${pct(margin)}`}

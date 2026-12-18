@@ -5,8 +5,10 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 18 Des 2026 | (belum di-commit) | teguhalazizul | Revisi owner: pembulatan, struk & invoice, barcode, detail member, input stok, label & nama file | 20261218000001 (sudah dijalankan) |
 | 18 Des 2026 | `90d0a27` | teguh23ti | Kasir: 60/40, pembayaran split baru, pajak, ubah harga & catatan, resep, riwayat bulan ini, hitam putih | - |
-| 16 Des 2026 | `846d71c` | teguh23ti | Kasir: pilih penjual dengan PIN, laporan per penjual | 20261216000001 (belum dijalankan) |
+| 16 Des 2026 | `8308ab1` | teguhalazizul | Penjual: kolom & filter di Data Transaksi dan Riwayat, riwayat ganti penjual | 20261216000002 (sudah dijalankan) |
+| 16 Des 2026 | `846d71c` | teguh23ti | Kasir: pilih penjual dengan PIN, laporan per penjual | 20261216000001 (sudah dijalankan) |
 | 15 Des 2026 | `4531931` | teguh23ti | Kasir mulai di tab Semua, ubah harga per barang dihapus, avatar pelanggan berwarna | |
 | 15 Des 2026 | `f4be70c` | teguhalazizul | Cabang tersimpan di database, ganti akun & resep di kasir, loading navigasi | 20261215000006 |
 | 15 Des 2026 | `f09e749` | teguhalazizul | Login "Ingat saya", role Admin dihapus, peran jadi satu daftar | 20261215000005 |
@@ -34,6 +36,18 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 ## 18 Desember 2026
 
+### Revisi owner: pembulatan, struk & invoice, detail member, input stok
+*teguhalazizul* · Migrasi `20261218000001_pembulatan.sql` (sudah dijalankan)
+- Pembulatan total: menu Pengaturan › Pembayaran › Pembulatan (kelipatan Rp100/500/1.000, ke bawah/terdekat/ke atas). Kasir bisa mematikannya per transaksi lewat centang Pembulatan di keranjang. Selisihnya tercatat di transaksi, struk, invoice, dan detail nota.
+- Struk: label No. Transaksi, tanggal sampai detik, nama barang dan varian dipisah strip, TOTAL seukuran baris lain, poin didapat dan total poin pelanggan, barcode nomor transaksi.
+- Invoice A4 otomatis untuk setiap transaksi (tombol Lihat invoice di struk dan tombol Invoice di detail nota).
+- Detail nota: barcode, tanggal sampai detik, resep pelanggan saat transaksi.
+- Kasir: tombol Detail pelanggan berisi total poin, jumlah transaksi, total belanja, riwayat transaksi (klik untuk detail nota dan resep), dan resep.
+- Beranda: Item Terjual menjadi "unit dari N jenis produk".
+- Form barang: "Stok awal" menjadi "Stok", "Poin per unit" menjadi "Point Yang Didapatkan".
+- Nama file unduhan Barang atau Jasa, Stok, Supplier, dan Pembelian memakai jam, menit, detik.
+- Manajemen Stok: isian harga dasar dihapus dari Ubah Stok; pilihan baru Input stok untuk mengisi stok sebenarnya.
+
 ### `90d0a27` Revisi layar kasir
 *teguh23ti* · Tanpa migrasi baru
 - Tata letak kasir 60/40 (produk/keranjang) dan warna kasir hitam putih; Dashboard tetap pink.
@@ -47,8 +61,15 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 ## 16 Desember 2026
 
+### `8308ab1` Penjual di Data Transaksi dan Riwayat, riwayat ganti penjual
+*teguhalazizul* · Migrasi `20261216000002_penjual_log.sql` (sudah dijalankan)
+- Kolom dan filter Penjual di Data Transaksi (ikut Excel) dan Riwayat kasir.
+- Laporan Per Penjual menampilkan riwayat ganti penjual.
+
+
+
 ### `846d71c` Kasir: pilih penjual per transaksi dengan PIN, laporan per penjual
-*teguh23ti* · Migrasi `20261216000001_penjual.sql` (**belum dijalankan**)
+*teguh23ti* · Migrasi `20261216000001_penjual.sql` (sudah dijalankan)
 - Satu akun kasir dipakai bersama; setiap transaksi dicatat atas nama karyawan yang melayani.
 - Baris Penjual di atas keranjang: ketuk nama, masukkan PIN penjual 4 angka. Bayar meminta penjual dulu bila belum dipilih.
 - Owner mengatur PIN penjual di Data Staff.

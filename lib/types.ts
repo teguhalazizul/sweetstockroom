@@ -30,6 +30,9 @@ export type StoreSettings = {
   poin_per_belanja: number;
   /** 1 poin bernilai Rp X saat ditukar */
   poin_nilai: number;
+  /** Pembulatan total: kelipatan Rp (0 = mati); belum ada sebelum migrasi pembulatan */
+  pembulatan?: number;
+  pembulatan_mode?: "bawah" | "atas" | "terdekat";
 };
 
 export type PaymentMethod = {

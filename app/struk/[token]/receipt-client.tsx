@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Printer, MessageCircle } from "lucide-react";
+import { Printer, MessageCircle, FileText } from "lucide-react";
 import { areaCetak, fontPx, strukPrinter, usePrinterConfig } from "@/lib/printers";
 
 /**
@@ -39,7 +39,7 @@ export function PrintSheet({ fallbackLebar, printerId, children }: { fallbackLeb
   );
 }
 
-export function ReceiptActions({ storeWa, noNota }: { storeWa: string | null; noNota: string }) {
+export function ReceiptActions({ storeWa, noNota, invoiceHref }: { storeWa: string | null; noNota: string; invoiceHref?: string }) {
   return (
     <div className="no-print mx-auto mt-4 flex max-w-sm flex-col gap-2 sm:flex-row">
       <button
@@ -50,6 +50,15 @@ export function ReceiptActions({ storeWa, noNota }: { storeWa: string | null; no
         <Printer className="size-4" aria-hidden="true" />
         Simpan sebagai PDF / Cetak
       </button>
+      {invoiceHref ? (
+        <a
+          href={invoiceHref}
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream"
+        >
+          <FileText className="size-4" aria-hidden="true" />
+          Lihat invoice
+        </a>
+      ) : null}
       {storeWa ? (
         <a
           href={`https://wa.me/${storeWa}?text=${encodeURIComponent(`Halo Sweet Stockroom, saya ingin bertanya tentang nota ${noNota}.`)}`}

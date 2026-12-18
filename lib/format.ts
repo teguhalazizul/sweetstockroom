@@ -37,6 +37,16 @@ export function fmtDateTime(iso: string | Date | null | undefined) {
   }).format(new Date(iso));
 }
 
+/** Cap waktu WIB untuk nama file unduhan: 2026-12-18_14-05-09 */
+export function fileStamp(d: Date = new Date()) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value]),
+  );
+  return `${p.year}-${p.month}-${p.day}_${p.hour}-${p.minute}-${p.second}`;
+}
+
 /** Tanggal dan jam lengkap sampai detik, contoh 18 Des 2026 14.05.09 */
 export function fmtDateTimeSec(iso: string | Date | null | undefined) {
   if (!iso) return "-";
