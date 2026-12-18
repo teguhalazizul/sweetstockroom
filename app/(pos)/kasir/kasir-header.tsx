@@ -14,7 +14,7 @@ import { fmtTime } from "@/lib/format";
 import { ShiftDialogs } from "@/components/pos/shift-dialogs";
 import type { Role } from "@/lib/types";
 import { useAccess, useCan } from "@/components/access";
-import { GantiAkun, PilihLokasi } from "@/components/pos/kasir-akun";
+import { PilihLokasi } from "@/components/pos/kasir-akun";
 
 /** Ikon menu berganti putaran selama halaman tujuan dimuat */
 function NavIcon({ icon: Icon }: { icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }> }) {
@@ -115,7 +115,11 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
         </button>
 
         <PilihLokasi />
-        <GantiAkun nama={nama} peran={role === "owner" ? "Owner" : (peran ?? "Staf")} />
+        {/* Satu akun kasir dipakai bersama; siapa yang menjual dipilih lewat Penjual di keranjang */}
+        <div className="min-w-0 max-w-40 shrink-0 px-2 text-left" title={nama}>
+          <span className="block truncate text-sm font-medium text-ink">{nama}</span>
+          <span className="hidden truncate text-xs text-muted sm:block">{role === "owner" ? "Owner" : (peran ?? "Staf")}</span>
+        </div>
         <button
           type="button"
           onClick={logout}

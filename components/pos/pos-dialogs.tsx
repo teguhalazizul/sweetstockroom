@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { UserPlus } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { rp, power, fmtDateTime, normalizeWa, waDisplay } from "@/lib/format";
@@ -185,12 +186,19 @@ export function ExtraItemDialog({ open, onClose }: { open: boolean; onClose: () 
 }
 
 /* ===== Pelanggan (KSR-07) ===== */
+/** Jumlah pelanggan yang dimuat per pencarian */
+const LIMIT = 20;
+
 export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { setCustomer, setCustomerName, customerName } = usePos();
   const [q, setQ] = useState("");
   const [tempName, setTempName] = useState("");
+  const [mode, setMode] = useState<"cari" | "baru" | "nama">("cari");
   useEffect(() => {
-    if (open) setTempName(customerName);
+    if (open) {
+      setTempName(customerName);
+      setMode("cari");
+    }
   }, [open, customerName]);
   const [rows, setRows] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(false);
@@ -204,7 +212,7 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
     setLoading(true);
     setError(null);
     const sb = supabaseBrowser();
-    let req = sb.from("customers").select("id,nama,whatsapp,catatan,poin").order("updated_at", { ascending: false }).limit(20);
+    let req = sb.from("customers").select("id,nama,whatsapp,catatan,poin").order("updated_at", { ascending: false }).limit(LIMIT);
     // Karakter pemisah filter PostgREST dibuang agar input tidak merusak query
     const t = term.trim().replace(/[,()*%\\]/g, " ").trim();
     if (t) {
@@ -245,86 +253,127 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
     onClose();
   }
 
+  /** Buka form tambah, isian awal diambil dari kata yang sedang dicari */
+  function bukaTambah() {
+    const t = q.trim();
+    const digits = normalizeWa(t);
+    if (t && digits.length >= 4 && digits.length === t.replace(/[\s+\-]/g, "").length) {
+      setWa(t);
+      setNama("");
+    } else {
+      setNama(t);
+      setWa("");
+    }
+    setSaveErr(null);
+    setMode("baru");
+  }
+
   return (
     <Dialog open={open} onClose={onClose} title="Pilih Pelanggan" size="md">
-      <Input
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Cari nama atau nomor WhatsApp"
-        aria-label="Cari pelanggan"
-        autoFocus
+      <Segmented
+        label="Cara memilih pelanggan"
+        value={mode}
+        onChange={setMode}
+        options={[
+          { value: "cari", label: "Cari" },
+          { value: "baru", label: "Pelanggan baru" },
+          { value: "nama", label: "Nama saja" },
+        ]}
       />
-      <div className="mt-3">
-        <DataState
-          loading={loading && !rows.length}
-          error={error}
-          empty={!rows.length}
-          onRetry={() => search(q)}
-          emptyTitle={q ? "Pelanggan tidak ditemukan" : "Belum ada pelanggan"}
-          emptyText="Tambahkan lewat formulir di bawah."
-          rows={3}
+
+      {mode === "cari" ? (
+        <div className="mt-3">
+          <div className="flex gap-2">
+            <Input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Cari nama atau nomor WhatsApp"
+              aria-label="Cari pelanggan"
+              autoFocus
+            />
+            <Button variant="primary" onClick={bukaTambah} className="shrink-0">
+              <UserPlus className="size-4" aria-hidden="true" />
+              Tambah
+            </Button>
+          </div>
+          <div className="mt-3">
+            <DataState
+              loading={loading && !rows.length}
+              error={error}
+              empty={!rows.length}
+              onRetry={() => search(q)}
+              emptyTitle={q ? "Pelanggan tidak ditemukan" : "Belum ada pelanggan"}
+              emptyText="Klik Tambah untuk menyimpan pelanggan baru."
+              rows={3}
+            >
+              {/* Tinggi daftar dibatasi supaya tombol Tambah dan kolom cari tetap terlihat */}
+              <ul className="max-h-[min(18rem,45dvh)] divide-y divide-line overflow-y-auto rounded-[var(--radius-ui)] border border-line">
+                {rows.map((c) => (
+                  <li key={c.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomer({ id: c.id, nama: c.nama, whatsapp: c.whatsapp, poin: c.poin ?? 0 });
+                        onClose();
+                      }}
+                      className="flex min-h-11 w-full items-center gap-3 px-3 py-1.5 text-left hover:bg-cream"
+                    >
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.nama}</span>
+                      <span className="num shrink-0 text-xs text-muted">
+                        {waDisplay(c.whatsapp)}
+                        {c.poin ? ` · ${c.poin} poin` : ""}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </DataState>
+            {rows.length >= LIMIT ? <p className="mt-2 text-xs text-muted">Menampilkan {LIMIT} pelanggan terakhir. Ketik nama atau nomor untuk mencari yang lain.</p> : null}
+          </div>
+        </div>
+      ) : mode === "baru" ? (
+        <form onSubmit={addQuick} className="mt-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Nama" htmlFor="cust-nama">
+              <Input id="cust-nama" value={nama} onChange={(e) => setNama(e.target.value)} autoFocus />
+            </Field>
+            <Field label="Nomor WhatsApp" htmlFor="cust-wa">
+              <Input id="cust-wa" inputMode="tel" value={wa} onChange={(e) => setWa(e.target.value)} placeholder="08xx" />
+            </Field>
+          </div>
+          {saveErr ? (
+            <p role="alert" className="mt-2 text-sm text-bad">
+              {saveErr}
+            </p>
+          ) : null}
+          <div className="mt-4 flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setMode("cari")}>
+              Kembali
+            </Button>
+            <Button type="submit" variant="primary" loading={saving}>
+              Simpan & pilih
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!tempName.trim()) return;
+            setCustomerName(tempName.trim());
+            onClose();
+          }}
+          className="mt-4"
         >
-          <ul className="divide-y divide-line rounded-[var(--radius-ui)] border border-line">
-            {rows.map((c) => (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCustomer({ id: c.id, nama: c.nama, whatsapp: c.whatsapp, poin: c.poin ?? 0 });
-                    onClose();
-                  }}
-                  className="flex min-h-12 w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-cream"
-                >
-                  <span>
-                    <span className="block text-sm font-medium">{c.nama}</span>
-                    <span className="text-xs text-muted">
-                      {waDisplay(c.whatsapp)}
-                      {c.poin ? ` · ${c.poin} poin` : ""}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </DataState>
-      </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!tempName.trim()) return;
-          setCustomerName(tempName.trim());
-          onClose();
-        }}
-        className="mt-5 border-t border-line pt-4"
-      >
-        <h3 className="mb-1 text-sm font-semibold">Nama saja, tanpa disimpan</h3>
-        <p className="mb-3 text-xs text-muted">Nama tampil di struk, tapi tidak masuk ke data pelanggan.</p>
-        <div className="flex gap-2">
-          <Input value={tempName} onChange={(e) => setTempName(e.target.value)} aria-label="Nama pelanggan tanpa disimpan" placeholder="Contoh: Bu Rina" />
-          <Button type="submit" disabled={!tempName.trim()}>
-            Pakai
-          </Button>
-        </div>
-      </form>
-      <form onSubmit={addQuick} className="mt-5 border-t border-line pt-4">
-        <h3 className="mb-3 text-sm font-semibold">Tambah pelanggan cepat</h3>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Nama" htmlFor="cust-nama">
-            <Input id="cust-nama" value={nama} onChange={(e) => setNama(e.target.value)} />
-          </Field>
-          <Field label="Nomor WhatsApp" htmlFor="cust-wa">
-            <Input id="cust-wa" inputMode="tel" value={wa} onChange={(e) => setWa(e.target.value)} placeholder="08xx" />
-          </Field>
-        </div>
-        {saveErr ? (
-          <p role="alert" className="mt-2 text-sm text-bad">
-            {saveErr}
-          </p>
-        ) : null}
-        <Button type="submit" variant="primary" loading={saving} className="mt-3">
-          Simpan & pilih
-        </Button>
-      </form>
+          <p className="mb-3 text-sm text-muted">Nama tampil di struk, tapi tidak masuk ke data pelanggan.</p>
+          <div className="flex gap-2">
+            <Input value={tempName} onChange={(e) => setTempName(e.target.value)} aria-label="Nama pelanggan tanpa disimpan" placeholder="Contoh: Bu Rina" autoFocus />
+            <Button type="submit" variant="primary" disabled={!tempName.trim()}>
+              Pakai
+            </Button>
+          </div>
+        </form>
+      )}
     </Dialog>
   );
 }
