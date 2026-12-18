@@ -5,7 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
-| 18 Des 2026 | (belum di-commit) | teguhalazizul | Revisi owner: pembulatan, struk & invoice, barcode, detail member, input stok, label & nama file | 20261218000001 (sudah dijalankan) |
+| 18 Des 2026 | `54235b1` | teguhalazizul | Revisi owner: pembulatan, struk & invoice, barcode, detail member, input stok, label & nama file | 20261218000001 (sudah dijalankan) |
 | 18 Des 2026 | `90d0a27` | teguh23ti | Kasir: 60/40, pembayaran split baru, pajak, ubah harga & catatan, resep, riwayat bulan ini, hitam putih | - |
 | 16 Des 2026 | `8308ab1` | teguhalazizul | Penjual: kolom & filter di Data Transaksi dan Riwayat, riwayat ganti penjual | 20261216000002 (sudah dijalankan) |
 | 16 Des 2026 | `846d71c` | teguh23ti | Kasir: pilih penjual dengan PIN, laporan per penjual | 20261216000001 (sudah dijalankan) |
@@ -36,7 +36,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 ## 18 Desember 2026
 
-### Revisi owner: pembulatan, struk & invoice, detail member, input stok
+### `54235b1` Revisi owner: pembulatan, struk & invoice, detail member, input stok
 *teguhalazizul* · Migrasi `20261218000001_pembulatan.sql` (sudah dijalankan)
 - Pembulatan total: menu Pengaturan › Pembayaran › Pembulatan (kelipatan Rp100/500/1.000, ke bawah/terdekat/ke atas). Kasir bisa mematikannya per transaksi lewat centang Pembulatan di keranjang. Selisihnya tercatat di transaksi, struk, invoice, dan detail nota.
 - Struk: label No. Transaksi, tanggal sampai detik, nama barang dan varian dipisah strip, TOTAL seukuran baris lain, poin didapat dan total poin pelanggan, barcode nomor transaksi.
