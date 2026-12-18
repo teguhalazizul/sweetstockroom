@@ -5,6 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 18 Des 2026 | `90d0a27` | teguh23ti | Kasir: 60/40, pembayaran split baru, pajak, ubah harga & catatan, resep, riwayat bulan ini, hitam putih | - |
 | 16 Des 2026 | `846d71c` | teguh23ti | Kasir: pilih penjual dengan PIN, laporan per penjual | 20261216000001 (belum dijalankan) |
 | 15 Des 2026 | `4531931` | teguh23ti | Kasir mulai di tab Semua, ubah harga per barang dihapus, avatar pelanggan berwarna | |
 | 15 Des 2026 | `f4be70c` | teguhalazizul | Cabang tersimpan di database, ganti akun & resep di kasir, loading navigasi | 20261215000006 |
@@ -28,6 +29,19 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 | 10 Des 2026 | `080972b` | teguh23ti | Beranda dashboard bergaya Stitch | |
 | 10 Des 2026 | `ce61a52` | teguh23ti | Halaman login bergaya Stitch | |
 | 6 Des 2026 | `4a3238b` | teguhalazizul | Rilis awal Sweet Stockroom POS & Inventory | 20261206000001 s.d. 09 |
+
+---
+
+## 18 Desember 2026
+
+### `90d0a27` Revisi layar kasir
+*teguh23ti* · Tanpa migrasi baru
+- Tata letak kasir 60/40 (produk/keranjang) dan warna kasir hitam putih; Dashboard tetap pink.
+- Keranjang: tombol "Harga & catatan" per barang, Diskon transaksi di samping Transaksi tambahan dan Pakai voucher, Penjual di bawah dekat total, Potensi untung dihapus, Kosongkan menjadi Batalkan.
+- Pembayaran dirombak: setiap metode punya baris nominal sendiri, sehingga split payment tidak lagi tertimpa saat ganti metode.
+- Pajak: menu Pengaturan › Pembayaran › Pajak, pilihan pajak di kasir, pajak tercetak di struk.
+- Resep pelanggan bisa ditambah dan diubah langsung dari kasir (tombol Resep).
+- Riwayat kasir: kolom Tanggal, No. Transaksi, Staff, Metode Pembayaran; periode dibatasi bulan berjalan.
 
 ---
 
