@@ -5,6 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 19 Des 2026 | `c81c11f` | teguh23ti | Label huruf besar tiap kata, popup batal transaksi, pilihan retur (tampilan) | - |
 | 18 Des 2026 | `c0f940c` | teguh23ti | Kasir: hapus Ganti akun, Pilih Pelanggan lebih ringkas | - |
 | 18 Des 2026 | `54235b1` | teguhalazizul | Revisi owner: pembulatan, struk & invoice, barcode, detail member, input stok, label & nama file | 20261218000001 (sudah dijalankan) |
 | 18 Des 2026 | `90d0a27` | teguh23ti | Kasir: 60/40, pembayaran split baru, pajak, ubah harga & catatan, resep, riwayat bulan ini, hitam putih | - |
@@ -32,6 +33,17 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 | 10 Des 2026 | `080972b` | teguh23ti | Beranda dashboard bergaya Stitch | |
 | 10 Des 2026 | `ce61a52` | teguh23ti | Halaman login bergaya Stitch | |
 | 6 Des 2026 | `4a3238b` | teguhalazizul | Rilis awal Sweet Stockroom POS & Inventory | 20261206000001 s.d. 09 |
+
+---
+
+## 19 Desember 2026
+
+### `c81c11f` Label huruf besar, popup batal, pilihan retur
+*teguh23ti* · Tanpa migrasi
+- Label tombol, judul, menu, tab, kolom tabel, dan label isian memakai huruf besar di awal setiap kata, di kasir dan Dashboard.
+- Pembayaran: Total tagihan menjadi Total, Bagi ke metode lain (split) menjadi Pembayaran Split. Keranjang: Pakai voucher menjadi Voucher. Popup pajak: Kembali ke bawaan menjadi Reset.
+- Popup Batalkan transaksi di detail nota kini langsung muncul.
+- Tombol Retur dan jendela pilihan retur di detail nota. Belum bisa menyimpan sampai migrasi retur (fungsi `create_return`) dibuat.
 
 ---
 
