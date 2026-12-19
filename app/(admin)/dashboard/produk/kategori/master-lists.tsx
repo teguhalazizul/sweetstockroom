@@ -124,7 +124,7 @@ function MasterTable({ table }: { table: Table }) {
       </section>
 
       {picked.size ? (
-        <div role="region" aria-label="Aksi terpilih" className="mb-3 flex flex-wrap items-center gap-2 rounded-[var(--radius-st-md)] bg-ink px-4 py-2 text-sm text-white">
+        <div role="region" aria-label="Aksi Terpilih" className="mb-3 flex flex-wrap items-center gap-2 rounded-[var(--radius-st-md)] bg-ink px-4 py-2 text-sm text-white">
           <span className="mr-auto font-medium">{picked.size} dipilih</span>
           <button type="button" onClick={() => setAktif([...picked], true)} className="min-h-11 rounded-[8px] px-3 font-medium hover:bg-white/10 lg:min-h-9">
             Aktifkan
@@ -132,7 +132,7 @@ function MasterTable({ table }: { table: Table }) {
           <button type="button" onClick={() => setAktif([...picked], false)} className="min-h-11 rounded-[8px] px-3 font-medium hover:bg-white/10 lg:min-h-9">
             Nonaktifkan
           </button>
-          <button type="button" onClick={() => setPicked(new Set())} aria-label="Batalkan pilihan" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] hover:bg-white/10 lg:min-h-9 lg:min-w-9">
+          <button type="button" onClick={() => setPicked(new Set())} aria-label="Batalkan Pilihan" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] hover:bg-white/10 lg:min-h-9 lg:min-w-9">
             <X className="size-4" aria-hidden="true" />
           </button>
         </div>
@@ -154,7 +154,7 @@ function MasterTable({ table }: { table: Table }) {
                   <th className={cx(stDataTh, "w-12 pl-4")}>
                     <input
                       type="checkbox"
-                      aria-label="Pilih semua di halaman ini"
+                      aria-label="Pilih Semua Di Halaman Ini"
                       checked={allShown}
                       onChange={() =>
                         setPicked((s) => {
@@ -398,7 +398,7 @@ function DetailDialog({ table, item, onClose }: { table: Table; item: Item | nul
           {err ? (
             <ErrorState message={err} onRetry={() => load(item)} />
           ) : !rows ? (
-            <LoadingRows rows={4} label="Memuat barang" />
+            <LoadingRows rows={4} label="Memuat Barang" />
           ) : !lines.length ? (
             <p className="rounded-[var(--radius-st-md)] border border-dashed border-line-strong px-4 py-8 text-center text-sm text-muted">
               Belum ada barang di {noun.toLowerCase()} ini.
@@ -452,7 +452,7 @@ export function MasterLists() {
     <Shell>
       <PageHead title="Kategori" crumbs={["Database"]}>
         <Segmented
-          label="Jenis data"
+          label="Jenis Data"
           value={table}
           onChange={setTable}
           options={[

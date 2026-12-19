@@ -13,12 +13,12 @@ export function isTracked(p: CatalogProduct, v?: CatalogVariant) {
 
 export function StockTag({ product, variant }: { product: CatalogProduct; variant?: CatalogVariant }) {
   if (variant) {
-    if (!isTracked(product, variant)) return <Tag>{variant.is_rx ? "Pesan lab" : "Tanpa stok"}</Tag>;
+    if (!isTracked(product, variant)) return <Tag>{variant.is_rx ? "Pesan Lab" : "Tanpa Stok"}</Tag>;
     if (variant.stok <= 0) return <Tag tone="bad">Habis</Tag>;
     if (variant.stok <= variant.stok_min) return <Tag tone="warn">Sisa {variant.stok}</Tag>;
     return <Tag>Stok {variant.stok}</Tag>;
   }
-  if (!isTracked(product)) return <Tag>{product.tipe === "jasa" ? "Jasa" : "Tanpa stok"}</Tag>;
+  if (!isTracked(product)) return <Tag>{product.tipe === "jasa" ? "Jasa" : "Tanpa Stok"}</Tag>;
   const tracked = product.variants.filter((v) => !v.is_rx);
   const total = tracked.reduce((s, v) => s + v.stok, 0);
   if (tracked.length && total <= 0 && tracked.length === product.variants.length) return <Tag tone="bad">Habis</Tag>;
@@ -55,7 +55,7 @@ export const SearchBar = forwardRef<
     <div className="relative">
       <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden="true" />
       <label htmlFor="pos-search" className="sr-only">
-        Cari produk atau scan barcode
+        Cari Produk Atau Scan Barcode
       </label>
       <input
         id="pos-search"
@@ -96,7 +96,7 @@ export function CategoryTabs({
     ...categories,
   ];
   return (
-    <div role="tablist" aria-label="Kategori produk" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+    <div role="tablist" aria-label="Kategori Produk" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
       {tabs.map((t) => (
         <button
           key={t.id}
@@ -142,7 +142,7 @@ export function CatalogResults({
 
   if (!results.length)
     return (
-      <EmptyState title={query ? "Produk tidak ditemukan" : "Belum ada produk di tab ini"}>
+      <EmptyState title={query ? "Produk Tidak Ditemukan" : "Belum ada produk di tab ini"}>
         {query
           ? hasPower(parsed)
             ? `Tidak ada lensa dengan ${parsed.sph !== null ? `SPH ${power(parsed.sph)}` : ""} ${parsed.cyl !== null ? `CYL ${power(parsed.cyl)}` : ""}.`
@@ -188,7 +188,7 @@ export function CatalogResults({
                     </td>
                     <td className="num px-3 py-2 text-right">{power(v.sph)}</td>
                     <td className="num px-3 py-2 text-right">{v.cyl ? power(v.cyl) : "0.00"}</td>
-                    <td className="px-3 py-2">{v.is_rx ? <Tag tone="warn">Pesan lab (RX)</Tag> : <Tag>Stok</Tag>}</td>
+                    <td className="px-3 py-2">{v.is_rx ? <Tag tone="warn">Pesan Lab (RX)</Tag> : <Tag>Stok</Tag>}</td>
                     <td className="px-3 py-2 text-right">
                       <PriceView product={p} harga={v.harga_jual} />
                     </td>
@@ -251,7 +251,7 @@ export function CatalogResults({
 
 function InCart({ qty }: { qty: number }) {
   return (
-    <span className="num ml-2 inline-flex min-w-6 items-center justify-center rounded-full bg-accent px-1.5 align-middle text-[11px] font-bold leading-5 text-white" aria-label={`${qty} di keranjang`}>
+    <span className="num ml-2 inline-flex min-w-6 items-center justify-center rounded-full bg-accent px-1.5 align-middle text-[11px] font-bold leading-5 text-white" aria-label={`${qty} Di Keranjang`}>
       {qty}
     </span>
   );

@@ -40,14 +40,14 @@ export function PilihLokasi() {
     setBusy(null);
   }
 
-  const opsi = [{ id: null, nama: "Toko Utama", ket: "Stok gudang toko" }, ...(list ?? []).map((l) => ({ id: l.id as string | null, nama: l.nama, ket: l.jenis === "bazar" ? "Bazar / Event" : "Cabang" }))];
+  const opsi = [{ id: null, nama: "Toko Utama", ket: "Stok Gudang Toko" }, ...(list ?? []).map((l) => ({ id: l.id as string | null, nama: l.nama, ket: l.jenis === "bazar" ? "Bazar / Event" : "Cabang" }))];
 
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        title="Lokasi jualan"
+        title="Lokasi Jualan"
         className={cx(
           "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-ui)] px-3 text-sm hover:bg-line/60",
           lokasi.id ? "font-medium text-ink" : "text-muted",
@@ -57,7 +57,7 @@ export function PilihLokasi() {
         <span className="hidden max-w-28 truncate md:inline">{lokasi.nama}</span>
         <span className="sr-only md:hidden">Lokasi jualan: {lokasi.nama}</span>
       </button>
-      <Dialog open={open} onClose={() => (busy ? undefined : setOpen(false))} title="Lokasi jualan" size="sm">
+      <Dialog open={open} onClose={() => (busy ? undefined : setOpen(false))} title="Lokasi Jualan" size="sm">
         <p className="mb-3 text-sm text-muted">Stok yang tampil dan barang yang terjual mengikuti lokasi ini.</p>
         <div className="flex flex-col gap-1.5">
           {opsi.map((o) => {

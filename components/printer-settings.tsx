@@ -50,7 +50,7 @@ export function PrinterSettings({ compact = false }: { compact?: boolean }) {
       </p>
 
       <div className={cx("grid gap-4", compact ? "" : "md:grid-cols-2")}>
-        <Field label="Printer struk di PC ini" htmlFor="pr-struk" hint={strukList.length ? undefined : "Tambah printer struk dulu."}>
+        <Field label="Printer Struk Di PC Ini" htmlFor="pr-struk" hint={strukList.length ? undefined : "Tambah printer struk dulu."}>
           <Select id="pr-struk" value={cfg.struk ?? ""} onChange={(e) => pilih("struk", e.target.value)}>
             <option value="">Belum dipilih (pakai lebar dari Pengaturan Struk)</option>
             {strukList.map((p) => (
@@ -60,9 +60,9 @@ export function PrinterSettings({ compact = false }: { compact?: boolean }) {
             ))}
           </Select>
         </Field>
-        <Field label="Printer label di PC ini" htmlFor="pr-label" hint={labelList.length ? undefined : "Tambah printer label, misalnya Xprinter XP-420B."}>
+        <Field label="Printer Label Di PC Ini" htmlFor="pr-label" hint={labelList.length ? undefined : "Tambah printer label, misalnya Xprinter XP-420B."}>
           <Select id="pr-label" value={cfg.label ?? ""} onChange={(e) => pilih("label", e.target.value)}>
-            <option value="">Belum dipilih (cetak di kertas biasa)</option>
+            <option value="">Belum Dipilih (Cetak Di Kertas Biasa)</option>
             {labelList.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.nama} ({p.lebar} mm)
@@ -76,7 +76,7 @@ export function PrinterSettings({ compact = false }: { compact?: boolean }) {
         <h2 className="text-sm font-semibold text-heading">Daftar printer ({cfg.printers.length})</h2>
         <Button variant="primary" onClick={() => setEdit("baru")}>
           <Plus className="size-4" aria-hidden="true" />
-          Tambah printer
+          Tambah Printer
         </Button>
       </div>
 
@@ -104,7 +104,7 @@ export function PrinterSettings({ compact = false }: { compact?: boolean }) {
               <div className="mt-3 flex flex-wrap gap-1">
                 {bisaStruk(p) ? (
                   <Button variant="ghost" className="min-h-10" onClick={() => printTest(p.id)}>
-                    Tes cetak
+                    Tes Cetak
                   </Button>
                 ) : null}
                 <Button variant="ghost" className="min-h-10" onClick={() => setEdit(p)}>
@@ -178,19 +178,19 @@ function PrinterDialog({ printer, onClose }: { printer: PrinterProfile | "baru" 
     <Dialog
       open={!!printer}
       onClose={onClose}
-      title={baru ? "Tambah printer" : "Ubah printer"}
+      title={baru ? "Tambah Printer" : "Ubah Printer"}
       size="sm"
       footer={
         <>
           <Button onClick={onClose}>Batal</Button>
           <Button variant="primary" onClick={save}>
-            Simpan printer
+            Simpan Printer
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        <Field label="Model printer" htmlFor="pd-model" hint={info?.catatan}>
+        <Field label="Model Printer" htmlFor="pd-model" hint={info?.catatan}>
           <Select id="pd-model" value={preset} onChange={(e) => gantiPreset(e.target.value)}>
             {PRESETS.map((p) => (
               <option key={p.model} value={p.model}>
@@ -199,16 +199,16 @@ function PrinterDialog({ printer, onClose }: { printer: PrinterProfile | "baru" 
             ))}
           </Select>
         </Field>
-        <Field label="Nama printer" htmlFor="pd-nama" hint="Nama bebas, misalnya Printer Kasir Depan.">
+        <Field label="Nama Printer" htmlFor="pd-nama" hint="Nama bebas, misalnya Printer Kasir Depan.">
           <Input id="pd-nama" value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} />
         </Field>
         {preset === "Lainnya" ? (
-          <Field label="Nama model" htmlFor="pd-model-l">
+          <Field label="Nama Model" htmlFor="pd-model-l">
             <Input id="pd-model-l" value={f.model === "Lainnya" ? "" : f.model} onChange={(e) => setF({ ...f, model: e.target.value || "Lainnya" })} />
           </Field>
         ) : null}
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Dipakai untuk" htmlFor="pd-jenis">
+          <Field label="Dipakai Untuk" htmlFor="pd-jenis">
             <Select id="pd-jenis" value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value as PrinterJenis })}>
               {Object.entries(JENIS).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -228,12 +228,12 @@ function PrinterDialog({ printer, onClose }: { printer: PrinterProfile | "baru" 
           </Field>
         </div>
         {f.koneksi === "lan" ? (
-          <Field label="Alamat IP printer" htmlFor="pd-ip" hint="Catatan saja. Printer LAN tetap dipasang lewat Add Printer di Windows dengan alamat IP ini.">
+          <Field label="Alamat IP Printer" htmlFor="pd-ip" hint="Catatan saja. Printer LAN tetap dipasang lewat Add Printer di Windows dengan alamat IP ini.">
             <Input id="pd-ip" value={f.alamat} onChange={(e) => setF({ ...f, alamat: e.target.value })} placeholder="Contoh: 192.168.1.87" inputMode="decimal" />
           </Field>
         ) : null}
         <div className="grid grid-cols-3 gap-3">
-          <Field label="Lebar kertas" htmlFor="pd-lebar" hint={`Area cetak ${areaCetak(f.lebar)} mm`}>
+          <Field label="Lebar Kertas" htmlFor="pd-lebar" hint={`Area cetak ${areaCetak(f.lebar)} mm`}>
             <Select id="pd-lebar" value={String(f.lebar)} onChange={(e) => setF({ ...f, lebar: Number(e.target.value) })}>
               {[...new Set([...LEBAR, f.lebar])].map((w) => (
                 <option key={w} value={w}>
@@ -277,7 +277,7 @@ function fromPreset(p: (typeof PRESETS)[number]): Omit<PrinterProfile, "id"> {
 
 function Panduan() {
   return (
-    <Card title="Cara menghubungkan printer">
+    <Card title="Cara Menghubungkan Printer">
       <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
         <li>
           Pasang driver printer di Windows (dari CD atau situs resmi pabrik). Untuk <b>IWARE IW-8220 via LAN</b>, buka Windows Settings, Printers, Add printer, lalu pilih alamat IP

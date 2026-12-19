@@ -58,7 +58,7 @@ export function LoginForm() {
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="password" className="text-xs font-medium leading-4 tracking-[0.1px]">
-          Kata sandi
+          Kata Sandi
         </label>
         <div className="relative flex items-center">
           <input
@@ -79,7 +79,7 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => setShow((s) => !s)}
-            aria-label={show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+            aria-label={show ? "Sembunyikan Kata Sandi" : "Tampilkan Kata Sandi"}
             aria-pressed={show}
             className="absolute right-0 inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-subtle hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
           >
@@ -102,7 +102,7 @@ export function LoginForm() {
           className="size-4 shrink-0 accent-[var(--color-brand)]"
         />
         <span>
-          Ingat saya
+          Ingat Saya
           <span className="block text-xs leading-4 text-subtle">Matikan bila memakai komputer bersama. Anda keluar saat browser ditutup.</span>
         </span>
       </label>

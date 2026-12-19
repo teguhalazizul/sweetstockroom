@@ -14,7 +14,7 @@ export type AccessRole = { id: string; nama: string; dasar: "admin" | "kasir"; j
 
 const selectable = (h: string) => !ALWAYS.has(h) && !FULL_ONLY.has(h);
 const LEAVES = menuLeaves().filter((l) => selectable(l.href));
-export const JENIS: Record<Jenis, string> = { dashboard_kasir: "Dashboard + kasir", kasir: "Kasir saja", custom: "Custom" };
+export const JENIS: Record<Jenis, string> = { dashboard_kasir: "Dashboard + Kasir", kasir: "Kasir Saja", custom: "Custom" };
 const JENIS_DESC: Record<Jenis, string> = {
   dashboard_kasir: "Bisa membuka dashboard (menu yang dicentang) dan layar kasir.",
   kasir: "Hanya layar kasir. Tidak bisa membuka dashboard.",
@@ -78,7 +78,7 @@ export function PeranManager() {
       <PageHead title="Peran & Hak Akses" crumbs={["Pengaturan", "Manajemen User"]} desc="Semua peran bisa diubah, disalin, dan dihapus. Pasang perannya ke user di Data Staff.">
         <Button variant="primary" onClick={() => setEdit("baru")}>
           <Plus className="size-4" aria-hidden="true" />
-          Tambah peran
+          Tambah Peran
         </Button>
       </PageHead>
 
@@ -95,11 +95,11 @@ export function PeranManager() {
         error={error}
         empty={!rows.length}
         onRetry={load}
-        emptyTitle="Belum ada peran"
+        emptyTitle="Belum Ada Peran"
         emptyText="Contoh: Kasir (layar kasir saja), Leader (dashboard + kasir), atau Gudang (custom: stok dan pembelian saja)."
         emptyAction={
           <Button variant="primary" onClick={() => setEdit("baru")}>
-            Tambah peran
+            Tambah Peran
           </Button>
         }
       >
@@ -127,20 +127,20 @@ export function PeranManager() {
                 <div className="flex flex-col gap-2 text-sm">
                   <p className="flex flex-wrap items-center gap-2">
                     <Tag tone={r.jenis === "custom" ? "accent" : "ink"}>{JENIS[r.jenis]}</Tag>
-                    {r.jenis === "custom" ? <Tag tone="neutral">{r.layar_kasir ? "Dengan layar kasir" : "Tanpa layar kasir"}</Tag> : null}
-                    <span className="text-muted">{usage[r.id] ? `${usage[r.id]} user aktif` : "Belum dipakai"}</span>
+                    {r.jenis === "custom" ? <Tag tone="neutral">{r.layar_kasir ? "Dengan Layar Kasir" : "Tanpa Layar Kasir"}</Tag> : null}
+                    <span className="text-muted">{usage[r.id] ? `${usage[r.id]} user aktif` : "Belum Dipakai"}</span>
                   </p>
                   <p>
                     <span className="text-muted">Menu: </span>
                     {r.jenis === "kasir"
-                      ? "Tidak bisa membuka dashboard"
+                      ? "Tidak Bisa Membuka Dashboard"
                       : r.menus.length
                         ? `${r.menus.filter((m) => LEAVES.some((l) => l.href === m)).length} dari ${LEAVES.length} menu`
                         : "Hanya Beranda"}
                   </p>
                   <p>
                     <span className="text-muted">Aksi: </span>
-                    {aksi.length ? aksi.map((a) => a.label).join(", ") : "Tidak ada"}
+                    {aksi.length ? aksi.map((a) => a.label).join(", ") : "Tidak Ada"}
                   </p>
                 </div>
               </Card>
@@ -224,25 +224,25 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
     <Dialog
       open={!!role}
       onClose={onClose}
-      title={isNew ? "Tambah peran" : "Ubah peran"}
+      title={isNew ? "Tambah Peran" : "Ubah Peran"}
       size="lg"
       footer={
         <>
           <Button onClick={onClose}>Batal</Button>
           <Button variant="primary" onClick={save} loading={busy}>
-            Simpan peran
+            Simpan Peran
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-5">
-        <Field label="Nama peran" htmlFor="peran-nama">
+        <Field label="Nama Peran" htmlFor="peran-nama">
           <Input id="peran-nama" value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Contoh: Leader, Kasir Senior, Gudang" />
         </Field>
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">Jenis akses</span>
           <Segmented
-            label="Jenis akses"
+            label="Jenis Akses"
             value={jenis}
             onChange={setJenis}
             options={(Object.keys(JENIS) as Jenis[]).map((k) => ({ value: k, label: JENIS[k] }))}
@@ -266,7 +266,7 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
               <span>Menu yang boleh dibuka</span>
               <span className="flex gap-3 text-xs font-normal">
                 <button type="button" className="text-rose underline-offset-2 hover:underline" onClick={() => setMenus(new Set(LEAVES.map((l) => l.href)))}>
-                  Pilih semua
+                  Pilih Semua
                 </button>
                 <button type="button" className="text-rose underline-offset-2 hover:underline" onClick={() => setMenus(new Set())}>
                   Kosongkan
@@ -283,7 +283,7 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
         ) : null}
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium">Aksi yang boleh dilakukan</legend>
+          <legend className="mb-1 text-sm font-medium">Aksi Yang Boleh Dilakukan</legend>
           <ul className="grid gap-2 sm:grid-cols-2">
             {aksiList.map((a) => (
               <li key={a.key}>

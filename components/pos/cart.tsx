@@ -79,7 +79,7 @@ export function Cart({
           </Button>
         ) : null}
         <Button onClick={actions.onCustomer} className="min-h-10">
-          {customer || customerName ? "Ganti" : "Pilih pelanggan"}
+          {customer || customerName ? "Ganti" : "Pilih Pelanggan"}
         </Button>
       </div>
 
@@ -87,7 +87,7 @@ export function Cart({
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {lines.length === 0 ? (
-          <EmptyState title="Keranjang kosong">Scan barcode atau pilih produk di sebelah kiri.</EmptyState>
+          <EmptyState title="Keranjang Kosong">Scan barcode atau pilih produk di sebelah kiri.</EmptyState>
         ) : (
           <ul className="divide-y divide-line">
             {lines.map((l) => {
@@ -129,9 +129,9 @@ export function Cart({
                     >
                       <Plus className="size-4" aria-hidden="true" />
                     </IconButton>
-                    <Button variant="ghost" onClick={() => setLineKey(l.key)} className="ml-auto px-2.5 text-xs" aria-label={`Ubah harga atau catatan ${l.nama}`}>
+                    <Button variant="ghost" onClick={() => setLineKey(l.key)} className="ml-auto px-2.5 text-xs" aria-label={`Ubah Harga Atau Catatan ${l.nama}`}>
                       <Pencil className="size-4" aria-hidden="true" />
-                      {canHarga ? "Harga & catatan" : "Catatan"}
+                      {canHarga ? "Harga & Catatan" : "Catatan"}
                     </Button>
                     <IconButton label={`Hapus ${l.nama}`} onClick={() => remove(l.key)} className="text-bad">
                       <Trash2 className="size-4" aria-hidden="true" />
@@ -149,23 +149,23 @@ export function Cart({
           {canTambahan ? (
             <Button onClick={actions.onExtra} className="min-h-10 px-2 text-xs" title="F7">
               <PackagePlus className="size-4 shrink-0" aria-hidden="true" />
-              Transaksi tambahan
+              Transaksi Tambahan
             </Button>
           ) : null}
           {canHarga ? (
             <Button onClick={actions.onDiscount} className="min-h-10 px-2 text-xs" disabled={!lines.length} title="Ctrl+D">
               <Percent className="size-4 shrink-0" aria-hidden="true" />
-              {t.trxDisc ? `Diskon ${rp(t.trxDisc)}` : "Diskon transaksi"}
+              {t.trxDisc ? `Diskon ${rp(t.trxDisc)}` : "Diskon Transaksi"}
             </Button>
           ) : null}
           <Button onClick={actions.onVoucher} className="min-h-10 px-2 text-xs" disabled={!lines.length}>
             <Ticket className="size-4 shrink-0" aria-hidden="true" />
-            {voucher ? voucher.kode : "Pakai voucher"}
+            {voucher ? voucher.kode : "Voucher"}
           </Button>
           {bisaTukar ? (
             <Button onClick={() => setTukarOpen(true)} className="min-h-10 px-2 text-xs" disabled={!lines.length}>
               <Coins className="size-4 shrink-0" aria-hidden="true" />
-              {poin ? `${poin.jumlah} poin` : "Tukar poin"}
+              {poin ? `${poin.jumlah} poin` : "Tukar Poin"}
             </Button>
           ) : null}
           {taxes.length ? (
@@ -180,24 +180,24 @@ export function Cart({
             <span>
               Voucher {voucher.nama}{" "}
               <button type="button" onClick={() => setVoucher(null)} className="ml-1 underline">
-                lepas
+                Lepas
               </button>
             </span>
           </p>
         ) : null}
 
         <dl className="grid grid-cols-[1fr_auto] gap-y-0.5 text-sm">
-          <dt className="text-muted">Subtotal ({t.items} item)</dt>
+          <dt className="text-muted">Subtotal ({t.items} Item)</dt>
           <dd className="num text-right">{rp(t.gross)}</dd>
           {t.itemDisc ? (
             <>
-              <dt className="text-muted">Diskon item</dt>
+              <dt className="text-muted">Diskon Item</dt>
               <dd className="num text-right text-accent">-{rp(t.itemDisc)}</dd>
             </>
           ) : null}
           {t.trxDisc ? (
             <>
-              <dt className="text-muted">Diskon transaksi</dt>
+              <dt className="text-muted">Diskon Transaksi</dt>
               <dd className="num text-right text-accent">-{rp(t.trxDisc)}</dd>
             </>
           ) : null}
@@ -212,7 +212,7 @@ export function Cart({
               <dt className="text-muted">
                 Tukar {poin?.jumlah} poin{" "}
                 <button type="button" onClick={() => setPoin(null)} className="ml-1 text-xs underline">
-                  lepas
+                  Lepas
                 </button>
               </dt>
               <dd className="num text-right text-accent">-{rp(t.poinDisc)}</dd>
@@ -242,7 +242,7 @@ export function Cart({
         </dl>
         {pin ? (
           <p className="mt-1">
-            <Tag tone="warn">{t.priceDown ? "Ada harga diturunkan" : `Diskon melebihi batas ${batasDiskon}%`}, perlu PIN Owner</Tag>
+            <Tag tone="warn">{t.priceDown ? "Ada Harga Diturunkan" : `Diskon melebihi batas ${batasDiskon}%`}, perlu PIN Owner</Tag>
           </p>
         ) : null}
 
@@ -340,7 +340,7 @@ function LineEditDialog({ line, canHarga, isKasir, onClose }: { line: CartLine |
         {line.label ? <p className="-mt-2 text-sm text-muted">{line.label}</p> : null}
         {canHarga ? (
           <Field
-            label="Harga jual per unit"
+            label="Harga Jual Per Unit"
             htmlFor="line-harga"
             hint={line.manual ? undefined : `Harga di database ${rp(asli)}. Perubahan hanya berlaku untuk transaksi ini.`}
           >
@@ -350,14 +350,14 @@ function LineEditDialog({ line, canHarga, isKasir, onClose }: { line: CartLine |
               </div>
               {!line.manual && harga !== asli ? (
                 <Button onClick={() => setHarga(asli)} className="shrink-0">
-                  Harga asli
+                  Harga Asli
                 </Button>
               ) : null}
             </div>
           </Field>
         ) : null}
         {turun && isKasir ? <p className="text-sm text-warn">Harga di bawah harga asli perlu PIN Owner saat bayar.</p> : null}
-        <Field label="Catatan barang" htmlFor="line-catatan" hint="Tercetak di struk, misalnya ukuran lensa atau permintaan pelanggan.">
+        <Field label="Catatan Barang" htmlFor="line-catatan" hint="Tercetak di struk, misalnya ukuran lensa atau permintaan pelanggan.">
           <Input
             id="line-catatan"
             value={catatan}
@@ -399,7 +399,7 @@ function PajakDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title="Pajak transaksi"
+      title="Pajak Transaksi"
       size="sm"
       footer={
         <>
@@ -411,7 +411,7 @@ function PajakDialog({
                 onClose();
               }}
             >
-              Kembali ke bawaan
+              Reset
             </Button>
           ) : null}
           <Button
@@ -478,7 +478,7 @@ function TukarPoinDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title="Tukar poin"
+      title="Tukar Poin"
       size="sm"
       footer={
         <>
@@ -501,7 +501,7 @@ function TukarPoinDialog({
         <p>
           Saldo pelanggan <strong className="num">{saldo} poin</strong>. 1 poin = <span className="num">{rp(nilai)}</span>.
         </p>
-        <Field label="Jumlah poin ditukar" htmlFor="tukar-poin" hint={`Maksimal ${maks} poin untuk belanja ini.`} error={bad ? `Isi 0 sampai ${maks}.` : undefined}>
+        <Field label="Jumlah Poin Ditukar" htmlFor="tukar-poin" hint={`Maksimal ${maks} poin untuk belanja ini.`} error={bad ? `Isi 0 sampai ${maks}.` : undefined}>
           <Input id="tukar-poin" type="number" min={0} max={maks} value={n} onChange={(e) => setN(Math.round(Number(e.target.value) || 0))} className="num w-32" autoFocus />
         </Field>
         <p>

@@ -120,9 +120,9 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
           </button>
         </PageHead>
 
-        <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum ada barang aktif">
+        <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum Ada Barang Aktif">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <section aria-label="Barang yang dicetak" className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+            <section aria-label="Barang Yang Dicetak" className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
               <label className="relative mb-3 block">
                 <span className="sr-only">Cari barang untuk ditambahkan</span>
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
@@ -162,7 +162,7 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
                         <span className="num block truncate text-xs text-muted">{[variantLabel(v), v.sku].filter(Boolean).join(" · ")}</span>
                       </span>
                       <span className="flex items-center gap-1">
-                        <button type="button" onClick={() => set(v.id, (qty[v.id] ?? 0) - 1)} className={cx(btnOutline, "size-10 px-0")} aria-label={`Kurangi label ${v.products.nama}`}>
+                        <button type="button" onClick={() => set(v.id, (qty[v.id] ?? 0) - 1)} className={cx(btnOutline, "size-10 px-0")} aria-label={`Kurangi Label ${v.products.nama}`}>
                           <Minus className="size-4" aria-hidden="true" />
                         </button>
                         <input
@@ -171,13 +171,13 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
                           max={500}
                           value={qty[v.id] ?? 0}
                           onChange={(e) => set(v.id, Number(e.target.value) || 0)}
-                          aria-label={`Jumlah label ${v.products.nama} ${v.sku}`}
+                          aria-label={`Jumlah Label ${v.products.nama} ${v.sku}`}
                           className={cx(field, "num w-16 text-center")}
                         />
-                        <button type="button" onClick={() => set(v.id, (qty[v.id] ?? 0) + 1)} className={cx(btnOutline, "size-10 px-0")} aria-label={`Tambah label ${v.products.nama}`}>
+                        <button type="button" onClick={() => set(v.id, (qty[v.id] ?? 0) + 1)} className={cx(btnOutline, "size-10 px-0")} aria-label={`Tambah Label ${v.products.nama}`}>
                           <Plus className="size-4" aria-hidden="true" />
                         </button>
-                        <button type="button" onClick={() => set(v.id, 0)} className="inline-flex size-10 items-center justify-center rounded text-muted hover:text-heading" aria-label={`Hapus ${v.products.nama} dari daftar`}>
+                        <button type="button" onClick={() => set(v.id, 0)} className="inline-flex size-10 items-center justify-center rounded text-muted hover:text-heading" aria-label={`Hapus ${v.products.nama} Dari Daftar`}>
                           <X className="size-4" aria-hidden="true" />
                         </button>
                       </span>
@@ -187,7 +187,7 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
               )}
             </section>
 
-            <section aria-label="Pengaturan label" className="flex flex-col gap-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4 text-sm">
+            <section aria-label="Pengaturan Label" className="flex flex-col gap-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4 text-sm">
               <label className="flex flex-col gap-1.5">
                 <span className="font-medium text-heading">Ukuran stiker</span>
                 <select value={size} onChange={(e) => setSize(e.target.value as Size)} className={cx(field, "select-chevron")}>
@@ -202,7 +202,7 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
                 <span className="font-medium text-heading">Cara cetak</span>
                 <select value={mode} onChange={(e) => setMode(e.target.value as "roll" | "lembar")} className={cx(field, "select-chevron")}>
                   <option value="roll">Printer label, 1 stiker per label{printer ? ` (${printer.nama})` : ""}</option>
-                  <option value="lembar">Kertas biasa, label disusun berjajar</option>
+                  <option value="lembar">Kertas Biasa, Label Disusun Berjajar</option>
                 </select>
                 <span className="text-xs text-muted">
                   {printer
@@ -212,7 +212,7 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
               </label>
               <label className="flex min-h-11 items-center gap-2">
                 <input type="checkbox" checked={showHarga} onChange={(e) => setShowHarga(e.target.checked)} className="size-4 accent-[#e11d74]" />
-                Tampilkan harga
+                Tampilkan Harga
               </label>
               <p className="text-xs leading-5 text-muted">
                 Scanner harus bisa membaca QR (scanner 2D). Isi QR contohnya <code className="num">Frame Rayban;SS-RAYBAN-HTM-4821</code>. Di layar kasir, hasil scan langsung masuk keranjang.

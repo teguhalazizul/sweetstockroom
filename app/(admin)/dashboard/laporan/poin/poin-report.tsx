@@ -21,12 +21,12 @@ const angka = (n: number) => new Intl.NumberFormat("id-ID").format(Math.round(n)
 const COLS: Record<Jenis, Col[]> = {
   pelanggan: [{ label: "Nama" }, { label: "WhatsApp" }, { label: "Poin Didapat", right: true }, { label: "Poin Ditukar", right: true }, { label: "Transaksi", right: true }, { label: "Saldo Poin", right: true }],
   penukaran: [{ label: "Tanggal" }, { label: "No. Nota" }, { label: "Pelanggan" }, { label: "Poin Ditukar", right: true }, { label: "Potongan", right: true }, { label: "Total Bayar", right: true }],
-  penjualan: [{ label: "Nama Barang" }, { label: "Kode" }, { label: "Poin / unit", right: true }, { label: "Transaksi", right: true }, { label: "Qty", right: true }, { label: "Poin Diberikan", right: true }, { label: "Penjualan", right: true }],
+  penjualan: [{ label: "Nama Barang" }, { label: "Kode" }, { label: "Poin / Unit", right: true }, { label: "Transaksi", right: true }, { label: "Qty", right: true }, { label: "Poin Diberikan", right: true }, { label: "Penjualan", right: true }],
 };
 /** Kolom angka yang dijumlah di baris Total */
 const SUM: Record<Jenis, number[]> = { pelanggan: [2, 3, 4, 5], penukaran: [3, 4, 5], penjualan: [3, 4, 5, 6] };
 const MONEY: Record<Jenis, number[]> = { pelanggan: [], penukaran: [4, 5], penjualan: [6] };
-const TITLE: Record<Jenis, string> = { pelanggan: "Poin per Pelanggan", penukaran: "Penukaran Poin", penjualan: "Penjualan Barang Berpoin" };
+const TITLE: Record<Jenis, string> = { pelanggan: "Poin Per Pelanggan", penukaran: "Penukaran Poin", penjualan: "Penjualan Barang Berpoin" };
 const NOUN: Record<Jenis, string> = { pelanggan: "pelanggan", penukaran: "transaksi", penjualan: "barang" };
 
 type Ledger = { customer_id: string; transaction_id: string | null; tipe: string; poin: number; customers: { nama: string; whatsapp: string | null; poin: number } };
@@ -250,7 +250,7 @@ export function PoinReport({ jenis }: { jenis: Jenis }) {
         </div>
       ) : null}
 
-      <section aria-label="Ringkasan poin" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+      <section aria-label="Ringkasan Poin" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
           {stats.map((s) => (
             <div key={s.label} className="min-w-0">
@@ -304,7 +304,7 @@ export function PoinReport({ jenis }: { jenis: Jenis }) {
             />
           </label>
         </div>
-        <DataState loading={loading} error={error} empty={!filtered.length} onRetry={load} emptyTitle="Belum ada data poin" emptyText="Tidak ada data poin untuk periode atau filter yang dipilih.">
+        <DataState loading={loading} error={error} empty={!filtered.length} onRetry={load} emptyTitle="Belum Ada Data Poin" emptyText="Tidak ada data poin untuk periode atau filter yang dipilih.">
           <div className="min-w-0 overflow-x-auto border-t border-line">
             <table className="w-full min-w-[720px] border-separate border-spacing-0 text-sm">
               <thead>
@@ -334,7 +334,7 @@ export function PoinReport({ jenis }: { jenis: Jenis }) {
                     {withAksi ? (
                       <td className={cx(stDataTd, "pr-4 text-right")}>
                         <button type="button" onClick={() => setKoreksi(r.koreksi)} className="text-sm font-medium text-rose hover:underline">
-                          Koreksi poin
+                          Koreksi Poin
                         </button>
                       </td>
                     ) : null}
@@ -389,7 +389,7 @@ export function KoreksiDialog({ target, onClose, onDone }: { target: { id: strin
     <Dialog
       open
       onClose={onClose}
-      title={`Koreksi poin ${target.nama}`}
+      title={`Koreksi Poin ${target.nama}`}
       size="sm"
       footer={
         <>
@@ -404,7 +404,7 @@ export function KoreksiDialog({ target, onClose, onDone }: { target: { id: strin
         <p>
           Saldo sekarang <strong className="num">{target.saldo} poin</strong>.
         </p>
-        <Field label="Tambah atau kurangi poin" htmlFor="koreksi-n" hint={`Pakai minus untuk mengurangi. Saldo setelah koreksi: ${target.saldo + n} poin.`}>
+        <Field label="Tambah Atau Kurangi Poin" htmlFor="koreksi-n" hint={`Pakai minus untuk mengurangi. Saldo setelah koreksi: ${target.saldo + n} poin.`}>
           <Input id="koreksi-n" type="number" value={n || ""} onChange={(e) => setN(Math.round(Number(e.target.value) || 0))} className="num w-32" autoFocus />
         </Field>
         <Field label="Alasan" htmlFor="koreksi-ket">

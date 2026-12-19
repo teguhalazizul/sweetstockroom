@@ -80,10 +80,10 @@ export function ShiftDialogs({
           setClosed(null);
           onClose();
         }}
-        title="Shift ditutup"
+        title="Shift Ditutup"
         footer={
           <>
-            <Button onClick={() => window.print()}>Cetak rekap</Button>
+            <Button onClick={() => window.print()}>Cetak Rekap</Button>
             <Button
               variant="primary"
               onClick={() => {
@@ -98,7 +98,7 @@ export function ShiftDialogs({
       >
         <RecapTable recap={closed} />
         <dl className="mt-3 grid grid-cols-2 gap-y-1 text-sm">
-          <dt>Uang fisik di laci</dt>
+          <dt>Uang Fisik Di Laci</dt>
           <dd className="num text-right">{rp(closed.shift.kas_akhir_fisik)}</dd>
           <dt className="font-semibold">Selisih</dt>
           <dd className={`num text-right font-semibold ${selisih === 0 ? "text-ok" : "text-bad"}`}>{rp(selisih)}</dd>
@@ -121,7 +121,7 @@ export function ShiftDialogs({
         }
       >
         <p className="mb-4 text-sm text-muted">Halo {kasirNama}. Hitung uang di laci sebelum mulai transaksi.</p>
-        <Field label="Kas awal" htmlFor="kas-awal" error={error}>
+        <Field label="Kas Awal" htmlFor="kas-awal" error={error}>
           <MoneyInput id="kas-awal" value={kasAwal} onChange={setKasAwal} autoFocus />
         </Field>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -148,7 +148,7 @@ export function ShiftDialogs({
       >
         {recapErr ? <ErrorState message={recapErr} onRetry={loadRecap} /> : !recap ? <LoadingRows rows={4} /> : <RecapTable recap={recap} />}
         <div className="mt-4 flex flex-col gap-3">
-          <Field label="Uang fisik di laci" htmlFor="kas-fisik" hint="Hitung semua uang tunai yang ada di laci sekarang">
+          <Field label="Uang Fisik Di Laci" htmlFor="kas-fisik" hint="Hitung semua uang tunai yang ada di laci sekarang">
             <MoneyInput id="kas-fisik" value={fisik} onChange={setFisik} />
           </Field>
           {recap ? (

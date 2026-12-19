@@ -54,14 +54,14 @@ export default async function InvoicePage({ params }: { params: Promise<{ token:
           </div>
         </header>
 
-        <section aria-label="Pelanggan dan staf" className="grid gap-4 py-4 sm:grid-cols-2">
+        <section aria-label="Pelanggan Dan Staf" className="grid gap-4 py-4 sm:grid-cols-2">
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wide">Ditagihkan kepada</h2>
-            <p className="font-medium">{r.pelanggan?.nama ?? "Pelanggan umum"}</p>
+            <h2 className="text-xs font-semibold uppercase tracking-wide">Ditagihkan Kepada</h2>
+            <p className="font-medium">{r.pelanggan?.nama ?? "Pelanggan Umum"}</p>
             {r.pelanggan?.whatsapp ? <p>WA {waDisplay(r.pelanggan.whatsapp)}</p> : null}
           </div>
           <div className="sm:text-right">
-            <h2 className="text-xs font-semibold uppercase tracking-wide">Dilayani oleh</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wide">Dilayani Oleh</h2>
             <p>{r.penjual ?? r.kasir ?? "-"}</p>
             {r.penjual && r.kasir && r.penjual !== r.kasir ? <p className="text-xs">Kasir: {r.kasir}</p> : null}
           </div>
@@ -106,7 +106,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ token:
             <dd className="num text-right">{rp(kotor)}</dd>
             {Number(t.diskon_item) ? (
               <>
-                <dt>Diskon barang</dt>
+                <dt>Diskon Barang</dt>
                 <dd className="num text-right">-{rp(t.diskon_item)}</dd>
               </>
             ) : null}
@@ -144,7 +144,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ token:
             ))}
             {Number(t.sisa) > 0 ? (
               <>
-                <dt className="font-semibold">Sisa tagihan</dt>
+                <dt className="font-semibold">Sisa Tagihan</dt>
                 <dd className="num text-right font-semibold">{rp(t.sisa)}</dd>
               </>
             ) : null}

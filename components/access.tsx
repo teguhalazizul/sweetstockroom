@@ -35,7 +35,7 @@ export function MenuGuard({ children }: { children: React.ReactNode }) {
       <h1 className="text-lg font-semibold text-heading">Anda tidak punya akses ke menu ini</h1>
       <p className="text-sm text-muted">Peran {a.peran ? `"${a.peran}"` : "Anda"} tidak mencakup menu ini. Minta Owner menambahkannya di Pengaturan, Peran &amp; Hak Akses.</p>
       <Link href="/dashboard" className="mt-2 text-sm font-medium text-rose underline underline-offset-4">
-        Kembali ke Beranda
+        Kembali Ke Beranda
       </Link>
     </main>
   );

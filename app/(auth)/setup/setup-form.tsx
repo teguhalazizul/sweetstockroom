@@ -52,7 +52,7 @@ export function SetupForm() {
           {info}
         </p>
         <a href="/login" className="text-sm font-medium underline underline-offset-2">
-          Ke halaman masuk
+          Ke Halaman Masuk
         </a>
       </div>
     );
@@ -65,7 +65,7 @@ export function SetupForm() {
       <Field label="Email" htmlFor="email">
         <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
       </Field>
-      <Field label="Kata sandi" htmlFor="password" hint="Minimal 8 karakter">
+      <Field label="Kata Sandi" htmlFor="password" hint="Minimal 8 karakter">
         <Input
           id="password"
           type="password"
@@ -81,7 +81,7 @@ export function SetupForm() {
         </p>
       ) : null}
       <Button type="submit" variant="primary" loading={loading} disabled={!nama || !email || !password}>
-        Buat akun Owner
+        Buat Akun Owner
       </Button>
     </form>
   );

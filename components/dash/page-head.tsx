@@ -25,7 +25,7 @@ export function PageHead({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           {crumbs?.length ? (
-            <nav aria-label="Jejak halaman" className="mb-0.5 text-xs text-muted">
+            <nav aria-label="Jejak Halaman" className="mb-0.5 text-xs text-muted">
               {[...crumbs, title].map((c, i, all) => (
                 <span key={i}>
                   {i ? <span aria-hidden="true" className="mx-1.5">/</span> : null}

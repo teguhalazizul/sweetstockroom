@@ -21,7 +21,7 @@ const ICON = { tunai: Banknote, qris: QrCode, transfer: Landmark, edc: CreditCar
 
 function MethodTiles({ methods, value, onChange }: { methods: PaymentMethod[]; value: string; onChange: (id: string) => void }) {
   return (
-    <div role="radiogroup" aria-label="Metode pembayaran" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div role="radiogroup" aria-label="Metode Pembayaran" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {methods.map((m) => {
         const Icon = ICON[m.tipe];
         return (
@@ -92,7 +92,7 @@ function Keypad({ value, onChange }: { value: number; onChange: (n: number) => v
   };
   const keys = ["7", "8", "9", "4", "5", "6", "1", "2", "3", "0", "00", "000"];
   return (
-    <div className="grid grid-cols-4 gap-1.5" aria-label="Keypad nominal">
+    <div className="grid grid-cols-4 gap-1.5" aria-label="Keypad Nominal">
       <div className="col-span-3 grid grid-cols-3 gap-1.5">
         {keys.map((k) => (
           <Button key={k} onClick={() => push(k)} className="num min-h-11 text-base" aria-label={`Ketik ${k}`}>
@@ -101,10 +101,10 @@ function Keypad({ value, onChange }: { value: number; onChange: (n: number) => v
         ))}
       </div>
       <div className="grid grid-rows-2 gap-1.5">
-        <Button onClick={() => onChange(Math.floor(value / 10))} className="h-full" aria-label="Hapus satu digit">
+        <Button onClick={() => onChange(Math.floor(value / 10))} className="h-full" aria-label="Hapus Satu Digit">
           <Delete className="size-5" aria-hidden="true" />
         </Button>
-        <Button onClick={() => onChange(0)} className="h-full text-base font-semibold" aria-label="Kosongkan nominal">
+        <Button onClick={() => onChange(0)} className="h-full text-base font-semibold" aria-label="Kosongkan Nominal">
           C
         </Button>
       </div>
@@ -250,7 +250,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
           setResult(null);
           onClose();
         }}
-        title="Transaksi berhasil"
+        title="Transaksi Berhasil"
         size="md"
         footer={
           <Button
@@ -279,7 +279,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
         <div className="mt-4 grid gap-2 sm:grid-cols-3">
           <Button onClick={() => printReceipt(result.struk_token)}>
             <Printer className="size-4" aria-hidden="true" />
-            Cetak ulang
+            Cetak Ulang
           </Button>
           <a
             href={waShareUrl(result.struk_token, result.no_nota, result.wa)}
@@ -319,7 +319,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
           <>
             <Button onClick={onClose}>Kembali</Button>
             <Button variant="accent" onClick={() => submit(pin || undefined)} loading={busy} disabled={!lunas} className="min-w-52" title="F12">
-              {lunas ? "Simpan & Cetak Struk" : alloc.error ? "Periksa pembayaran" : `Kurang ${rp(sisa)}`} <kbd className="text-xs font-normal opacity-75">F12</kbd>
+              {lunas ? "Simpan & Cetak Struk" : alloc.error ? "Periksa Pembayaran" : `Kurang ${rp(sisa)}`} <kbd className="text-xs font-normal opacity-75">F12</kbd>
             </Button>
           </>
         }
@@ -328,7 +328,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
           {/* Kiri: ringkasan tagihan dan daftar pembayaran */}
           <div className="flex flex-col gap-3">
             <div className="rounded-[var(--radius-ui)] bg-ink p-4 text-white">
-              <p className="text-xs opacity-75">Total tagihan</p>
+              <p className="text-xs opacity-75">Total</p>
               <p className="num text-3xl font-bold">{rp(tagihan)}</p>
               <p className="mt-1 text-xs opacity-75">
                 {totals.items} item
@@ -341,7 +341,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
               <dd className="num text-right">{rp(totals.gross)}</dd>
               {totals.itemDisc + totals.trxDisc + totals.voucherDisc + totals.poinDisc ? (
                 <>
-                  <dt className="text-muted">Total diskon</dt>
+                  <dt className="text-muted">Total Diskon</dt>
                   <dd className="num text-right text-accent">-{rp(totals.itemDisc + totals.trxDisc + totals.voucherDisc + totals.poinDisc)}</dd>
                 </>
               ) : null}
@@ -382,11 +382,11 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
                         )}
                       >
                         <Icon className="size-4 shrink-0" aria-hidden="true" />
-                        <span className="min-w-0 flex-1 truncate font-medium">{m?.nama ?? "Pilih metode"}</span>
+                        <span className="min-w-0 flex-1 truncate font-medium">{m?.nama ?? "Pilih Metode"}</span>
                         <span className={cx("num font-semibold", !e.amount && "text-muted")}>{rp(e.amount)}</span>
                       </button>
                       {entries.length > 1 ? (
-                        <IconButton label={`Hapus pembayaran ${m?.nama ?? ""}`} onClick={() => removeEntry(i)}>
+                        <IconButton label={`Hapus Pembayaran ${m?.nama ?? ""}`} onClick={() => removeEntry(i)}>
                           <X className="size-4" aria-hidden="true" />
                         </IconButton>
                       ) : null}
@@ -396,13 +396,13 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
               </ul>
               <Button onClick={split} disabled={!cur?.amount || sisa <= 0 || entries.length >= 5} className="mt-2 w-full text-sm">
                 <Split className="size-4" aria-hidden="true" />
-                Bagi ke metode lain (split)
+                Pembayaran Split
               </Button>
             </div>
 
             <div className={cx("rounded-[var(--radius-ui)] px-4 py-3", alloc.error || sisa > 0 ? "bg-warn/10" : "bg-ok/10")}>
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-sm">{alloc.error ? "Periksa pembayaran" : sisa > 0 ? "Kurang" : kembalian > 0 ? "Kembalian" : "Lunas"}</span>
+                <span className="text-sm">{alloc.error ? "Periksa Pembayaran" : sisa > 0 ? "Kurang" : kembalian > 0 ? "Kembalian" : "Lunas"}</span>
                 <span className={cx("num text-2xl font-bold", sisa > 0 || alloc.error ? "text-warn" : "text-ok")}>{rp(sisa > 0 ? sisa : kembalian)}</span>
               </div>
               <p className="num text-xs text-muted">Dibayar {rp(paid)}</p>
@@ -413,7 +413,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
           {cur ? (
             <div className="flex flex-col gap-3">
               <MethodTiles methods={methods} value={cur.methodId} onChange={(id) => patch(active, { methodId: id })} />
-              <Field label={curMethod?.tipe === "tunai" ? "Uang diterima" : `Nominal ${curMethod?.nama ?? ""}`} htmlFor="pay-amount">
+              <Field label={curMethod?.tipe === "tunai" ? "Uang Diterima" : `Nominal ${curMethod?.nama ?? ""}`} htmlFor="pay-amount">
                 <MoneyInput
                   ref={amountRef}
                   id="pay-amount"
@@ -431,7 +431,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
               </Field>
               <div className="flex flex-wrap gap-2">
                 <Button onClick={() => setAmount(needActive)} disabled={!needActive} className="min-h-11" title="F2">
-                  Uang pas <kbd className="text-[10px] text-muted">F2</kbd>
+                  Uang Pas <kbd className="text-[10px] text-muted">F2</kbd>
                 </Button>
                 {curMethod?.tipe === "tunai"
                   ? quickAmounts(needActive).map((v) => (
@@ -518,7 +518,7 @@ export function PinDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title="Perlu persetujuan Owner"
+      title="Perlu Persetujuan Owner"
       size="sm"
       footer={
         <Button variant="primary" onClick={verify} loading={busy} disabled={pin.length !== 6}>
@@ -527,10 +527,10 @@ export function PinDialog({
       }
     >
       <p className="mb-3 text-sm">
-        {hargaTurun ? "Ada harga barang yang diturunkan" : `Diskon melebihi batas kasir (${batas}%)`}. Minta Owner memasukkan PIN.
+        {hargaTurun ? "Ada Harga Barang Yang Diturunkan" : `Diskon melebihi batas kasir (${batas}%)`}. Minta Owner memasukkan PIN.
       </p>
       <label htmlFor="pin-input" className="sr-only">
-        PIN Owner 6 digit
+        PIN Owner 6 Digit
       </label>
       <input
         id="pin-input"
@@ -558,7 +558,7 @@ export function PinDialog({
         <Button onClick={() => press("0")} className="min-h-12 text-lg">
           0
         </Button>
-        <Button onClick={() => setPin((p) => p.slice(0, -1))} className="min-h-12 text-sm" aria-label="Hapus satu digit">
+        <Button onClick={() => setPin((p) => p.slice(0, -1))} className="min-h-12 text-sm" aria-label="Hapus Satu Digit">
           Mundur
         </Button>
       </div>

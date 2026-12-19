@@ -105,7 +105,7 @@ export function PurchaseForm() {
     <Shell>
       <PageHead title="Tambah Pembelian" crumbs={["Database", "Pembelian"]} />
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <section aria-label="Data pembelian" className="grid gap-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4 sm:grid-cols-3">
+        <section aria-label="Data Pembelian" className="grid gap-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="pb-supplier" className={label}>
               Supplier <span className="text-bad">*</span>
@@ -114,7 +114,7 @@ export function PurchaseForm() {
               <p className="text-sm text-bad">{supErr}</p>
             ) : (
               <select id="pb-supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className={cx(stField, "px-3")} disabled={!suppliers}>
-                <option value="">{suppliers ? "Pilih supplier" : "Memuat..."}</option>
+                <option value="">{suppliers ? "Pilih Supplier" : "Memuat..."}</option>
                 {suppliers?.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.nama}
@@ -126,7 +126,7 @@ export function PurchaseForm() {
               <p className="text-xs text-muted">
                 Belum ada supplier.{" "}
                 <Link href="/dashboard/supplier" className="font-medium underline">
-                  Tambah supplier
+                  Tambah Supplier
                 </Link>
               </p>
             ) : null}
@@ -145,12 +145,12 @@ export function PurchaseForm() {
           </div>
         </section>
 
-        <section aria-label="Barang dibeli" className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+        <section aria-label="Barang Dibeli" className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
           <h2 className="mb-3 text-base font-semibold text-heading">Barang</h2>
           {variants.error ? (
             <ErrorState message={variants.error} onRetry={variants.reload} />
           ) : variants.loading ? (
-            <LoadingRows rows={2} label="Memuat barang" />
+            <LoadingRows rows={2} label="Memuat Barang" />
           ) : (
             <VariantPicker rows={variants.rows} onPick={add} exclude={exclude} />
           )}
@@ -189,7 +189,7 @@ export function PurchaseForm() {
                         />
                       </td>
                       <td className={stDataTd}>
-                        <MoneyInput value={l.harga} onChange={(n) => update(i, { harga: n })} aria-label={`Harga beli ${l.v.products.nama}`} />
+                        <MoneyInput value={l.harga} onChange={(n) => update(i, { harga: n })} aria-label={`Harga Beli ${l.v.products.nama}`} />
                       </td>
                       <td className={cx(stDataTd, "num whitespace-nowrap text-right font-medium text-heading")}>{rp(l.qty * l.harga)}</td>
                       <td className={cx(stDataTd, "pr-3")}>
@@ -218,10 +218,10 @@ export function PurchaseForm() {
           <section aria-label="Pembayaran" className="flex flex-col gap-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
             <h2 className="text-base font-semibold text-heading">Pembayaran</h2>
             <fieldset className="flex flex-wrap gap-2">
-              <legend className="sr-only">Status pembayaran</legend>
+              <legend className="sr-only">Status Pembayaran</legend>
               {[
                 { v: true, t: "Lunas" },
-                { v: false, t: "Belum lunas / tempo" },
+                { v: false, t: "Belum Lunas / Tempo" },
               ].map((o) => (
                 <label
                   key={o.t}
@@ -239,7 +239,7 @@ export function PurchaseForm() {
               {!lunas ? (
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="pb-dibayar" className={label}>
-                    Dibayar sekarang (DP)
+                    Dibayar Sekarang (DP)
                   </label>
                   <MoneyInput id="pb-dibayar" value={dibayar} onChange={setDibayar} />
                 </div>
@@ -247,7 +247,7 @@ export function PurchaseForm() {
               {bayar > 0 ? (
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="pb-metode" className={label}>
-                    Metode bayar
+                    Metode Bayar
                   </label>
                   <select id="pb-metode" value={metode} onChange={(e) => setMetode(e.target.value)} className={cx(stField, "px-3")}>
                     {methods.map((m) => (
@@ -281,7 +281,7 @@ export function PurchaseForm() {
             </div>
             <div className="flex items-center justify-between gap-4">
               <label htmlFor="pb-diskon" className="text-muted">
-                Diskon dari supplier
+                Diskon Dari Supplier
               </label>
               <div className="w-44">
                 <MoneyInput id="pb-diskon" value={diskon} onChange={setDiskon} />

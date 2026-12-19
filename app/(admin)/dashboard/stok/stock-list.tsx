@@ -209,7 +209,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
       </dl>
 
       {/* Toolbar */}
-      <section aria-label="Aksi dan filter" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+      <section aria-label="Aksi Dan Filter" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-2">
             <button type="button" hidden={!canExport} onClick={exportStok} disabled={loading || !filtered.length} className={stBtnOutline}>
@@ -218,7 +218,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
             </button>
           </div>
           <label className="relative block w-full lg:w-80">
-            <span className="sr-only">Cari semua kolom barang</span>
+            <span className="sr-only">Cari Semua Kolom Barang</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
             <input
               type="search"
@@ -230,7 +230,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
           </label>
         </div>
         <div className="mt-3 flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center">
-          <StSelect label="Filter kategori" value={cat} onChange={setCat} className="sm:w-56">
+          <StSelect label="Filter Kategori" value={cat} onChange={setCat} className="sm:w-56">
             <option value="">Semua Kategori</option>
             {cats.map((c) => (
               <option key={c.id} value={c.id}>
@@ -247,13 +247,13 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
               low ? "border-ink bg-ink text-white" : "border-line bg-panel text-heading hover:border-line-strong hover:bg-cream",
             )}
           >
-            Menipis &amp; habis
+            Menipis &amp; Habis
           </button>
         </div>
         <p className="mt-3 text-xs leading-5 text-muted">
           *) Barang tipe Jasa, varian RX, dan barang yang tidak dilacak stoknya tidak tampil di sini. Atur di menu{" "}
           <Link href="/dashboard/produk" className="font-medium text-rose underline-offset-2 hover:underline">
-            Barang atau Jasa
+            Barang Atau Jasa
           </Link>
           .
         </p>
@@ -264,10 +264,10 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
         error={error}
         empty={!filtered.length}
         onRetry={load}
-        emptyTitle={low ? "Tidak ada stok yang menipis" : rows.length ? "Tidak ada barang yang cocok" : "Belum ada barang yang dilacak stoknya"}
+        emptyTitle={low ? "Tidak Ada Stok Yang Menipis" : rows.length ? "Tidak Ada Barang Yang Cocok" : "Belum ada barang yang dilacak stoknya"}
         emptyText={low ? "Semua varian masih di atas stok minimum." : rows.length ? "Ubah filter atau kata kunci." : "Tambah produk barang dengan Lacak stok aktif."}
       >
-        <section aria-label="Daftar stok" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+        <section aria-label="Daftar Stok" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
           <div className="min-w-0 overflow-x-auto">
             <table className="w-full min-w-[920px] border-separate border-spacing-0 text-sm">
               <thead>
@@ -287,7 +287,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
                     onSort={setSort}
                     right
                     extra={
-                      <StInfoTip label="Catatan harga dasar" align="end">
+                      <StInfoTip label="Catatan Harga Dasar" align="end">
                         <HargaDasarNote />
                       </StInfoTip>
                     }
@@ -316,13 +316,13 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
                       <td className={cx(stDataTd, "num whitespace-nowrap text-right")}>{dasar <= 1 ? <StPill tone="warn">Belum diisi</StPill> : angka(dasar)}</td>
                       <td className={cx(stDataTd, "bg-panel pr-4 lg:sticky lg:right-0 lg:z-[1] lg:shadow-[-1px_0_0_var(--color-line)]")}>
                         <div className="flex justify-end gap-2">
-                          <button type="button" hidden={!canStok} onClick={() => setUbah(r)} className={stRowBtn} aria-label={`Ubah stok ${r.products.nama} ${variantLabel(r)}`}>
+                          <button type="button" hidden={!canStok} onClick={() => setUbah(r)} className={stRowBtn} aria-label={`Ubah Stok ${r.products.nama} ${variantLabel(r)}`}>
                             Ubah
                           </button>
                           <Link href={`/dashboard/stok/${r.id}`} className={stRowBtn} aria-label={`Log ${r.products.nama} ${variantLabel(r)}`}>
                             Log
                           </Link>
-                          <button type="button" onClick={() => setDetail(r)} className={stRowBtn} aria-label={`Detail sisa stok ${r.products.nama} ${variantLabel(r)}`}>
+                          <button type="button" onClick={() => setDetail(r)} className={stRowBtn} aria-label={`Detail Sisa Stok ${r.products.nama} ${variantLabel(r)}`}>
                             Detail
                           </button>
                         </div>
@@ -446,7 +446,7 @@ function UbahStokDialog({ row, onClose, onDone }: { row: StockRow | null; onClos
         <ItemHead r={r} />
         <div className="flex justify-center">
           <Segmented
-            label="Jenis perubahan stok"
+            label="Jenis Perubahan Stok"
             value={mode}
             onChange={(m) => {
               setMode(m);
@@ -455,7 +455,7 @@ function UbahStokDialog({ row, onClose, onDone }: { row: StockRow | null; onClos
             options={[
               { value: "tambah", label: "Tambahkan" },
               { value: "kurang", label: "Kurangkan" },
-              { value: "input", label: "Input stok" },
+              { value: "input", label: "Input Stok" },
             ]}
           />
         </div>
@@ -470,7 +470,7 @@ function UbahStokDialog({ row, onClose, onDone }: { row: StockRow | null; onClos
           </div>
           <div className="flex flex-col gap-1.5 sm:col-span-2">
             <label htmlFor="us-qty" className="text-sm font-medium text-heading">
-              {mode === "input" ? "Stok sebenarnya" : "Jumlah"}
+              {mode === "input" ? "Stok Sebenarnya" : "Jumlah"}
             </label>
             {mode === "input" ? (
               <input
@@ -598,7 +598,7 @@ function DetailStokDialog({ row, onClose }: { row: StockRow | null; onClose: () 
         {err ? (
           <ErrorState message={err} onRetry={() => load(r)} />
         ) : !lots ? (
-          <LoadingRows rows={3} label="Memuat sisa stok" />
+          <LoadingRows rows={3} label="Memuat Sisa Stok" />
         ) : (
           <div className="min-w-0 overflow-x-auto rounded-[var(--radius-st-md)] border border-line">
             <table className="w-full min-w-[420px] border-separate border-spacing-0 text-sm">

@@ -30,7 +30,7 @@ export function PengaturanCabang() {
         </button>
       </PageHead>
 
-      <section aria-label="Daftar cabang" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+      <section aria-label="Daftar Cabang" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
         <div className="min-w-0 overflow-x-auto">
           <table className="w-full min-w-[760px] border-separate border-spacing-0 text-sm">
             <thead>
@@ -109,7 +109,7 @@ export function PengaturanCabang() {
         <p role="alert" className="mt-4 rounded-[var(--radius-st)] bg-[#ffedea] px-3 py-2 text-sm text-[#93000b]">
           {error}{" "}
           <button type="button" className="font-medium underline" onClick={() => void reload()}>
-            Coba lagi
+            Coba Lagi
           </button>
         </p>
       ) : null}
@@ -206,7 +206,7 @@ function FormCabang({ draft, onClose, onSave, namaLain }: { draft: Draft; onClos
         <div>
           <p className="mb-1.5 text-sm font-medium text-heading">Jenis</p>
           <Segmented
-            label="Jenis cabang"
+            label="Jenis Cabang"
             value={d.jenis}
             onChange={(v) => setD({ ...d, jenis: v })}
             options={[

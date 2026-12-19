@@ -14,7 +14,7 @@ export const MENU: NavItem[] = [
     label: "Database",
     icon: Database,
     children: [
-      { label: "Barang atau Jasa", href: "/dashboard/produk" },
+      { label: "Barang Atau Jasa", href: "/dashboard/produk" },
       { label: "Manajemen Stok", href: "/dashboard/stok" },
       { label: "Kategori", href: "/dashboard/produk/kategori" },
       {
@@ -65,7 +65,7 @@ export const MENU: NavItem[] = [
     icon: Store,
     children: [
       { label: "Ringkasan Cabang", href: "/dashboard/cabang" },
-      { label: "Barang per Cabang", href: "/dashboard/cabang/barang" },
+      { label: "Barang Per Cabang", href: "/dashboard/cabang/barang" },
       { label: "Transfer Barang", href: "/dashboard/cabang/transfer" },
       { label: "Laporan Transfer", href: "/dashboard/cabang/laporan-transfer" },
       { label: "Pengaturan Cabang", href: "/dashboard/cabang/pengaturan" },
@@ -115,14 +115,14 @@ export const ALWAYS = new Set(["/dashboard", "/dashboard/pengaturan?tab=profil"]
 
 /** Aksi yang bisa diatur per peran. `untuk` = jenis akun yang memakainya. */
 export const AKSI: { key: string; label: string; desc: string; untuk: "admin" | "kasir" }[] = [
-  { key: "produk.kelola", label: "Kelola barang", desc: "Tambah, ubah, hapus, import barang dan harga dasar", untuk: "admin" },
-  { key: "stok.ubah", label: "Ubah stok manual", desc: "Penyesuaian stok di Manajemen Stok", untuk: "admin" },
-  { key: "transaksi.batal", label: "Batalkan transaksi", desc: "Membatalkan transaksi dan mengembalikan stok", untuk: "admin" },
-  { key: "data.ekspor", label: "Ekspor data", desc: "Unduh data ke Excel dari daftar dan laporan", untuk: "admin" },
-  { key: "kasir.ubah_harga", label: "Ubah harga dan diskon", desc: "Harga sementara dan diskon di keranjang (tetap butuh PIN Owner bila turun harga)", untuk: "kasir" },
-  { key: "kasir.tambahan", label: "Transaksi tambahan", desc: "Menambah barang atau jasa manual di luar daftar", untuk: "kasir" },
-  { key: "kasir.tukar_poin", label: "Tukar poin pelanggan", desc: "Memakai poin pelanggan sebagai potongan", untuk: "kasir" },
-  { key: "kasir.riwayat", label: "Lihat riwayat transaksi", desc: "Membuka halaman Riwayat di kasir", untuk: "kasir" },
+  { key: "produk.kelola", label: "Kelola Barang", desc: "Tambah, ubah, hapus, import barang dan harga dasar", untuk: "admin" },
+  { key: "stok.ubah", label: "Ubah Stok Manual", desc: "Penyesuaian stok di Manajemen Stok", untuk: "admin" },
+  { key: "transaksi.batal", label: "Batalkan Transaksi", desc: "Membatalkan transaksi dan mengembalikan stok", untuk: "admin" },
+  { key: "data.ekspor", label: "Ekspor Data", desc: "Unduh data ke Excel dari daftar dan laporan", untuk: "admin" },
+  { key: "kasir.ubah_harga", label: "Ubah Harga Dan Diskon", desc: "Harga sementara dan diskon di keranjang (tetap butuh PIN Owner bila turun harga)", untuk: "kasir" },
+  { key: "kasir.tambahan", label: "Transaksi Tambahan", desc: "Menambah barang atau jasa manual di luar daftar", untuk: "kasir" },
+  { key: "kasir.tukar_poin", label: "Tukar Poin Pelanggan", desc: "Memakai poin pelanggan sebagai potongan", untuk: "kasir" },
+  { key: "kasir.riwayat", label: "Lihat Riwayat Transaksi", desc: "Membuka halaman Riwayat di kasir", untuk: "kasir" },
 ];
 
 /** Semua href menu (daun), urut sesuai sidebar */

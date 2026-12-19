@@ -16,11 +16,11 @@ import { StSelect } from "@/components/dash/st";
 const TABS = [
   { value: "penjualan", label: "Penjualan Harian" },
   { value: "transaksi", label: "Data Transaksi" },
-  { value: "produk", label: "Penjualan per Barang" },
-  { value: "kategori", label: "Penjualan per Kategori" },
-  { value: "kasir", label: "Penjualan per Kasir" },
-  { value: "penjual", label: "Penjualan per Penjual" },
-  { value: "metode", label: "Penjualan per Metode Bayar" },
+  { value: "produk", label: "Penjualan Per Barang" },
+  { value: "kategori", label: "Penjualan Per Kategori" },
+  { value: "kasir", label: "Penjualan Per Kasir" },
+  { value: "penjual", label: "Penjualan Per Penjual" },
+  { value: "metode", label: "Penjualan Per Metode Bayar" },
   { value: "hutang", label: "Hutang Supplier" },
   { value: "shift", label: "Shift Kasir" },
 ] as const;
@@ -173,8 +173,8 @@ export function Reports({ initialTab }: { initialTab: string }) {
       <>
         {days.length > 1 ? (
           <div className="mb-4 rounded-[var(--radius-ui)] border border-line bg-panel p-4">
-            <h2 className="mb-2 text-sm font-semibold">Penjualan bersih per hari</h2>
-            <DailyBarChart data={days} label="Grafik penjualan bersih per hari" />
+            <h2 className="mb-2 text-sm font-semibold">Penjualan Bersih Per Hari</h2>
+            <DailyBarChart data={days} label="Grafik Penjualan Bersih Per Hari" />
           </div>
         ) : null}
         <ReportTable<Daily>
@@ -183,9 +183,9 @@ export function Reports({ initialTab }: { initialTab: string }) {
           cols={[
             { label: "Tanggal", cell: (r) => fmtDate(r.tanggal) },
             { label: "Transaksi", right: true, cell: (r) => num(r.transaksi), total: (x) => num(sum(x, (r) => r.transaksi)) },
-            { label: "Penjualan kotor", right: true, cell: (r) => rp(r.kotor), total: (x) => rp(sum(x, (r) => r.kotor)) },
+            { label: "Penjualan Kotor", right: true, cell: (r) => rp(r.kotor), total: (x) => rp(sum(x, (r) => r.kotor)) },
             { label: "Diskon", right: true, cell: (r) => rp(r.diskon), total: (x) => rp(sum(x, (r) => r.diskon)) },
-            { label: "Penjualan bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
+            { label: "Penjualan Bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
           ]}
         />
       </>
@@ -202,7 +202,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
           { label: "Kotor", right: true, cell: (r) => rp(r.kotor), total: (x) => rp(sum(x, (r) => r.kotor)) },
           { label: "Bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
           { label: "HPP", right: true, cell: (r) => rp(r.hpp), total: (x) => rp(sum(x, (r) => r.hpp)) },
-          { label: "Laba kotor", right: true, cell: (r) => rp(r.laba), total: (x) => rp(sum(x, (r) => r.laba)) },
+          { label: "Laba Kotor", right: true, cell: (r) => rp(r.laba), total: (x) => rp(sum(x, (r) => r.laba)) },
         ]}
       />
     );
@@ -214,9 +214,9 @@ export function Reports({ initialTab }: { initialTab: string }) {
         cols={[
           { label: "Kategori", cell: (r) => r.kategori },
           { label: "Qty", right: true, cell: (r) => num(r.qty), total: (x) => num(sum(x, (r) => r.qty)) },
-          { label: "Penjualan bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
+          { label: "Penjualan Bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
           { label: "HPP", right: true, cell: (r) => rp(r.hpp), total: (x) => rp(sum(x, (r) => r.hpp)) },
-          { label: "Laba kotor", right: true, cell: (r) => rp(r.laba), total: (x) => rp(sum(x, (r) => r.laba)) },
+          { label: "Laba Kotor", right: true, cell: (r) => rp(r.laba), total: (x) => rp(sum(x, (r) => r.laba)) },
         ]}
       />
     );
@@ -231,7 +231,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
             { label: "Metode", cell: (r) => r.metode },
             { label: "Jenis", cell: (r) => JENIS[r.jenis] ?? r.jenis },
             { label: "Transaksi", right: true, cell: (r) => num(r.transaksi) },
-            { label: "Jumlah diterima", right: true, cell: (r) => rp(r.jumlah), total: (x) => rp(sum(x, (r) => r.jumlah)) },
+            { label: "Jumlah Diterima", right: true, cell: (r) => rp(r.jumlah), total: (x) => rp(sum(x, (r) => r.jumlah)) },
           ]}
         />
       </>
@@ -244,7 +244,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
         cols={[
           { label: "Kasir", cell: (r) => r.nama ?? "-" },
           { label: "Transaksi", right: true, cell: (r) => num(r.transaksi), total: (x) => num(sum(x, (r) => r.transaksi)) },
-          { label: "Penjualan bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
+          { label: "Penjualan Bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
         ]}
       />
     );
@@ -258,7 +258,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
           cols={[
             { label: "Penjual", cell: (r) => r.nama ?? "-" },
             { label: "Transaksi", right: true, cell: (r) => num(r.transaksi), total: (x) => num(sum(x, (r) => r.transaksi)) },
-            { label: "Penjualan bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
+            { label: "Penjualan Bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
           ]}
         />
         <PenjualLog from={from} to={to} />
@@ -282,7 +282,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
           { label: "Tanggal", cell: (r) => fmtDate(r.tanggal) },
           { label: "Supplier", cell: (r) => r.suppliers?.nama ?? "-" },
           {
-            label: "Jatuh tempo",
+            label: "Jatuh Tempo",
             cell: (r) => (r.jatuh_tempo ? (r.jatuh_tempo < today ? <Tag tone="bad">{fmtDate(r.jatuh_tempo)}</Tag> : fmtDate(r.jatuh_tempo)) : "-"),
           },
           { label: "Total", right: true, cell: (r) => rp(r.total) },
@@ -299,10 +299,10 @@ export function Reports({ initialTab }: { initialTab: string }) {
         cols={[
           { label: "Kasir", cell: (r) => r.profiles?.nama ?? "-" },
           { label: "Dibuka", cell: (r) => fmtDateTime(r.dibuka) },
-          { label: "Ditutup", cell: (r) => (r.ditutup ? fmtDateTime(r.ditutup) : <Tag tone="ok">Masih buka</Tag>) },
-          { label: "Kas awal", right: true, cell: (r) => rp(r.kas_awal) },
-          { label: "Kas seharusnya", right: true, cell: (r) => (r.kas_seharusnya !== null ? rp(r.kas_seharusnya) : "-") },
-          { label: "Kas fisik", right: true, cell: (r) => (r.kas_akhir_fisik !== null ? rp(r.kas_akhir_fisik) : "-") },
+          { label: "Ditutup", cell: (r) => (r.ditutup ? fmtDateTime(r.ditutup) : <Tag tone="ok">Masih Buka</Tag>) },
+          { label: "Kas Awal", right: true, cell: (r) => rp(r.kas_awal) },
+          { label: "Kas Seharusnya", right: true, cell: (r) => (r.kas_seharusnya !== null ? rp(r.kas_seharusnya) : "-") },
+          { label: "Kas Fisik", right: true, cell: (r) => (r.kas_akhir_fisik !== null ? rp(r.kas_akhir_fisik) : "-") },
           {
             label: "Selisih",
             right: true,
@@ -322,9 +322,9 @@ export function Reports({ initialTab }: { initialTab: string }) {
     <Shell>
       <PageHead title={TABS.find((t) => t.value === tab)?.label ?? "Laporan"} crumbs={["Laporan"]}>{periodic ? <PeriodFilter p={p} /> : null}</PageHead>
       <div className="mb-4 hidden lg:block">
-        <Segmented label="Jenis laporan" value={tab} onChange={changeTab} options={[...TABS]} />
+        <Segmented label="Jenis Laporan" value={tab} onChange={changeTab} options={[...TABS]} />
       </div>
-      <StSelect label="Jenis laporan" value={tab} onChange={(v) => changeTab(v as Tab)} className="mb-4 lg:hidden">
+      <StSelect label="Jenis Laporan" value={tab} onChange={(v) => changeTab(v as Tab)} className="mb-4 lg:hidden">
         {TABS.map((t) => (
           <option key={t.value} value={t.value}>
             {t.label}
@@ -340,7 +340,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
         error={error}
         empty={!data.length}
         onRetry={load}
-        emptyTitle={tab === "hutang" ? "Tidak ada hutang ke supplier" : tab === "shift" ? "Tidak ada shift di periode ini" : "Belum ada data di periode ini"}
+        emptyTitle={tab === "hutang" ? "Tidak Ada Hutang Ke Supplier" : tab === "shift" ? "Tidak ada shift di periode ini" : "Belum ada data di periode ini"}
         emptyText={tab === "shift" ? "Shift hanya tercatat bila fitur shift diaktifkan di Pengaturan." : undefined}
       >
         {body}
@@ -392,7 +392,7 @@ function PenjualLog({ from, to }: { from: string; to: string }) {
   return (
     <section aria-labelledby="penjual-log-judul" className="mt-6">
       <h2 id="penjual-log-judul" className="mb-1 text-base font-semibold text-heading">
-        Riwayat ganti penjual
+        Riwayat Ganti Penjual
       </h2>
       <p className="mb-3 text-sm text-muted">Dicatat setiap kali penjual diganti di layar kasir, termasuk akun yang sedang login saat itu.</p>
       <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum ada pergantian penjual di periode ini">
@@ -400,7 +400,7 @@ function PenjualLog({ from, to }: { from: string; to: string }) {
           <thead>
             <tr>
               <th className={th}>Waktu</th>
-              <th className={th}>Akun kasir</th>
+              <th className={th}>Akun Kasir</th>
               <th className={th}>Dari</th>
               <th className={th}>Menjadi</th>
             </tr>

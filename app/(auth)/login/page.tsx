@@ -50,7 +50,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <BrandMark className="size-11 shrink-0" />
             <div>
               <span className="block text-xs font-medium leading-4 tracking-[0.1px] text-rose">Sweet Stockroom POS</span>
-              <h1 className="text-[22px] font-semibold leading-7 tracking-[-0.2px]">Masuk ke Sweet Stockroom</h1>
+              <h1 className="text-[22px] font-semibold leading-7 tracking-[-0.2px]">Masuk Ke Sweet Stockroom</h1>
             </div>
           </div>
 

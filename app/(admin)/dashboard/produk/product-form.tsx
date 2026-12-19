@@ -346,7 +346,7 @@ export function ProductForm({ id }: { id: string | null }) {
           Batal
         </Link>
         <Button variant="primary" onClick={save} loading={saving} disabled={!canKelola}>
-          Simpan produk
+          Simpan Produk
         </Button>
       </PageHead>
       {!canKelola ? (
@@ -366,14 +366,14 @@ export function ProductForm({ id }: { id: string | null }) {
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="Info produk" className="lg:col-span-2">
+        <Card title="Info Produk" className="lg:col-span-2">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Nama produk" htmlFor="nama" error={errors.nama} className="sm:col-span-2">
+            <Field label="Nama Produk" htmlFor="nama" error={errors.nama} className="sm:col-span-2">
               <Input id="nama" value={form.nama} onChange={(e) => set("nama", e.target.value)} aria-invalid={!!errors.nama} placeholder="Contoh: Frame Kotak Titanium TR-01" />
             </Field>
             <Field label="Kategori" htmlFor="kategori">
               <Select id="kategori" value={form.category_id} onChange={(e) => set("category_id", e.target.value)}>
-                <option value="">Tanpa kategori</option>
+                <option value="">Tanpa Kategori</option>
                 {cats.filter((c) => c.aktif || c.id === form.category_id).map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.nama}
@@ -383,7 +383,7 @@ export function ProductForm({ id }: { id: string | null }) {
             </Field>
             <Field label="Brand" htmlFor="brand" hint="Belum ada? Ketik di bawah lalu tambah.">
               <Select id="brand" value={form.brand_id} onChange={(e) => set("brand_id", e.target.value)}>
-                <option value="">Tanpa brand</option>
+                <option value="">Tanpa Brand</option>
                 {brands.filter((b) => b.aktif || b.id === form.brand_id).map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.nama}
@@ -391,7 +391,7 @@ export function ProductForm({ id }: { id: string | null }) {
                 ))}
               </Select>
               <div className="flex gap-2">
-                <Input value={newBrand} onChange={(e) => setNewBrand(e.target.value)} placeholder="Brand baru" aria-label="Nama brand baru" />
+                <Input value={newBrand} onChange={(e) => setNewBrand(e.target.value)} placeholder="Brand baru" aria-label="Nama Brand Baru" />
                 <Button onClick={addBrand} disabled={!newBrand.trim()}>
                   Tambah
                 </Button>
@@ -400,20 +400,20 @@ export function ProductForm({ id }: { id: string | null }) {
             <Field label="Material" htmlFor="material">
               <Input id="material" value={form.material} onChange={(e) => set("material", e.target.value)} placeholder="Opsional" />
             </Field>
-            <Field label="Bentuk frame" htmlFor="bentuk">
+            <Field label="Bentuk Frame" htmlFor="bentuk">
               <Input id="bentuk" value={form.bentuk} onChange={(e) => set("bentuk", e.target.value)} placeholder="Opsional, contoh: bulat, kotak" />
             </Field>
             {isLens ? (
               <>
-                <Field label="Indeks lensa" htmlFor="indeks">
+                <Field label="Indeks Lensa" htmlFor="indeks">
                   <Input id="indeks" value={form.lensa_indeks} onChange={(e) => set("lensa_indeks", e.target.value)} placeholder="1.56, 1.61, 1.67" />
                 </Field>
-                <Field label="Jenis lensa" htmlFor="jenis">
+                <Field label="Jenis Lensa" htmlFor="jenis">
                   <Input id="jenis" value={form.lensa_jenis} onChange={(e) => set("lensa_jenis", e.target.value)} placeholder="Blueray, Photochromic, dll" />
                 </Field>
               </>
             ) : null}
-            <Field label="Letak rak" htmlFor="rak">
+            <Field label="Letak Rak" htmlFor="rak">
               <Input id="rak" value={form.letak_rak} onChange={(e) => set("letak_rak", e.target.value)} placeholder="Opsional, contoh: Etalase A2" />
             </Field>
             <Field label="Keterangan" htmlFor="ket" className="sm:col-span-2">
@@ -434,7 +434,7 @@ export function ProductForm({ id }: { id: string | null }) {
               <div className="flex gap-2">
                 <label className={cx("inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream", uploading && "opacity-50")}>
                   <Upload className="size-4" aria-hidden="true" />
-                  {uploading ? "Mengunggah..." : form.foto_url ? "Ganti foto" : "Unggah foto"}
+                  {uploading ? "Mengunggah..." : form.foto_url ? "Ganti Foto" : "Unggah Foto"}
                   <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading} onChange={(e) => onPhoto(e.target.files?.[0])} />
                 </label>
                 {form.foto_url ? (
@@ -446,10 +446,10 @@ export function ProductForm({ id }: { id: string | null }) {
               <p className="text-xs text-muted">Otomatis diperkecil ke maksimal 200 KB.</p>
             </div>
           </Card>
-          <Card title="Pengaturan jual">
+          <Card title="Pengaturan Jual">
             <div className="flex flex-col gap-3">
               <Segmented
-                label="Tipe produk"
+                label="Tipe Produk"
                 value={form.tipe}
                 onChange={(v) => set("tipe", v)}
                 options={[
@@ -458,21 +458,21 @@ export function ProductForm({ id }: { id: string | null }) {
                 ]}
               />
               {form.tipe === "barang" ? (
-                <Toggle checked={form.lacak_stok} onChange={(v) => set("lacak_stok", v)} label="Lacak stok" description="Matikan untuk lensa yang dipesan ke lab." />
+                <Toggle checked={form.lacak_stok} onChange={(v) => set("lacak_stok", v)} label="Lacak Stok" description="Matikan untuk lensa yang dipesan ke lab." />
               ) : null}
               <Toggle checked={form.favorit} onChange={(v) => set("favorit", v)} label="Favorit" description="Tampil paling atas di layar kasir." />
               <Toggle checked={form.aktif} onChange={(v) => set("aktif", v)} label="Aktif" description="Produk nonaktif tidak muncul di kasir." />
-              <Field label="Diskon default" htmlFor="diskon" error={errors.diskon}>
+              <Field label="Diskon Default" htmlFor="diskon" error={errors.diskon}>
                 <div className="flex gap-2">
                   <Select id="diskon" value={form.diskon_tipe} onChange={(e) => set("diskon_tipe", e.target.value as Form["diskon_tipe"])} className="w-32">
-                    <option value="">Tidak ada</option>
+                    <option value="">Tidak Ada</option>
                     <option value="persen">Persen</option>
                     <option value="rupiah">Rupiah</option>
                   </Select>
                   {form.diskon_tipe === "persen" ? (
-                    <Input type="number" min={0} max={100} value={form.diskon_nilai || ""} onChange={(e) => set("diskon_nilai", Number(e.target.value))} aria-label="Nilai diskon persen" className="num" />
+                    <Input type="number" min={0} max={100} value={form.diskon_nilai || ""} onChange={(e) => set("diskon_nilai", Number(e.target.value))} aria-label="Nilai Diskon Persen" className="num" />
                   ) : form.diskon_tipe === "rupiah" ? (
-                    <MoneyInput value={form.diskon_nilai} onChange={(n) => set("diskon_nilai", n)} aria-label="Nilai diskon rupiah" />
+                    <MoneyInput value={form.diskon_nilai} onChange={(n) => set("diskon_nilai", n)} aria-label="Nilai Diskon Rupiah" />
                   ) : null}
                 </div>
               </Field>
@@ -490,7 +490,7 @@ export function ProductForm({ id }: { id: string | null }) {
         action={
           <Button onClick={() => setRows((rs) => [...rs, newRow()])}>
             <Plus className="size-4" aria-hidden="true" />
-            Tambah varian
+            Tambah Varian
           </Button>
         }
       >
@@ -513,11 +513,11 @@ export function ProductForm({ id }: { id: string | null }) {
                 ) : null}
                 <th className="px-1 pb-2 font-semibold">SKU</th>
                 <th className="px-1 pb-2 font-semibold">Barcode</th>
-                <th className="px-1 pb-2 font-semibold">Kode lama</th>
-                <th className="px-1 pb-2 font-semibold">Harga beli</th>
-                <th className="px-1 pb-2 font-semibold">Harga jual</th>
+                <th className="px-1 pb-2 font-semibold">Kode Lama</th>
+                <th className="px-1 pb-2 font-semibold">Harga Beli</th>
+                <th className="px-1 pb-2 font-semibold">Harga Jual</th>
                 {tracked ? <th className="px-1 pb-2 font-semibold">Stok</th> : null}
-                {tracked ? <th className="px-1 pb-2 font-semibold">Stok min</th> : null}
+                {tracked ? <th className="px-1 pb-2 font-semibold">Stok Min</th> : null}
                 <th className="px-1 pb-2 font-semibold">Aktif</th>
                 <th className="px-1 pb-2">
                   <span className="sr-only">Hapus</span>
@@ -528,66 +528,66 @@ export function ProductForm({ id }: { id: string | null }) {
               {rows.map((r, i) => (
                 <tr key={r.key} className="border-t border-line align-top">
                   <td className="p-1">
-                    <Input className={cellInput} value={r.warna} onChange={(e) => setRow(r.key, { warna: e.target.value })} aria-label={`Warna varian ${i + 1}`} />
+                    <Input className={cellInput} value={r.warna} onChange={(e) => setRow(r.key, { warna: e.target.value })} aria-label={`Warna Varian ${i + 1}`} />
                   </td>
                   <td className="p-1">
-                    <Input className={cx(cellInput, "w-20")} value={r.ukuran} onChange={(e) => setRow(r.key, { ukuran: e.target.value })} aria-label={`Ukuran varian ${i + 1}`} />
+                    <Input className={cx(cellInput, "w-20")} value={r.ukuran} onChange={(e) => setRow(r.key, { ukuran: e.target.value })} aria-label={`Ukuran Varian ${i + 1}`} />
                   </td>
                   {isLens ? (
                     <>
                       <td className="p-1">
-                        <Input className={cx(cellInput, "num w-20")} inputMode="decimal" value={r.sph} onChange={(e) => setRow(r.key, { sph: e.target.value })} aria-label={`SPH varian ${i + 1}`} aria-invalid={!!errors[`sph-${r.key}`]} placeholder="-2.00" />
+                        <Input className={cx(cellInput, "num w-20")} inputMode="decimal" value={r.sph} onChange={(e) => setRow(r.key, { sph: e.target.value })} aria-label={`SPH Varian ${i + 1}`} aria-invalid={!!errors[`sph-${r.key}`]} placeholder="-2.00" />
                       </td>
                       <td className="p-1">
-                        <Input className={cx(cellInput, "num w-20")} inputMode="decimal" value={r.cyl} onChange={(e) => setRow(r.key, { cyl: e.target.value })} aria-label={`CYL varian ${i + 1}`} aria-invalid={!!errors[`cyl-${r.key}`]} placeholder="-0.50" />
+                        <Input className={cx(cellInput, "num w-20")} inputMode="decimal" value={r.cyl} onChange={(e) => setRow(r.key, { cyl: e.target.value })} aria-label={`CYL Varian ${i + 1}`} aria-invalid={!!errors[`cyl-${r.key}`]} placeholder="-0.50" />
                       </td>
                       <td className="p-1 pt-3">
-                        <input type="checkbox" className="size-5 accent-ink" checked={r.is_rx} onChange={(e) => setRow(r.key, { is_rx: e.target.checked })} aria-label={`Varian ${i + 1} pesanan RX`} />
+                        <input type="checkbox" className="size-5 accent-ink" checked={r.is_rx} onChange={(e) => setRow(r.key, { is_rx: e.target.checked })} aria-label={`Varian ${i + 1} Pesanan RX`} />
                       </td>
                     </>
                   ) : null}
                   <td className="p-1">
                     <div className="flex gap-1">
-                      <Input className={cx(cellInput, "w-36 uppercase")} value={r.sku} onChange={(e) => setRow(r.key, { sku: e.target.value })} aria-label={`SKU varian ${i + 1}`} aria-invalid={!!errors[`sku-${r.key}`]} />
+                      <Input className={cx(cellInput, "w-36 uppercase")} value={r.sku} onChange={(e) => setRow(r.key, { sku: e.target.value })} aria-label={`SKU Varian ${i + 1}`} aria-invalid={!!errors[`sku-${r.key}`]} />
                       {!r.sku ? (
-                        <Button className="min-h-10 px-2 text-xs" onClick={() => setRow(r.key, { sku: suggestSku(form.nama, r.warna) })} aria-label={`Buat SKU otomatis varian ${i + 1}`}>
+                        <Button className="min-h-10 px-2 text-xs" onClick={() => setRow(r.key, { sku: suggestSku(form.nama, r.warna) })} aria-label={`Buat SKU Otomatis Varian ${i + 1}`}>
                           Auto
                         </Button>
                       ) : null}
                     </div>
                   </td>
                   <td className="p-1">
-                    <Input className={cx(cellInput, "w-32")} value={r.barcode} onChange={(e) => setRow(r.key, { barcode: e.target.value })} aria-label={`Barcode varian ${i + 1}`} />
+                    <Input className={cx(cellInput, "w-32")} value={r.barcode} onChange={(e) => setRow(r.key, { barcode: e.target.value })} aria-label={`Barcode Varian ${i + 1}`} />
                   </td>
                   <td className="p-1">
-                    <Input className={cx(cellInput, "w-28")} value={r.kode_lama} onChange={(e) => setRow(r.key, { kode_lama: e.target.value })} aria-label={`Kode lama varian ${i + 1}`} />
+                    <Input className={cx(cellInput, "w-28")} value={r.kode_lama} onChange={(e) => setRow(r.key, { kode_lama: e.target.value })} aria-label={`Kode Lama Varian ${i + 1}`} />
                   </td>
                   <td className="w-36 p-1">
-                    <MoneyInput value={r.harga_beli} onChange={(n) => setRow(r.key, { harga_beli: n })} aria-label={`Harga beli varian ${i + 1}`} />
+                    <MoneyInput value={r.harga_beli} onChange={(n) => setRow(r.key, { harga_beli: n })} aria-label={`Harga Beli Varian ${i + 1}`} />
                   </td>
                   <td className="w-36 p-1">
-                    <MoneyInput value={r.harga_jual} onChange={(n) => setRow(r.key, { harga_jual: n })} aria-label={`Harga jual varian ${i + 1}`} />
+                    <MoneyInput value={r.harga_jual} onChange={(n) => setRow(r.key, { harga_jual: n })} aria-label={`Harga Jual Varian ${i + 1}`} />
                   </td>
                   {tracked ? (
                     <td className="p-1">
                       {r.id ? (
                         <span className="num inline-flex min-h-10 items-center px-2">{r.is_rx ? "-" : r.stok}</span>
                       ) : (
-                        <Input className={cx(cellInput, "num w-20")} type="number" min={0} value={r.stok_awal || ""} disabled={r.is_rx} onChange={(e) => setRow(r.key, { stok_awal: Math.max(0, Math.floor(Number(e.target.value))) })} aria-label={`Stok varian ${i + 1}`} />
+                        <Input className={cx(cellInput, "num w-20")} type="number" min={0} value={r.stok_awal || ""} disabled={r.is_rx} onChange={(e) => setRow(r.key, { stok_awal: Math.max(0, Math.floor(Number(e.target.value))) })} aria-label={`Stok Varian ${i + 1}`} />
                       )}
                     </td>
                   ) : null}
                   {tracked ? (
                     <td className="p-1">
-                      <Input className={cx(cellInput, "num w-20")} type="number" min={0} value={r.stok_min || ""} onChange={(e) => setRow(r.key, { stok_min: Math.max(0, Math.floor(Number(e.target.value))) })} aria-label={`Stok minimum varian ${i + 1}`} />
+                      <Input className={cx(cellInput, "num w-20")} type="number" min={0} value={r.stok_min || ""} onChange={(e) => setRow(r.key, { stok_min: Math.max(0, Math.floor(Number(e.target.value))) })} aria-label={`Stok Minimum Varian ${i + 1}`} />
                     </td>
                   ) : null}
                   <td className="p-1 pt-3">
-                    <input type="checkbox" className="size-5 accent-ink" checked={r.aktif} onChange={(e) => setRow(r.key, { aktif: e.target.checked })} aria-label={`Varian ${i + 1} aktif`} />
+                    <input type="checkbox" className="size-5 accent-ink" checked={r.aktif} onChange={(e) => setRow(r.key, { aktif: e.target.checked })} aria-label={`Varian ${i + 1} Aktif`} />
                   </td>
                   <td className="p-1">
                     {!r.id && rows.length > 1 ? (
-                      <IconButton label={`Hapus varian ${i + 1}`} onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>
+                      <IconButton label={`Hapus Varian ${i + 1}`} onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>
                         <Trash2 className="size-4" aria-hidden="true" />
                       </IconButton>
                     ) : null}
@@ -604,7 +604,7 @@ export function ProductForm({ id }: { id: string | null }) {
 
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="primary" onClick={save} loading={saving} disabled={!canKelola}>
-          Simpan produk
+          Simpan Produk
         </Button>
       </div>
     </Shell>

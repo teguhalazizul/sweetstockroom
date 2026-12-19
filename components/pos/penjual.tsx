@@ -21,10 +21,10 @@ export function PenjualBar({ onPilih }: { onPilih: () => void }) {
       {penjual ? <StAvatar nama={penjual.nama} warna /> : <BadgeCheck className="size-5 shrink-0 text-warn" aria-hidden="true" />}
       <div className="min-w-0 flex-1">
         <p className="text-xs text-muted">Penjual</p>
-        <p className={cx("truncate text-sm font-semibold", penjual ? "text-ink" : "text-warn")}>{penjual ? penjual.nama : "Belum dipilih"}</p>
+        <p className={cx("truncate text-sm font-semibold", penjual ? "text-ink" : "text-warn")}>{penjual ? penjual.nama : "Belum Dipilih"}</p>
       </div>
       <Button onClick={onPilih} variant={penjual ? undefined : "primary"} className="min-h-10" title="Ctrl+J">
-        {penjual ? "Ganti" : "Pilih penjual"}
+        {penjual ? "Ganti" : "Pilih Penjual"}
       </Button>
     </div>
   );
@@ -100,7 +100,7 @@ export function PenjualDialog({ open, onClose, onDone }: { open: boolean; onClos
             <StAvatar nama={pilih.nama} warna size="lg" />
             <p className="text-sm text-muted">Masukkan PIN penjual milik {pilih.nama}. Penjualan berikutnya tercatat atas namanya.</p>
           </div>
-          <Field label="PIN penjual" htmlFor="pin-penjual" error={err}>
+          <Field label="PIN Penjual" htmlFor="pin-penjual" error={err}>
             <Input
               id="pin-penjual"
               type="password"
@@ -144,7 +144,7 @@ export function PenjualDialog({ open, onClose, onDone }: { open: boolean; onClos
                   <StAvatar nama={p.nama} warna />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-ink">{p.nama}</span>
-                    <span className="block text-xs text-muted">{p.dipilih ? "Sedang dipilih" : p.saya ? "Akun ini, tanpa PIN" : tanpaPin ? "PIN belum diatur" : "Pakai PIN"}</span>
+                    <span className="block text-xs text-muted">{p.dipilih ? "Sedang Dipilih" : p.saya ? "Akun Ini, Tanpa PIN" : tanpaPin ? "PIN belum diatur" : "Pakai PIN"}</span>
                   </span>
                 </button>
               );

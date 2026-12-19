@@ -204,13 +204,13 @@ export function LabaRugi() {
         <p role="note" className="mb-4 rounded-[var(--radius-st-md)] border border-[#f5d9a8] bg-[#fff8eb] px-4 py-3 text-sm text-[#653e00]">
           {angka(hargaKosong)} barang belum punya harga dasar, jadi HPP bisa lebih kecil dan laba terlihat lebih besar dari aslinya.{" "}
           <Link href="/dashboard/produk?filter=harga_beli" className="font-semibold underline underline-offset-2">
-            Lengkapi harga dasar
+            Lengkapi Harga Dasar
           </Link>
         </p>
       ) : null}
 
       {/* Ringkasan */}
-      <section aria-label="Ringkasan laba rugi" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4 sm:p-5">
+      <section aria-label="Ringkasan Laba Rugi" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted">{periode}</p>
           <button type="button" aria-expanded={rincian} onClick={() => setRincian((x) => !x)} className={stBtnOutline}>
@@ -280,13 +280,13 @@ export function LabaRugi() {
       </section>
 
       {/* Rincian data */}
-      <section aria-label="Data laba rugi" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+      <section aria-label="Data Laba Rugi" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
         <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
           <div>
             <p className="text-sm font-semibold text-heading">{periode}</p>
             <p className="mt-0.5 text-sm text-muted">Data berasal dari transaksi kasir dan menu Keuangan.</p>
             <fieldset className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
-              <legend className="sr-only">Tampilkan kategori</legend>
+              <legend className="sr-only">Tampilkan Kategori</legend>
               {adaKategori.map((k) => (
                 <label key={k} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-heading lg:min-h-9">
                   <input type="checkbox" checked={pilih.has(k)} onChange={() => togglePilih(k)} className="size-5 accent-[#e11d74]" />

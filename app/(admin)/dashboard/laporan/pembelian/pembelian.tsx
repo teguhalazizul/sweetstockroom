@@ -138,7 +138,7 @@ export function Pembelian() {
         <PeriodFilter p={p} />
       </PageHead>
 
-      <section aria-label="Ringkasan pembelian" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+      <section aria-label="Ringkasan Pembelian" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
           <Stat label="Total Pembelian" value={loading ? "–" : `Rp${angka(totNilai)}`} />
           <Stat label="Jumlah Pembelian" value={loading ? "–" : angka(perPembelian.size)} />
@@ -181,7 +181,7 @@ export function Pembelian() {
           error={error}
           empty={!list.length}
           onRetry={load}
-          emptyTitle={entries.length ? "Tidak ada data yang cocok" : "Belum ada pembelian di periode ini"}
+          emptyTitle={entries.length ? "Tidak Ada Data Yang Cocok" : "Belum ada pembelian di periode ini"}
           emptyText={entries.length ? "Ubah pencarian atau pilihan supplier." : "Catat pembelian ke supplier lewat Database > Pembelian, atau pilih periode lain."}
         >
           <div className="min-w-0 overflow-x-auto border-t border-line">

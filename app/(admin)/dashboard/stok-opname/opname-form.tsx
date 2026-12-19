@@ -65,10 +65,10 @@ export function OpnameForm() {
     <Shell>
       <PageHead title="Tambah Stok Opname" crumbs={["Database", "Stok Opname"]} />
       <form onSubmit={review} className="flex flex-col gap-4">
-        <section aria-label="Data stok opname" className="grid gap-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4 sm:grid-cols-[200px_1fr]">
+        <section aria-label="Data Stok Opname" className="grid gap-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4 sm:grid-cols-[200px_1fr]">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="so-tgl" className="text-sm font-medium text-heading">
-              Tanggal hitung
+              Tanggal Hitung
             </label>
             <input id="so-tgl" type="date" value={tanggal} max={todayWIB()} onChange={(e) => setTanggal(e.target.value)} className={cx(stField, "px-3")} />
           </div>
@@ -80,9 +80,9 @@ export function OpnameForm() {
           </div>
         </section>
 
-        <section aria-label="Barang dihitung" className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+        <section aria-label="Barang Dihitung" className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-heading">Barang dihitung</h2>
+            <h2 className="text-base font-semibold text-heading">Barang Dihitung</h2>
             <button type="button" onClick={addAll} disabled={variants.loading || !variants.rows.length || exclude.size === variants.rows.length} className={stBtnOutline}>
               <ListPlus className="size-4" aria-hidden="true" />
               Tambah semua barang ({variants.rows.length})
@@ -91,7 +91,7 @@ export function OpnameForm() {
           {variants.error ? (
             <ErrorState message={variants.error} onRetry={variants.reload} />
           ) : variants.loading ? (
-            <LoadingRows rows={2} label="Memuat barang" />
+            <LoadingRows rows={2} label="Memuat Barang" />
           ) : (
             <VariantPicker rows={variants.rows} onPick={add} exclude={exclude} />
           )}
@@ -123,7 +123,7 @@ export function OpnameForm() {
                           type="number"
                           min={0}
                           inputMode="numeric"
-                          aria-label={`Stok fisik ${l.v.products.nama} ${l.v.sku}`}
+                          aria-label={`Stok Fisik ${l.v.products.nama} ${l.v.sku}`}
                           value={l.fisik ?? ""}
                           placeholder="-"
                           onChange={(e) => setFisik(i, e.target.value)}
@@ -182,10 +182,10 @@ export function OpnameForm() {
             </p>
             <div className="mt-3 flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setConfirm(false)}>
-                Periksa lagi
+                Periksa Lagi
               </Button>
               <Button variant="primary" onClick={save} loading={busy}>
-                Ya, simpan
+                Ya, Simpan
               </Button>
             </div>
           </div>

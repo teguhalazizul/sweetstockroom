@@ -146,7 +146,7 @@ export function DailyBarChart({
           <thead>
             <tr className="text-left text-xs text-muted">
               <th className="py-1 font-semibold">Tanggal</th>
-              <th className="py-1 text-right font-semibold">Penjualan bersih</th>
+              <th className="py-1 text-right font-semibold">Penjualan Bersih</th>
             </tr>
           </thead>
           <tbody>

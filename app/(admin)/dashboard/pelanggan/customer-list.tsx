@@ -78,18 +78,18 @@ export function CustomerList() {
     <Shell>
       <PageHead title="Pelanggan" desc={`${rows.length} pelanggan`}>
         <Button variant="primary" onClick={() => { setForm({ nama: "", wa: "", catatan: "" }); setFormErr(null); }}>
-          Tambah pelanggan
+          Tambah Pelanggan
         </Button>
       </PageHead>
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama atau nomor WhatsApp" aria-label="Cari pelanggan" className="sm:max-w-sm" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama atau nomor WhatsApp" aria-label="Cari Pelanggan" className="sm:max-w-sm" />
       </div>
       <DataState
         loading={loading}
         error={error}
         empty={!view.length}
         onRetry={load}
-        emptyTitle={rows.length ? "Tidak ada pelanggan yang cocok" : "Belum ada pelanggan"}
+        emptyTitle={rows.length ? "Tidak Ada Pelanggan Yang Cocok" : "Belum Ada Pelanggan"}
         emptyText={rows.length ? undefined : "Pelanggan juga bisa ditambahkan langsung dari layar kasir."}
       >
         <div className="overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-panel">
@@ -99,8 +99,8 @@ export function CustomerList() {
                 <th className={th}>Nama</th>
                 <th className={th}>WhatsApp</th>
                 <th className={thR}>Transaksi</th>
-                <th className={thR}>Total belanja</th>
-                <th className={th}>Terakhir belanja</th>
+                <th className={thR}>Total Belanja</th>
+                <th className={th}>Terakhir Belanja</th>
               </tr>
             </thead>
             <tbody>
@@ -113,7 +113,7 @@ export function CustomerList() {
                         <span className="block whitespace-nowrap font-semibold text-heading group-hover:underline group-hover:underline-offset-2">{r.nama}</span>
                         <span className="block whitespace-nowrap text-xs text-muted">Sejak {fmtDate(r.created_at)}</span>
                       </span>
-                      {!r.jumlah ? <Tag className="whitespace-nowrap">Belum belanja</Tag> : null}
+                      {!r.jumlah ? <Tag className="whitespace-nowrap">Belum Belanja</Tag> : null}
                     </Link>
                   </td>
                   <td className={cx(td, "num whitespace-nowrap")}>{r.whatsapp ? waDisplay(r.whatsapp) : <span className="text-muted">-</span>}</td>
@@ -127,7 +127,7 @@ export function CustomerList() {
         </div>
       </DataState>
 
-      <Dialog open={!!form} onClose={() => setForm(null)} title="Tambah pelanggan" size="sm">
+      <Dialog open={!!form} onClose={() => setForm(null)} title="Tambah Pelanggan" size="sm">
         {form ? (
           <form onSubmit={save} className="flex flex-col gap-4">
             <Field label="Nama" htmlFor="c-nama">

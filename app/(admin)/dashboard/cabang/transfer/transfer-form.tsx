@@ -116,12 +116,12 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
           <div className="min-w-0 space-y-4">
-            <section aria-label="Asal dan tujuan" className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+            <section aria-label="Asal Dan Tujuan" className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
               <div className="grid items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
                 <div>
                   <p className="mb-1.5 text-sm font-medium text-heading">Dari</p>
                   <StSelect
-                    label="Cabang asal"
+                    label="Cabang Asal"
                     value={dari}
                     onChange={(v) => {
                       setDari(v);
@@ -138,8 +138,8 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
                 <ArrowRight className="mx-auto mb-3 hidden size-5 text-muted sm:block" aria-hidden="true" />
                 <div>
                   <p className="mb-1.5 text-sm font-medium text-heading">Ke</p>
-                  <StSelect label="Cabang tujuan" value={ke} onChange={setKe}>
-                    <option value="">Pilih cabang tujuan</option>
+                  <StSelect label="Cabang Tujuan" value={ke} onChange={setKe}>
+                    <option value="">Pilih Cabang Tujuan</option>
                     {aktif
                       .filter((c) => c.id !== dari)
                       .map((c) => (
@@ -157,7 +157,7 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
               </div>
             </section>
 
-            <section aria-label="Barang yang dikirim" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+            <section aria-label="Barang Yang Dikirim" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
               <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start">
                 <div className="relative min-w-0 flex-1">
                   <label className="relative block">
@@ -195,7 +195,7 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
                                 <span className="font-medium text-heading">{b.nama}</span>
                                 {b.varian ? <span className="text-muted"> · {b.varian}</span> : null}
                               </span>
-                              <span className="num shrink-0 text-xs text-muted">{n > 0 ? `Stok ${angka(n)}` : "Stok habis"}</span>
+                              <span className="num shrink-0 text-xs text-muted">{n > 0 ? `Stok ${angka(n)}` : "Stok Habis"}</span>
                             </button>
                           </li>
                         );
@@ -221,8 +221,8 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
                     <thead>
                       <tr>
                         <th className={cx(stDataTh, "pl-4")}>Barang</th>
-                        <th className={cx(stDataTh, "hidden text-right sm:table-cell")}>Stok di asal</th>
-                        <th className={cx(stDataTh, "w-28 text-right sm:w-36")}>Qty kirim</th>
+                        <th className={cx(stDataTh, "hidden text-right sm:table-cell")}>Stok Di Asal</th>
+                        <th className={cx(stDataTh, "w-28 text-right sm:w-36")}>Qty Kirim</th>
                         <th className={cx(stDataTh, "w-12 pr-2 sm:w-16 sm:pr-4")}>
                           <span className="sr-only">Hapus</span>
                         </th>
@@ -249,7 +249,7 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
                                 max={tersedia(r.variantId)}
                                 value={r.qty || ""}
                                 onChange={(e) => setRows((all) => all.map((x) => (x.variantId === r.variantId ? { ...x, qty: Math.floor(Number(e.target.value)) } : x)))}
-                                aria-label={`Qty kirim ${b?.nama ?? ""}`}
+                                aria-label={`Qty Kirim ${b?.nama ?? ""}`}
                                 aria-invalid={!!err || undefined}
                                 className={cx(stField, "num px-3 text-right", err && "border-[#b3261e]")}
                               />
@@ -283,7 +283,7 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
             </section>
           </div>
 
-          <aside aria-label="Ringkasan transfer" className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4 lg:sticky lg:top-4">
+          <aside aria-label="Ringkasan Transfer" className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4 lg:sticky lg:top-4">
             <h2 className="text-base font-semibold text-heading">Ringkasan</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-3">
@@ -295,11 +295,11 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
                 <dd className="text-right font-medium text-heading">{ke ? namaCabang(ke) : "-"}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-muted">Jenis barang</dt>
+                <dt className="text-muted">Jenis Barang</dt>
                 <dd className="num font-medium text-heading">{angka(rows.length)}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-muted">Total qty</dt>
+                <dt className="text-muted">Total Qty</dt>
                 <dd className="num font-medium text-heading">{angka(totalQty)}</dd>
               </div>
             </dl>

@@ -148,13 +148,13 @@ function StoreTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings
   return (
     <Card className="max-w-2xl">
       <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nama toko" htmlFor="t-nama" className="sm:col-span-2">
+        <Field label="Nama Toko" htmlFor="t-nama" className="sm:col-span-2">
           <Input id="t-nama" value={f.nama_toko} onChange={(e) => setF({ ...f, nama_toko: e.target.value })} />
         </Field>
         <Field label="Alamat" htmlFor="t-alamat" className="sm:col-span-2">
           <Textarea id="t-alamat" value={f.alamat} onChange={(e) => setF({ ...f, alamat: e.target.value })} />
         </Field>
-        <Field label="WhatsApp toko" htmlFor="t-wa">
+        <Field label="WhatsApp Toko" htmlFor="t-wa">
           <Input id="t-wa" inputMode="tel" value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} placeholder="0812-xxxx-xxxx" />
         </Field>
         <Field label="Instagram" htmlFor="t-ig">
@@ -169,8 +169,8 @@ function StoreTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings
             <p className="text-sm text-muted">Belum ada logo. Struk tetap menampilkan nama toko.</p>
           )}
           <div className="flex gap-2">
-            <UploadButton label={f.logo_url ? "Ganti logo" : "Unggah logo"} onFile={onLogo} busy={up} />
-            {f.logo_url ? <Button variant="ghost" onClick={() => setF({ ...f, logo_url: null })}>Hapus logo</Button> : null}
+            <UploadButton label={f.logo_url ? "Ganti Logo" : "Unggah Logo"} onFile={onLogo} busy={up} />
+            {f.logo_url ? <Button variant="ghost" onClick={() => setF({ ...f, logo_url: null })}>Hapus Logo</Button> : null}
           </div>
         </div>
         <div className="sm:col-span-2">
@@ -202,7 +202,7 @@ function ReceiptTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettin
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <span className="text-sm font-medium">Lebar kertas bawaan</span>
-            <Segmented label="Lebar kertas" value={ukuran} onChange={setUkuran} options={[{ value: "58", label: "58 mm" }, { value: "80", label: "80 mm" }]} />
+            <Segmented label="Lebar Kertas" value={ukuran} onChange={setUkuran} options={[{ value: "58", label: "58 mm" }, { value: "80", label: "80 mm" }]} />
             <p className="text-xs text-muted">
               Dipakai bila PC belum memilih printer. Atur printer per PC di{" "}
               <Link href="/dashboard/pengaturan?tab=printer" className="font-medium text-rose underline-offset-2 hover:underline">
@@ -211,7 +211,7 @@ function ReceiptTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettin
               .
             </p>
           </div>
-          <Field label="Teks di bawah struk" htmlFor="s-footer" hint="Contoh: kebijakan garansi atau ucapan terima kasih.">
+          <Field label="Teks Di Bawah Struk" htmlFor="s-footer" hint="Contoh: kebijakan garansi atau ucapan terima kasih.">
             <Textarea id="s-footer" value={footer} onChange={(e) => setFooter(e.target.value)} rows={4} />
           </Field>
           <div>
@@ -266,9 +266,9 @@ function DiscountTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSetti
   }
 
   return (
-    <Card title="Batas diskon kasir" className="max-w-2xl">
+    <Card title="Batas Diskon Kasir" className="max-w-2xl">
       <div className="flex flex-col gap-4">
-        <Field label="Batas diskon (%)" htmlFor="k-batas" hint="Diskon di atas batas ini butuh PIN persetujuan Owner. PIN diatur di menu Profil.">
+        <Field label="Batas Diskon (%)" htmlFor="k-batas" hint="Diskon di atas batas ini butuh PIN persetujuan Owner. PIN diatur di menu Profil.">
           <div className="flex gap-2">
             <Input id="k-batas" inputMode="decimal" className="num w-28" value={batas} onChange={(e) => setBatas(e.target.value)} />
             <Button onClick={saveBatas} loading={busy}>Simpan</Button>
@@ -302,24 +302,24 @@ function RoundingTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSetti
   }
 
   return (
-    <Card title="Pembulatan total transaksi" className="max-w-2xl">
+    <Card title="Pembulatan Total Transaksi" className="max-w-2xl">
       {belumSiap ? (
         <p className="text-sm text-warn">Pembulatan aktif setelah pembaruan database (migrasi pembulatan) dijalankan.</p>
       ) : (
         <div className="flex flex-col gap-4">
-          <Field label="Bulatkan ke kelipatan" htmlFor="r-step" hint="Kasir tetap bisa mematikan pembulatan per transaksi lewat centang Pembulatan di keranjang.">
+          <Field label="Bulatkan Ke Kelipatan" htmlFor="r-step" hint="Kasir tetap bisa mematikan pembulatan per transaksi lewat centang Pembulatan di keranjang.">
             <Select id="r-step" value={step} onChange={(e) => setStep(e.target.value)} className="w-48">
-              <option value="0">Tidak dibulatkan</option>
+              <option value="0">Tidak Dibulatkan</option>
               <option value="100">Rp100</option>
               <option value="500">Rp500</option>
               <option value="1000">Rp1.000</option>
             </Select>
           </Field>
-          <Field label="Arah pembulatan" htmlFor="r-mode">
+          <Field label="Arah Pembulatan" htmlFor="r-mode">
             <Select id="r-mode" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="w-48" disabled={!n}>
-              <option value="bawah">Ke bawah</option>
+              <option value="bawah">Ke Bawah</option>
               <option value="terdekat">Terdekat</option>
-              <option value="atas">Ke atas</option>
+              <option value="atas">Ke Atas</option>
             </Select>
           </Field>
           <p className="text-sm text-muted">
@@ -354,22 +354,22 @@ function PointsTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSetting
   }
 
   return (
-    <Card title="Poin pelanggan" className="max-w-2xl">
+    <Card title="Poin Pelanggan" className="max-w-2xl">
       <div className="flex flex-col gap-5">
         <Toggle
           checked={aktif}
           onChange={setAktif}
-          label="Aktifkan poin"
+          label="Aktifkan Poin"
           description="Pelanggan terdaftar mengumpulkan poin dari belanja dan bisa menukarnya sebagai potongan di kasir."
         />
-        <Field label="Poin dari nilai belanja" htmlFor="p-per" hint={per > 0 ? `Tiap belanja ${rp(per)} dapat 1 poin. Belanja ${rp(per * 10)} dapat 10 poin.` : "Isi 0 bila poin hanya dari barang berpoin."}>
+        <Field label="Poin Dari Nilai Belanja" htmlFor="p-per" hint={per > 0 ? `Tiap belanja ${rp(per)} dapat 1 poin. Belanja ${rp(per * 10)} dapat 10 poin.` : "Isi 0 bila poin hanya dari barang berpoin."}>
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted">Tiap belanja</span>
             <MoneyInput id="p-per" value={per} onChange={setPer} className="w-40" />
             <span className="text-muted">= 1 poin</span>
           </div>
         </Field>
-        <Field label="Nilai tukar poin" htmlFor="p-nilai" hint={`100 poin = potongan ${rp(nilai * 100)}.`}>
+        <Field label="Nilai Tukar Poin" htmlFor="p-nilai" hint={`100 poin = potongan ${rp(nilai * 100)}.`}>
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted">1 poin =</span>
             <MoneyInput id="p-nilai" value={nilai} onChange={setNilai} className="w-40" />
@@ -398,9 +398,9 @@ function ShiftTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings
     }
   }
   return (
-    <Card title="Shift kasir" className="max-w-2xl">
+    <Card title="Shift Kasir" className="max-w-2xl">
       <div className="flex flex-col gap-4">
-        <Toggle checked={s.shift_aktif} onChange={toggleShift} label="Wajib buka shift" description="Kasir mengisi kas awal sebelum transaksi dan menutup shift dengan hitung uang laci." />
+        <Toggle checked={s.shift_aktif} onChange={toggleShift} label="Wajib Buka Shift" description="Kasir mengisi kas awal sebelum transaksi dan menutup shift dengan hitung uang laci." />
         <p className="text-sm text-muted">
           Rekap setiap shift ada di{" "}
           <Link href="/dashboard/laporan?tab=shift" className="font-medium text-rose underline-offset-2 hover:underline">
@@ -508,7 +508,7 @@ function ProfileTab() {
 
   return (
     <div className="grid max-w-4xl gap-4 md:grid-cols-2">
-      <Card title="Data akun" className="md:col-span-2">
+      <Card title="Data Akun" className="md:col-span-2">
         <form onSubmit={saveNama} className="grid gap-4 sm:grid-cols-2">
           <Field label="Nama" htmlFor="p-nama">
             <Input id="p-nama" value={nama} onChange={(e) => setNama(e.target.value)} autoComplete="name" />
@@ -529,12 +529,12 @@ function ProfileTab() {
           </div>
         </form>
       </Card>
-      <Card title="Ganti password">
+      <Card title="Ganti Password">
         <form onSubmit={savePassword} className="flex flex-col gap-4">
-          <Field label="Password baru" htmlFor="p-pw" hint="Minimal 8 karakter.">
+          <Field label="Password Baru" htmlFor="p-pw" hint="Minimal 8 karakter.">
             <Input id="p-pw" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
           </Field>
-          <Field label="Ulangi password" htmlFor="p-pw2">
+          <Field label="Ulangi Password" htmlFor="p-pw2">
             <Input id="p-pw2" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
           </Field>
           <div>
@@ -543,12 +543,12 @@ function ProfileTab() {
         </form>
       </Card>
       {me.role === "owner" ? (
-        <Card title="Ganti email">
+        <Card title="Ganti Email">
           <form onSubmit={saveEmail} className="flex flex-col gap-4">
-            <Field label="Email baru" htmlFor="p-email-baru">
+            <Field label="Email Baru" htmlFor="p-email-baru">
               <Input id="p-email-baru" type="email" autoComplete="email" value={emailBaru} onChange={(e) => setEmailBaru(e.target.value)} />
             </Field>
-            <Field label="Password saat ini" htmlFor="p-email-pw" hint="Untuk memastikan ini memang Anda.">
+            <Field label="Password Saat Ini" htmlFor="p-email-pw" hint="Untuk memastikan ini memang Anda.">
               <Input id="p-email-pw" type="password" autoComplete="current-password" value={emailPw} onChange={(e) => setEmailPw(e.target.value)} />
             </Field>
             <div>
@@ -558,12 +558,12 @@ function ProfileTab() {
         </Card>
       ) : null}
       {me.role === "owner" ? (
-      <Card title="PIN persetujuan">
+      <Card title="PIN Persetujuan">
         <form onSubmit={savePin} className="flex flex-col gap-4">
           <p className="text-sm text-muted">
             Dipakai saat kasir memberi diskon melebihi batas. {hasPin ? "PIN Anda sudah diatur; isi untuk menggantinya." : "Anda belum punya PIN."}
           </p>
-          <Field label="PIN baru (6 digit)" htmlFor="k-pin">
+          <Field label="PIN Baru (6 Digit)" htmlFor="k-pin">
             <Input id="k-pin" type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" className="num" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
           </Field>
           <Field label="Ulangi PIN" htmlFor="k-pin2">
@@ -636,16 +636,16 @@ function MethodsTab() {
   return (
     <>
       <div className="mb-3 flex justify-end">
-        <Button variant="primary" onClick={() => setEdit({ tipe: "transfer", aktif: true, urutan: rows.length + 1 })}>Tambah metode</Button>
+        <Button variant="primary" onClick={() => setEdit({ tipe: "transfer", aktif: true, urutan: rows.length + 1 })}>Tambah Metode</Button>
       </div>
-      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum ada metode pembayaran">
+      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum Ada Metode Pembayaran">
         <Table>
           <thead>
             <tr>
               <th className={thR}>Urutan</th>
               <th className={th}>Nama</th>
               <th className={th}>Jenis</th>
-              <th className={th}>Info untuk kasir</th>
+              <th className={th}>Info Untuk Kasir</th>
               <th className={th}>Aktif</th>
               <th className={th}><span className="sr-only">Aksi</span></th>
             </tr>
@@ -657,7 +657,7 @@ function MethodsTab() {
                 <td className={td}>{m.nama}</td>
                 <td className={td}>{TIPE_METODE[m.tipe]}</td>
                 <td className={td}>
-                  {m.info ?? "-"} {m.gambar_url ? <Tag>Ada gambar QR</Tag> : m.tipe === "qris" ? <Tag tone="warn">Gambar QRIS belum diunggah</Tag> : null}
+                  {m.info ?? "-"} {m.gambar_url ? <Tag>Ada Gambar QR</Tag> : m.tipe === "qris" ? <Tag tone="warn">Gambar QRIS Belum Diunggah</Tag> : null}
                 </td>
                 <td className={td}>
                   <Toggle checked={m.aktif} onChange={(v) => toggle(m, v)} label={`Aktif`} id={`m-${m.id}`} />
@@ -671,7 +671,7 @@ function MethodsTab() {
         </Table>
       </DataState>
 
-      <Dialog open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? "Ubah metode" : "Tambah metode"} size="sm">
+      <Dialog open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? "Ubah Metode" : "Tambah Metode"} size="sm">
         {edit ? (
           <form onSubmit={save} className="flex flex-col gap-4">
             <Field label="Nama" htmlFor="m-nama">
@@ -684,7 +684,7 @@ function MethodsTab() {
                 ))}
               </Select>
             </Field>
-            <Field label="Info untuk kasir" htmlFor="m-info" hint="Contoh: BCA 1234567890 a.n. Sweet Stockroom">
+            <Field label="Info Untuk Kasir" htmlFor="m-info" hint="Contoh: BCA 1234567890 a.n. Sweet Stockroom">
               <Input id="m-info" value={edit.info ?? ""} onChange={(e) => setEdit({ ...edit, info: e.target.value })} />
             </Field>
             {edit.tipe === "qris" || edit.tipe === "transfer" ? (
@@ -695,12 +695,12 @@ function MethodsTab() {
                   <img src={edit.gambar_url} alt="Gambar QR" className="size-32 self-start rounded border border-line object-contain" />
                 ) : null}
                 <div className="flex gap-2">
-                  <UploadButton label={edit.gambar_url ? "Ganti gambar" : "Unggah gambar"} onFile={onImage} busy={up} />
+                  <UploadButton label={edit.gambar_url ? "Ganti Gambar" : "Unggah Gambar"} onFile={onImage} busy={up} />
                   {edit.gambar_url ? <Button variant="ghost" onClick={() => setEdit({ ...edit, gambar_url: null })}>Hapus</Button> : null}
                 </div>
               </div>
             ) : null}
-            <Field label="Urutan tampil" htmlFor="m-urut">
+            <Field label="Urutan Tampil" htmlFor="m-urut">
               <Input id="m-urut" type="number" min={0} className="num w-24" value={edit.urutan ?? 0} onChange={(e) => setEdit({ ...edit, urutan: Number(e.target.value) })} />
             </Field>
             <div className="flex justify-end gap-2">
@@ -762,16 +762,16 @@ function VouchersTab() {
     <>
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="text-sm text-muted">Kode potongan harga untuk pelanggan. Kasir memasukkan kode voucher saat transaksi.</p>
-        <Button variant="primary" onClick={() => setEdit({ tipe: "persen", aktif: true })}>Tambah voucher</Button>
+        <Button variant="primary" onClick={() => setEdit({ tipe: "persen", aktif: true })}>Tambah Voucher</Button>
       </div>
-      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum ada voucher" emptyText="Contoh: kode COUPON20 untuk potongan 20%.">
+      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum Ada Voucher" emptyText="Contoh: kode COUPON20 untuk potongan 20%.">
         <Table>
           <thead>
             <tr>
               <th className={th}>Kode</th>
               <th className={th}>Nama</th>
               <th className={thR}>Nilai</th>
-              <th className={thR}>Terpakai / kuota</th>
+              <th className={thR}>Terpakai / Kuota</th>
               <th className={th}>Aktif</th>
               <th className={th}><span className="sr-only">Aksi</span></th>
             </tr>
@@ -791,7 +791,7 @@ function VouchersTab() {
         </Table>
       </DataState>
 
-      <Dialog open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? "Ubah voucher" : "Tambah voucher"} size="sm">
+      <Dialog open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? "Ubah Voucher" : "Tambah Voucher"} size="sm">
         {edit ? (
           <form onSubmit={save} className="flex flex-col gap-4">
             <Field label="Kode" htmlFor="v-kode">
@@ -802,7 +802,7 @@ function VouchersTab() {
             </Field>
             <Field label="Potongan" htmlFor="v-nilai">
               <div className="flex gap-2">
-                <Select aria-label="Jenis potongan" value={edit.tipe} onChange={(e) => setEdit({ ...edit, tipe: e.target.value as Voucher["tipe"] })} className="w-32">
+                <Select aria-label="Jenis Potongan" value={edit.tipe} onChange={(e) => setEdit({ ...edit, tipe: e.target.value as Voucher["tipe"] })} className="w-32">
                   <option value="persen">Persen</option>
                   <option value="rupiah">Rupiah</option>
                 </Select>
@@ -813,7 +813,7 @@ function VouchersTab() {
                 )}
               </div>
             </Field>
-            <Field label="Kuota pemakaian" htmlFor="v-kuota" hint="Kosongkan bila tanpa batas.">
+            <Field label="Kuota Pemakaian" htmlFor="v-kuota" hint="Kosongkan bila tanpa batas.">
               <Input id="v-kuota" type="number" min={0} className="num w-32" value={edit.kuota ?? ""} onChange={(e) => setEdit({ ...edit, kuota: e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value))) })} />
             </Field>
             <div className="flex justify-end gap-2">
@@ -878,16 +878,16 @@ function TaxesTab() {
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="text-sm text-muted">Pajak dihitung dari total belanja setelah semua diskon, lalu ditambahkan ke tagihan dan dicetak di struk.</p>
         <Button variant="primary" onClick={() => setEdit({ otomatis: true, aktif: true })}>
-          Tambah pajak
+          Tambah Pajak
         </Button>
       </div>
-      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum ada pajak" emptyText="Contoh: PPN 11% atau PB1 10%.">
+      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum Ada Pajak" emptyText="Contoh: PPN 11% atau PB1 10%.">
         <Table>
           <thead>
             <tr>
               <th className={th}>Nama</th>
               <th className={thR}>Persen</th>
-              <th className={th}>Otomatis di kasir</th>
+              <th className={th}>Otomatis Di Kasir</th>
               <th className={th}>Aktif</th>
               <th className={th}>
                 <span className="sr-only">Aksi</span>
@@ -916,10 +916,10 @@ function TaxesTab() {
         </Table>
       </DataState>
 
-      <Dialog open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? "Ubah pajak" : "Tambah pajak"} size="sm">
+      <Dialog open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? "Ubah Pajak" : "Tambah Pajak"} size="sm">
         {edit ? (
           <form onSubmit={save} className="flex flex-col gap-4">
-            <Field label="Nama pajak" htmlFor="tx-nama">
+            <Field label="Nama Pajak" htmlFor="tx-nama">
               <Input id="tx-nama" value={edit.nama ?? ""} onChange={(e) => setEdit({ ...edit, nama: e.target.value })} placeholder="PPN" />
             </Field>
             <Field label="Persen" htmlFor="tx-persen" hint="Boleh desimal, contoh 11 atau 2.5.">
@@ -937,7 +937,7 @@ function TaxesTab() {
             <Toggle
               checked={edit.otomatis ?? true}
               onChange={(v) => setEdit({ ...edit, otomatis: v })}
-              label="Otomatis di kasir"
+              label="Otomatis Di Kasir"
               description="Langsung terpilih di setiap transaksi. Kasir tetap bisa mematikannya lewat tombol Pajak."
               id="tx-otomatis"
             />
@@ -961,7 +961,7 @@ type Heartbeat = { last_ping: string | null; sumber: string | null; jumlah: numb
 const SUMBER_LABEL: Record<string, string> = {
   "vercel-cron": "Vercel Cron",
   "github-actions": "GitHub Actions",
-  manual: "Tombol di halaman ini",
+  manual: "Tombol Di Halaman Ini",
   web: "Buka /api/keepalive",
 };
 
@@ -998,11 +998,11 @@ function SystemTab() {
   const days = hb.last_ping ? (Date.now() - new Date(hb.last_ping).getTime()) / 86_400_000 : null;
   const tone = days === null ? "neutral" : days < 3 ? "ok" : days < 6 ? "warn" : "bad";
   const status =
-    days === null ? "Belum pernah ping" : days < 1 ? "Aktif hari ini" : `${Math.floor(days)} hari sejak ping terakhir`;
+    days === null ? "Belum Pernah Ping" : days < 1 ? "Aktif Hari Ini" : `${Math.floor(days)} hari sejak ping terakhir`;
 
   return (
     <div className="grid max-w-3xl gap-4">
-      <Card title="Ping otomatis Supabase" action={<Tag tone={tone}>{status}</Tag>}>
+      <Card title="Ping Otomatis Supabase" action={<Tag tone={tone}>{status}</Tag>}>
         <div className="flex flex-col gap-4">
           <p className="text-sm text-muted">
             Project Supabase gratis dijeda bila 7 hari tidak ada aktivitas. Penjadwal memanggil database tiap hari (Vercel Cron) dan
@@ -1010,7 +1010,7 @@ function SystemTab() {
           </p>
           <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-muted">Ping terakhir</dt>
+              <dt className="text-muted">Ping Terakhir</dt>
               <dd className="num font-medium">{hb.last_ping ? fmtDateTime(hb.last_ping) : "-"}</dd>
             </div>
             <div>
@@ -1018,13 +1018,13 @@ function SystemTab() {
               <dd className="font-medium">{hb.sumber ? (SUMBER_LABEL[hb.sumber] ?? hb.sumber) : "-"}</dd>
             </div>
             <div>
-              <dt className="text-muted">Jumlah ping</dt>
+              <dt className="text-muted">Jumlah Ping</dt>
               <dd className="num font-medium">{hb.jumlah.toLocaleString("id-ID")}</dd>
             </div>
           </dl>
           <div>
             <Button onClick={pingNow} loading={busy}>
-              Ping sekarang
+              Ping Sekarang
             </Button>
           </div>
         </div>

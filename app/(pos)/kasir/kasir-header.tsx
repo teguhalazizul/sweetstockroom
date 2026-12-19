@@ -53,10 +53,10 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
   return (
     <header className="no-print sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur-sm">
       <div className="flex h-14 items-center gap-2 px-3 sm:px-4">
-        <Link href="/kasir" aria-label="Sweet Stockroom, layar kasir" className="mr-1 hidden shrink-0 sm:block">
+        <Link href="/kasir" aria-label="Sweet Stockroom, Layar Kasir" className="mr-1 hidden shrink-0 sm:block">
           <Logo height={26} />
         </Link>
-        <nav aria-label="Menu kasir" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+        <nav aria-label="Menu Kasir" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
           {NAV.filter((n) => canRiwayat || n.href !== "/kasir/riwayat").map((n) => {
             const active = n.href === "/kasir" ? path === "/kasir" : path.startsWith(n.href);
             return (
@@ -96,22 +96,22 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
               shift ? "bg-ok-bg text-ok hover:bg-ok-bg/70" : "bg-warn-bg text-warn",
             )}
           >
-            {shift ? `Shift ${fmtTime(shift.dibuka)} · Tutup` : "Buka shift"}
+            {shift ? `Shift ${fmtTime(shift.dibuka)} · Tutup` : "Buka Shift"}
           </button>
         ) : null}
 
         <button
           type="button"
           onClick={() => setPrinterOpen(true)}
-          aria-label={printer ? `Printer struk: ${printer.nama}` : "Atur printer"}
-          title={printer ? `Printer struk: ${printer.nama}` : "Atur printer"}
+          aria-label={printer ? `Printer struk: ${printer.nama}` : "Atur Printer"}
+          title={printer ? `Printer struk: ${printer.nama}` : "Atur Printer"}
           className={cx(
             "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm hover:bg-line/60",
             printer ? "text-ink" : "text-warn",
           )}
         >
           <Printer className="size-4" aria-hidden="true" />
-          <span className="hidden max-w-28 truncate xl:inline">{printer ? printer.nama : "Atur printer"}</span>
+          <span className="hidden max-w-28 truncate xl:inline">{printer ? printer.nama : "Atur Printer"}</span>
         </button>
 
         <PilihLokasi />
@@ -130,7 +130,7 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
           <span className="hidden md:inline">Keluar</span>
         </button>
       </div>
-      <Dialog open={printerOpen} onClose={() => setPrinterOpen(false)} title="Printer di PC ini" size="lg">
+      <Dialog open={printerOpen} onClose={() => setPrinterOpen(false)} title="Printer Di PC Ini" size="lg">
         <PrinterSettings compact />
       </Dialog>
       <ShiftDialogs mode={shiftOpen} onClose={() => setShiftOpen(null)} kasirNama={nama} />

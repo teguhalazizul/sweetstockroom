@@ -69,7 +69,7 @@ function Bar() {
   return (
     <div
       role="progressbar"
-      aria-label="Memuat halaman"
+      aria-label="Memuat Halaman"
       aria-busy={state === "run"}
       className="no-print pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px] overflow-hidden"
     >

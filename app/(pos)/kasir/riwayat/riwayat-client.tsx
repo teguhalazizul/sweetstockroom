@@ -64,7 +64,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [range.a, range.b]);
-  const judulPeriode = range.a === range.b ? (range.a === today ? "hari ini" : fmtDate(`${range.a}T12:00:00+07:00`)) : "bulan ini";
+  const judulPeriode = range.a === range.b ? (range.a === today ? "Hari Ini" : fmtDate(`${range.a}T12:00:00+07:00`)) : "Bulan Ini";
 
   // transaksi tanpa penjual tercatat atas nama kasirnya
   const namaPenjual = (r: Row) => r.penjual?.nama ?? r.kasir?.nama ?? "-";
@@ -88,22 +88,22 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
   return (
     <main className="mx-auto w-full max-w-6xl p-3 sm:p-4">
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-lg font-semibold">Riwayat transaksi {judulPeriode}</h1>
+        <h1 className="text-lg font-semibold">Riwayat Transaksi {judulPeriode}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Segmented
             label="Periode"
             value={periode}
             onChange={setPeriode}
             options={[
-              { value: "hari_ini", label: "Hari ini" },
+              { value: "hari_ini", label: "Hari Ini" },
               // tanggal 1: kemarin sudah bulan lalu
               ...(kemarin >= awalBulan ? [{ value: "kemarin" as const, label: "Kemarin" }] : []),
-              { value: "bulan_ini", label: "Bulan ini" },
+              { value: "bulan_ini", label: "Bulan Ini" },
             ]}
           />
           <Input
             type="date"
-            aria-label="Pilih tanggal di bulan ini"
+            aria-label="Pilih Tanggal Di Bulan Ini"
             min={awalBulan}
             max={today}
             value={periode === "tanggal" ? tanggal : ""}
@@ -121,8 +121,8 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
         {[
           ["Transaksi", String(ok.length)],
           ["Penjualan", rp(ok.reduce((s, r) => s + Number(r.total), 0))],
-          ["Diterima tunai", rp(tunai)],
-          ["Diterima non-tunai", rp(nonTunai)],
+          ["Diterima Tunai", rp(tunai)],
+          ["Diterima Non-Tunai", rp(nonTunai)],
         ].map(([k, v]) => (
           <div key={k} className="rounded-[var(--radius-ui)] border border-line bg-panel px-3 py-2">
             <dt className="text-xs text-muted">{k}</dt>
@@ -131,9 +131,9 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
         ))}
       </dl>
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari no. transaksi atau nama pelanggan" aria-label="Cari transaksi" className="sm:max-w-xs" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari no. transaksi atau nama pelanggan" aria-label="Cari Transaksi" className="sm:max-w-xs" />
         <Segmented
-          label="Filter status"
+          label="Filter Status"
           value={tab}
           onChange={setTab}
           options={[
@@ -142,8 +142,8 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
             { value: "batal", label: "Batal" },
           ]}
         />
-        <Select value={penjual} onChange={(e) => setPenjual(e.target.value)} aria-label="Filter staff" className="sm:w-48">
-          <option value="">Semua staff</option>
+        <Select value={penjual} onChange={(e) => setPenjual(e.target.value)} aria-label="Filter Staff" className="sm:w-48">
+          <option value="">Semua Staff</option>
           {daftarPenjual.map((n) => (
             <option key={n}>{n}</option>
           ))}
@@ -154,7 +154,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
         error={error}
         empty={!filtered.length}
         onRetry={load}
-        emptyTitle={rows.length ? "Tidak ada yang cocok" : `Belum ada transaksi ${judulPeriode}`}
+        emptyTitle={rows.length ? "Tidak Ada Yang Cocok" : `Belum Ada Transaksi ${judulPeriode}`}
       >
         <Table>
           <thead>

@@ -88,8 +88,8 @@ export function CashList() {
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         {[
-          { label: "Pemasukan lain", value: masuk, tone: "text-[#005320]" },
-          { label: "Pengeluaran lain", value: keluar, tone: "text-[#93000b]" },
+          { label: "Pemasukan Lain", value: masuk, tone: "text-[#005320]" },
+          { label: "Pengeluaran Lain", value: keluar, tone: "text-[#93000b]" },
           { label: "Selisih", value: masuk - keluar, tone: "text-heading" },
         ].map((c) => (
           <div key={c.label} className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
@@ -146,10 +146,10 @@ export function CashList() {
         error={error}
         empty={!filtered.length}
         onRetry={load}
-        emptyTitle={rows.length ? "Tidak ada catatan yang cocok" : "Belum ada catatan di periode ini"}
+        emptyTitle={rows.length ? "Tidak Ada Catatan Yang Cocok" : "Belum ada catatan di periode ini"}
         emptyText={rows.length ? undefined : "Catat biaya seperti gaji, sewa, dan listrik supaya Laporan Laba Rugi akurat."}
       >
-        <section aria-label="Daftar catatan keuangan" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+        <section aria-label="Daftar Catatan Keuangan" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
           <div className="min-w-0 overflow-x-auto">
             <table className="w-full min-w-[760px] border-separate border-spacing-0 text-sm">
               <thead>

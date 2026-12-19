@@ -78,13 +78,13 @@ export function RingkasanCabang() {
                 </div>
               ) : (
                 <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-4">
-                  <Stat label="Jenis barang" value={angka(jenis.length)} />
-                  <Stat label="Total stok" value={angka(qty)} />
-                  <Stat label="Nilai stok (harga jual)" value={`Rp${angka(nilai)}`} wide />
-                  <Stat label="Transfer masuk" value={`${angka(masuk)} kali`} />
-                  <Stat label="Transfer keluar" value={`${angka(keluar)} kali`} />
+                  <Stat label="Jenis Barang" value={angka(jenis.length)} />
+                  <Stat label="Total Stok" value={angka(qty)} />
+                  <Stat label="Nilai Stok (Harga Jual)" value={`Rp${angka(nilai)}`} wide />
+                  <Stat label="Transfer Masuk" value={`${angka(masuk)} kali`} />
+                  <Stat label="Transfer Keluar" value={`${angka(keluar)} kali`} />
                   <Stat
-                    label="Penjualan 30 hari"
+                    label="Penjualan 30 Hari"
                     value={jual ? `Rp${angka(jual.get(c.id)?.total ?? 0)} · ${angka(jual.get(c.id)?.n ?? 0)} transaksi` : "..."}
                     wide
                   />
@@ -92,12 +92,12 @@ export function RingkasanCabang() {
               )}
               <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                 <Link href={`/dashboard/cabang/barang?cabang=${c.id}`} className={stRowBtn}>
-                  Lihat stok
+                  Lihat Stok
                 </Link>
                 {c.id !== UTAMA_ID && qty > 0 ? (
                   <Link href={`/dashboard/cabang/transfer?dari=${c.id}&ke=${UTAMA_ID}&semua=1`} className={cx(stRowBtn, "gap-1.5")}>
                     <Undo2 className="size-3.5" aria-hidden="true" />
-                    Tarik sisa ke Toko Utama
+                    Tarik Sisa Ke Toko Utama
                   </Link>
                 ) : null}
               </div>
@@ -110,7 +110,7 @@ export function RingkasanCabang() {
         <p className="mt-4 text-xs text-muted">
           {angka(arsip)} cabang diarsipkan.{" "}
           <Link href="/dashboard/cabang/pengaturan" className="font-medium text-rose underline-offset-2 hover:underline">
-            Lihat di Pengaturan Cabang
+            Lihat Di Pengaturan Cabang
           </Link>
         </p>
       ) : null}

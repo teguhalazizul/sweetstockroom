@@ -110,7 +110,7 @@ export function StPeriodChips({ p }: { p: ReturnType<typeof usePeriod> }) {
         <div className="flex flex-wrap items-center justify-end gap-2">
           <input
             type="date"
-            aria-label="Dari tanggal"
+            aria-label="Dari Tanggal"
             value={p.custom.from}
             max={p.custom.to}
             onChange={(e) => p.setCustom({ ...p.custom, from: e.target.value })}
@@ -119,7 +119,7 @@ export function StPeriodChips({ p }: { p: ReturnType<typeof usePeriod> }) {
           <span className="text-xs text-subtle">s.d.</span>
           <input
             type="date"
-            aria-label="Sampai tanggal"
+            aria-label="Sampai Tanggal"
             value={p.custom.to}
             min={p.custom.from}
             onChange={(e) => p.setCustom({ ...p.custom, to: e.target.value })}

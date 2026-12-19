@@ -48,7 +48,7 @@ export function VariantDialog({
     <Dialog
       open
       onClose={onClose}
-      title={`${product.nama}: pilih varian`}
+      title={`${product.nama}: Pilih Varian`}
       size="lg"
       footer={
         <>
@@ -147,27 +147,27 @@ export function ExtraItemDialog({ open, onClose }: { open: boolean; onClose: () 
     <Dialog
       open={open}
       onClose={onClose}
-      title="Transaksi tambahan"
+      title="Transaksi Tambahan"
       size="sm"
       footer={
         <Button variant="primary" onClick={() => save()}>
-          Tambah ke keranjang
+          Tambah Ke Keranjang
         </Button>
       }
     >
       <form onSubmit={save} className="flex flex-col gap-4">
         <p className="text-sm text-muted">Untuk barang atau jasa yang tidak ada di database, misalnya servis atau ongkos pasang. Stok tidak berubah.</p>
-        <Field label="Nama barang / jasa" htmlFor="extra-nama">
+        <Field label="Nama Barang / Jasa" htmlFor="extra-nama">
           <Input id="extra-nama" value={nama} onChange={(e) => setNama(e.target.value)} autoFocus />
         </Field>
-        <Field label="Kode (opsional)" htmlFor="extra-sku">
+        <Field label="Kode (Opsional)" htmlFor="extra-sku">
           <Input id="extra-sku" value={sku} onChange={(e) => setSku(e.target.value)} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Harga jual" htmlFor="extra-harga">
+          <Field label="Harga Jual" htmlFor="extra-harga">
             <MoneyInput id="extra-harga" value={harga} onChange={setHarga} />
           </Field>
-          <Field label="Harga dasar" htmlFor="extra-beli" hint="Untuk hitung laba">
+          <Field label="Harga Dasar" htmlFor="extra-beli" hint="Untuk hitung laba">
             <MoneyInput id="extra-beli" value={beli} onChange={setBeli} />
           </Field>
         </div>
@@ -271,13 +271,13 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
   return (
     <Dialog open={open} onClose={onClose} title="Pilih Pelanggan" size="md">
       <Segmented
-        label="Cara memilih pelanggan"
+        label="Cara Memilih Pelanggan"
         value={mode}
         onChange={setMode}
         options={[
           { value: "cari", label: "Cari" },
-          { value: "baru", label: "Pelanggan baru" },
-          { value: "nama", label: "Nama saja" },
+          { value: "baru", label: "Pelanggan Baru" },
+          { value: "nama", label: "Nama Saja" },
         ]}
       />
 
@@ -288,7 +288,7 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Cari nama atau nomor WhatsApp"
-              aria-label="Cari pelanggan"
+              aria-label="Cari Pelanggan"
               autoFocus
             />
             <Button variant="primary" onClick={bukaTambah} className="shrink-0">
@@ -302,7 +302,7 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
               error={error}
               empty={!rows.length}
               onRetry={() => search(q)}
-              emptyTitle={q ? "Pelanggan tidak ditemukan" : "Belum ada pelanggan"}
+              emptyTitle={q ? "Pelanggan Tidak Ditemukan" : "Belum Ada Pelanggan"}
               emptyText="Klik Tambah untuk menyimpan pelanggan baru."
               rows={3}
             >
@@ -351,7 +351,7 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
               Kembali
             </Button>
             <Button type="submit" variant="primary" loading={saving}>
-              Simpan & pilih
+              Simpan & Pilih
             </Button>
           </div>
         </form>
@@ -367,7 +367,7 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
         >
           <p className="mb-3 text-sm text-muted">Nama tampil di struk, tapi tidak masuk ke data pelanggan.</p>
           <div className="flex gap-2">
-            <Input value={tempName} onChange={(e) => setTempName(e.target.value)} aria-label="Nama pelanggan tanpa disimpan" placeholder="Contoh: Bu Rina" autoFocus />
+            <Input value={tempName} onChange={(e) => setTempName(e.target.value)} aria-label="Nama Pelanggan Tanpa Disimpan" placeholder="Contoh: Bu Rina" autoFocus />
             <Button type="submit" variant="primary" disabled={!tempName.trim()}>
               Pakai
             </Button>
@@ -420,7 +420,7 @@ export function DiscountDialog({ open, onClose, batas, isKasir }: { open: boolea
     >
       <div className="flex flex-col gap-3">
         <Segmented
-          label="Jenis diskon"
+          label="Jenis Diskon"
           value={mode}
           onChange={(m) => {
             setMode(m);
@@ -432,10 +432,10 @@ export function DiscountDialog({ open, onClose, batas, isKasir }: { open: boolea
           ]}
         />
         {mode === "rupiah" ? (
-          <MoneyInput value={val} onChange={setVal} aria-label="Diskon transaksi rupiah" autoFocus />
+          <MoneyInput value={val} onChange={setVal} aria-label="Diskon Transaksi Rupiah" autoFocus />
         ) : (
           <>
-            <Input type="number" min={0} max={100} value={val || ""} onChange={(e) => setVal(Number(e.target.value) || 0)} aria-label="Diskon transaksi persen" className="num" autoFocus />
+            <Input type="number" min={0} max={100} value={val || ""} onChange={(e) => setVal(Number(e.target.value) || 0)} aria-label="Diskon Transaksi Persen" className="num" autoFocus />
             <div className="flex flex-wrap gap-2">
               {[5, 10, 15, 20].map((p) => (
                 <Button key={p} onClick={() => setVal(p)} className="min-h-10">
@@ -472,13 +472,13 @@ export function VoucherDialog({ open, onClose }: { open: boolean; onClose: () =>
     if (open) void load();
   }, [open]);
   return (
-    <Dialog open={open} onClose={onClose} title="Pakai Voucher" size="sm">
+    <Dialog open={open} onClose={onClose} title="Voucher" size="sm">
       <DataState
         loading={loading}
         error={error}
         empty={!rows.length}
         onRetry={load}
-        emptyTitle="Belum ada voucher aktif"
+        emptyTitle="Belum Ada Voucher Aktif"
         emptyText="Owner bisa membuat voucher di Dashboard, menu Pengaturan."
         rows={3}
       >
@@ -502,7 +502,7 @@ export function VoucherDialog({ open, onClose }: { open: boolean; onClose: () =>
                       {v.kode} · {v.tipe === "persen" ? `${Number(v.nilai)}%` : rp(v.nilai)}
                     </span>
                   </span>
-                  {v.kuota !== null ? <Tag tone={habis ? "bad" : "neutral"}>{habis ? "Kuota habis" : `Sisa ${v.kuota - v.terpakai}`}</Tag> : null}
+                  {v.kuota !== null ? <Tag tone={habis ? "bad" : "neutral"}>{habis ? "Kuota Habis" : `Sisa ${v.kuota - v.terpakai}`}</Tag> : null}
                 </button>
               </li>
             );
@@ -579,15 +579,15 @@ export function HoldDialog({ open, onClose, onChanged }: { open: boolean; onClos
     <Dialog open={open} onClose={onClose} title="Transaksi Tersimpan (Hold)" size="md">
       {pos.lines.length ? (
         <div className="mb-4 flex flex-col gap-2 rounded-[var(--radius-ui)] bg-cream p-3 sm:flex-row sm:items-end">
-          <Field label="Nama penanda (opsional)" htmlFor="hold-label" className="flex-1">
+          <Field label="Nama Penanda (Opsional)" htmlFor="hold-label" className="flex-1">
             <Input id="hold-label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder={pos.customer?.nama ?? "Contoh: Bapak baju biru"} />
           </Field>
           <Button variant="primary" onClick={hold} loading={busy}>
-            Simpan keranjang ini
+            Simpan Keranjang Ini
           </Button>
         </div>
       ) : null}
-      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Tidak ada transaksi tersimpan" rows={3}>
+      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Tidak Ada Transaksi Tersimpan" rows={3}>
         <ul className="divide-y divide-line rounded-[var(--radius-ui)] border border-line">
           {rows.map((h) => {
             const lines = (h.data.lines as CartLine[]) ?? [];

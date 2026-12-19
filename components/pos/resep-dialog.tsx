@@ -60,12 +60,12 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
     <Dialog
       open={!!customer}
       onClose={onClose}
-      title={customer ? customer.nama : "Detail pelanggan"}
+      title={customer ? customer.nama : "Detail Pelanggan"}
       size="md"
       footer={
         tab === "resep" ? (
           <Button variant="primary" onClick={() => setEdit({ tanggal: todayWIB(), sumber: "toko" })} disabled={!rx}>
-            Tambah resep
+            Tambah Resep
           </Button>
         ) : undefined
       }
@@ -89,11 +89,11 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
         </div>
       ) : null}
       <Segmented
-        label="Bagian detail pelanggan"
+        label="Bagian Detail Pelanggan"
         value={tab}
         onChange={setTab}
         options={[
-          { value: "riwayat", label: "Riwayat transaksi" },
+          { value: "riwayat", label: "Riwayat Transaksi" },
           { value: "resep", label: `Resep${rx ? ` (${rx.length})` : ""}` },
         ]}
       />
@@ -102,7 +102,7 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
         <ErrorState message={err} onRetry={() => setTick((t) => t + 1)} />
       ) : tab === "riwayat" ? (
         !trx ? (
-          <LoadingRows rows={3} label="Memuat riwayat" />
+          <LoadingRows rows={3} label="Memuat Riwayat" />
         ) : trx.length === 0 ? (
           <p className="text-sm text-muted">Pelanggan ini belum pernah bertransaksi.</p>
         ) : (
@@ -122,7 +122,7 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
           </ul>
         )
       ) : !rx ? (
-        <LoadingRows rows={3} label="Memuat resep" />
+        <LoadingRows rows={3} label="Memuat Resep" />
       ) : rx.length === 0 ? (
         <p className="text-sm text-muted">Belum ada resep tersimpan untuk pelanggan ini. Klik Tambah resep untuk mencatat hasil periksa mata.</p>
       ) : (

@@ -23,10 +23,10 @@ type Move = {
 };
 
 const MODE: Record<Move["tipe"], string> = {
-  in: "Stok masuk",
+  in: "Stok Masuk",
   sale: "Penjualan",
   adjust: "Penyesuaian",
-  cancel: "Batal transaksi",
+  cancel: "Batal Transaksi",
   import: "Import",
 };
 
@@ -163,7 +163,7 @@ export function StockHistory({ variantId }: { variantId: string }) {
     <Shell>
       {/* Kepala: jejak Database / Manajemen Stok / Kode */}
       <div className="-mx-3 -mt-5 mb-5 border-b border-line bg-panel px-3 py-4 sm:-mx-6 sm:-mt-6 sm:mb-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <nav aria-label="Jejak halaman" className="mb-0.5 text-xs text-muted">
+        <nav aria-label="Jejak Halaman" className="mb-0.5 text-xs text-muted">
           <span>Database</span>
           <span aria-hidden="true" className="mx-1.5">/</span>
           <Link href="/dashboard/stok" className="inline-flex min-h-6 items-center font-medium text-rose underline-offset-2 hover:underline">
@@ -194,11 +194,11 @@ export function StockHistory({ variantId }: { variantId: string }) {
         </dl>
       </div>
 
-      <section aria-label="Filter log" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+      <section aria-label="Filter Log" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <fieldset className="grid min-w-0 grid-cols-2 items-center gap-2 sm:flex">
-              <legend className="sr-only">Rentang tanggal</legend>
+              <legend className="sr-only">Rentang Tanggal</legend>
               <label className={cx("flex min-h-11 min-w-0 items-center gap-2 rounded-[var(--radius-st)] border bg-panel px-3", rangeBad ? "border-bad" : "border-line-strong")}>
                 <CalendarDays className="hidden size-4 shrink-0 text-muted sm:block" aria-hidden="true" />
                 <span className="sr-only">Dari tanggal</span>
@@ -240,10 +240,10 @@ export function StockHistory({ variantId }: { variantId: string }) {
         error={error}
         empty={!filtered.length}
         onRetry={load}
-        emptyTitle={rows.length ? "Tidak ada log yang cocok" : "Belum ada pergerakan stok di rentang ini"}
+        emptyTitle={rows.length ? "Tidak Ada Log Yang Cocok" : "Belum ada pergerakan stok di rentang ini"}
         emptyText={rows.length ? "Ubah kata kunci pencarian." : "Pilih rentang tanggal lain."}
       >
-        <section aria-label="Log barang" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+        <section aria-label="Log Barang" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
           <div className="min-w-0 overflow-x-auto">
             <table className="w-full min-w-[1000px] border-separate border-spacing-0 text-sm">
               <thead>

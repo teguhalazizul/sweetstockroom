@@ -108,21 +108,21 @@ export function ImportClient() {
   return (
     <Shell>
       <PageHead
-        title="Import Data Barang atau Jasa"
+        title="Import Data Barang Atau Jasa"
         crumbs={["Database", "Barang atau Jasa"]}
         desc="Unggah file .xls, .xlsx, atau .csv dengan kolom sesuai template."
       >
         <Link href="/dashboard/produk" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hover:bg-cream">
-          Kembali ke Barang atau Jasa
+          Kembali Ke Barang Atau Jasa
         </Link>
         <Button onClick={() => downloadTemplate().catch((e) => toast.bad(errMsg(e)))}>
           <Download className="size-4" aria-hidden="true" />
-          Unduh template
+          Unduh Template
         </Button>
       </PageHead>
 
       {done ? (
-        <Card title="Import selesai">
+        <Card title="Import Selesai">
           <p className="text-sm">
             <strong className="num">{done.berhasil}</strong> varian tersimpan dari {fileName}.
           </p>
@@ -140,9 +140,9 @@ export function ImportClient() {
           ) : null}
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/dashboard/produk?filter=harga_beli" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] bg-ink px-4 text-sm font-medium text-white">
-              Lengkapi harga beli
+              Lengkapi Harga Beli
             </Link>
-            <Button onClick={() => { setDone(null); setResult(null); setProducts([]); setFileName(""); }}>Import file lain</Button>
+            <Button onClick={() => { setDone(null); setResult(null); setProducts([]); setFileName(""); }}>Import File Lain</Button>
           </div>
         </Card>
       ) : (
@@ -205,14 +205,14 @@ export function ImportClient() {
               ) : null}
 
               {products.length === 0 ? (
-                <EmptyState title="Tidak ada produk di file ini">Periksa apakah file berisi baris data di bawah header.</EmptyState>
+                <EmptyState title="Tidak Ada Produk Di File Ini">Periksa apakah file berisi baris data di bawah header.</EmptyState>
               ) : (
                 <Card
-                  title="Review sebelum simpan"
+                  title="Review Sebelum Simpan"
                   action={
                     <Select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Tampilkan" className="w-auto min-h-10">
-                      <option value="semua">Semua produk</option>
-                      <option value="catatan">Perlu dicek</option>
+                      <option value="semua">Semua Produk</option>
+                      <option value="catatan">Perlu Dicek</option>
                       {allCats.map((c) => (
                         <option key={c} value={c}>
                           {c}
@@ -232,12 +232,12 @@ export function ImportClient() {
                             <input
                               type="checkbox"
                               className="size-5 accent-ink"
-                              aria-label="Pilih semua"
+                              aria-label="Pilih Semua"
                               checked={chosen.length === products.length}
                               onChange={(e) => setProducts((ps) => ps.map((p) => ({ ...p, pilih: e.target.checked })))}
                             />
                           </th>
-                          <th className={th}>Produk induk</th>
+                          <th className={th}>Produk Induk</th>
                           <th className={th}>Kategori</th>
                           <th className={thR}>Varian</th>
                           <th className={th}>Pengaturan</th>
@@ -258,7 +258,7 @@ export function ImportClient() {
                                     <button
                                       type="button"
                                       aria-expanded={isOpen}
-                                      aria-label={`${isOpen ? "Tutup" : "Lihat"} varian ${p.nama}`}
+                                      aria-label={`${isOpen ? "Tutup" : "Lihat"} Varian ${p.nama}`}
                                       onClick={() => setOpen((s) => {
                                         const n = new Set(s);
                                         if (n.has(p.key)) n.delete(p.key);
@@ -269,7 +269,7 @@ export function ImportClient() {
                                     >
                                       {isOpen ? <ChevronDown className="size-4" aria-hidden="true" /> : <ChevronRight className="size-4" aria-hidden="true" />}
                                     </button>
-                                    <Input className="min-h-10" value={p.nama} onChange={(e) => patch(p.key, { nama: e.target.value })} aria-label={`Nama produk induk ${p.nama}`} />
+                                    <Input className="min-h-10" value={p.nama} onChange={(e) => patch(p.key, { nama: e.target.value })} aria-label={`Nama Produk Induk ${p.nama}`} />
                                   </div>
                                 </td>
                                 <td className={td}>
@@ -284,7 +284,7 @@ export function ImportClient() {
                                 <td className={tdR}>{p.variants.length}</td>
                                 <td className={td}>
                                   <div className="flex flex-wrap gap-1">
-                                    {p.tipe === "jasa" ? <Tag>Jasa</Tag> : !p.lacak_stok ? <Tag>Tidak lacak stok</Tag> : null}
+                                    {p.tipe === "jasa" ? <Tag>Jasa</Tag> : !p.lacak_stok ? <Tag>Tidak Lacak Stok</Tag> : null}
                                     {p.favorit ? <Tag tone="ink">Favorit</Tag> : null}
                                     {!p.aktif ? <Tag>Nonaktif</Tag> : null}
                                     {p.diskon_tipe ? <Tag tone="accent">Diskon {p.diskon_tipe === "persen" ? `${p.diskon_nilai}%` : rp(p.diskon_nilai)}</Tag> : null}
@@ -307,11 +307,11 @@ export function ImportClient() {
                                       <thead>
                                         <tr className="text-left text-muted">
                                           <th className="py-1 font-semibold">Baris</th>
-                                          <th className="py-1 font-semibold">Nama asli</th>
+                                          <th className="py-1 font-semibold">Nama Asli</th>
                                           <th className="py-1 font-semibold">SKU</th>
                                           <th className="py-1 font-semibold">Varian</th>
-                                          <th className="py-1 text-right font-semibold">Harga beli</th>
-                                          <th className="py-1 text-right font-semibold">Harga jual</th>
+                                          <th className="py-1 text-right font-semibold">Harga Beli</th>
+                                          <th className="py-1 text-right font-semibold">Harga Jual</th>
                                           <th className="py-1 text-right font-semibold">Stok</th>
                                         </tr>
                                       </thead>

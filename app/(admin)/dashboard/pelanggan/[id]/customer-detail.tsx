@@ -59,10 +59,10 @@ export function CustomerDetail({ id }: { id: string }) {
     <Shell>
       <PageHead title={c.nama} desc={`WhatsApp ${waDisplay(c.whatsapp)}${c.catatan ? ` · ${c.catatan}` : ""}`}>
         <Link href="/dashboard/pelanggan" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hover:bg-line/60">
-          Semua pelanggan
+          Semua Pelanggan
         </Link>
-        <Button onClick={() => setKoreksi(true)}>Koreksi poin</Button>
-        <Button onClick={() => setEdit({ nama: c.nama, wa: c.whatsapp ? `0${c.whatsapp.slice(2)}` : "", catatan: c.catatan ?? "" })}>Ubah data</Button>
+        <Button onClick={() => setKoreksi(true)}>Koreksi Poin</Button>
+        <Button onClick={() => setEdit({ nama: c.nama, wa: c.whatsapp ? `0${c.whatsapp.slice(2)}` : "", catatan: c.catatan ?? "" })}>Ubah Data</Button>
       </PageHead>
 
       <dl className="mb-4 grid grid-cols-3 gap-px overflow-hidden rounded-[var(--radius-ui)] border border-line bg-line">
@@ -81,7 +81,7 @@ export function CustomerDetail({ id }: { id: string }) {
       <KoreksiDialog target={koreksi ? { id: c.id, nama: c.nama, saldo: (c as { poin?: number }).poin ?? 0 } : null} onClose={() => setKoreksi(false)} onDone={load} />
 
       <div className="grid gap-4">
-        <Card title="Resep" action={<Button className="min-h-10" onClick={() => setRxEdit({ tanggal: todayWIB(), sumber: "toko" })}>Tambah resep</Button>}>
+        <Card title="Resep" action={<Button className="min-h-10" onClick={() => setRxEdit({ tanggal: todayWIB(), sumber: "toko" })}>Tambah Resep</Button>}>
           {rx.length === 0 ? (
             <p className="text-sm text-muted">Belum ada resep tersimpan.</p>
           ) : (
@@ -105,8 +105,8 @@ export function CustomerDetail({ id }: { id: string }) {
         </Card>
       </div>
 
-      <h2 className="mb-2 mt-6 text-base font-semibold">Riwayat transaksi</h2>
-      <DataState loading={false} error={null} empty={!trx.length} emptyTitle="Belum ada transaksi">
+      <h2 className="mb-2 mt-6 text-base font-semibold">Riwayat Transaksi</h2>
+      <DataState loading={false} error={null} empty={!trx.length} emptyTitle="Belum Ada Transaksi">
         <Table>
           <thead>
             <tr>
@@ -169,7 +169,7 @@ function EditCustomer({
     onSaved();
   }
   return (
-    <Dialog open={!!form} onClose={() => setForm(null)} title="Ubah data pelanggan" size="sm">
+    <Dialog open={!!form} onClose={() => setForm(null)} title="Ubah Data Pelanggan" size="sm">
       {form ? (
         <form onSubmit={save} className="flex flex-col gap-4">
           <Field label="Nama" htmlFor="e-nama">

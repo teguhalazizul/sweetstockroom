@@ -123,10 +123,10 @@ export function SupplierList() {
         error={error}
         empty={!filtered.length}
         onRetry={load}
-        emptyTitle={items.length ? "Tidak ada supplier yang cocok" : "Belum ada supplier"}
+        emptyTitle={items.length ? "Tidak Ada Supplier Yang Cocok" : "Belum Ada Supplier"}
         emptyText={items.length ? "Ubah kata kunci pencarian." : "Klik Tambah Supplier untuk mencatat lab lensa atau distributor frame."}
       >
-        <section aria-label="Daftar supplier" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+        <section aria-label="Daftar Supplier" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
           <div className="min-w-0 overflow-x-auto">
             <table className="w-full min-w-[820px] border-separate border-spacing-0 text-sm">
               <thead>

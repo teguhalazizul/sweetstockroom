@@ -225,14 +225,14 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
 
   return (
     <>
-      <section aria-label="Unduh laporan" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+      <section aria-label="Unduh Laporan" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2 text-sm text-heading">
             <Info className="mt-0.5 size-4 shrink-0 text-[#a56a07]" aria-hidden="true" />
             <span>
               File Excel berisi kolom transaksi yang sedang tampil. Rincian barang per transaksi ada di laporan{" "}
               <Link href="/dashboard/laporan?tab=produk" className="font-medium text-rose underline-offset-2 hover:underline">
-                Penjualan per Barang
+                Penjualan Per Barang
               </Link>
               .
             </span>
@@ -244,9 +244,9 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
         </div>
       </section>
 
-      <section aria-label="Filter transaksi" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+      <section aria-label="Filter Transaksi" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <StSelect label="Metode pembayaran" value={metode} onChange={setMetode}>
+          <StSelect label="Metode Pembayaran" value={metode} onChange={setMetode}>
             <option value="">Semua Metode Pembayaran</option>
             {methods.map((m) => (
               <option key={m}>{m}</option>
@@ -284,10 +284,10 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
         error={error}
         empty={!filtered.length}
         onRetry={load}
-        emptyTitle={rows.length ? "Tidak ada transaksi yang cocok" : "Belum ada transaksi di periode ini"}
+        emptyTitle={rows.length ? "Tidak Ada Transaksi Yang Cocok" : "Belum ada transaksi di periode ini"}
         emptyText={rows.length ? "Ubah filter atau kata kunci." : "Pilih periode lain."}
       >
-        <section aria-label="Data transaksi" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+        <section aria-label="Data Transaksi" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
           <div className="min-w-0 overflow-x-auto">
             <table className="w-full min-w-[1080px] border-separate border-spacing-0 text-sm">
               <thead>
@@ -391,7 +391,7 @@ function AturKolom({ hidden, onToggle }: { hidden: Set<ColKey>; onToggle: (k: Co
       </button>
       {open ? (
         <fieldset className="absolute right-0 top-full z-30 mt-1 w-64 rounded-[var(--radius-st-md)] border border-line bg-panel p-2 shadow-[0_12px_32px_rgb(0_0_0/0.14)]">
-          <legend className="sr-only">Kolom yang ditampilkan</legend>
+          <legend className="sr-only">Kolom Yang Ditampilkan</legend>
           {COLS.map((c) => (
             <label key={c.key} className={cx("flex min-h-11 items-center gap-3 rounded-[8px] px-2 text-sm text-heading lg:min-h-9", c.key === "nota" ? "opacity-60" : "hover:bg-cream")}>
               <input type="checkbox" className="size-4 accent-[#e11d74]" checked={!hidden.has(c.key)} disabled={c.key === "nota"} onChange={() => onToggle(c.key)} />

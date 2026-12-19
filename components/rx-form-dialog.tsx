@@ -57,12 +57,12 @@ export function RxDialog({ customerId, rx, onClose, onSaved }: { customerId: str
     <Dialog
       open={!!rx}
       onClose={onClose}
-      title={rx?.id ? "Ubah resep" : "Tambah resep"}
+      title={rx?.id ? "Ubah Resep" : "Tambah Resep"}
       size="lg"
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Batal</Button>
-          <Button variant="primary" onClick={save} loading={busy}>Simpan resep</Button>
+          <Button variant="primary" onClick={save} loading={busy}>Simpan Resep</Button>
         </>
       }
     >
@@ -94,7 +94,7 @@ export function RxDialog({ customerId, rx, onClose, onSaved }: { customerId: str
         <Field label="PD (mm)" htmlFor="rx-pd">
           <Input id="rx-pd" inputMode="decimal" value={vals.pd ?? ""} onChange={(e) => setVals({ ...vals, pd: e.target.value })} />
         </Field>
-        <Field label="Tanggal periksa" htmlFor="rx-tgl">
+        <Field label="Tanggal Periksa" htmlFor="rx-tgl">
           <Input id="rx-tgl" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} />
         </Field>
         <Field label="Sumber" htmlFor="rx-src">

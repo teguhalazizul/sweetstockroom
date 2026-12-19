@@ -54,10 +54,10 @@ type StokRow = {
 };
 
 const MODE: Record<string, string> = {
-  in: "Stok masuk",
+  in: "Stok Masuk",
   sale: "Penjualan",
   adjust: "Penyesuaian",
-  cancel: "Batal transaksi",
+  cancel: "Batal Transaksi",
   import: "Import",
 };
 
@@ -163,7 +163,7 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
         title="Laporan Penjualan Barang"
         aside={
           <Link href="/dashboard/laporan" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
-            Laporan lengkap
+            Laporan Lengkap
           </Link>
         }
       >
@@ -240,7 +240,7 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
         title="Laporan Manajemen Stok"
         aside={
           <Link href="/dashboard/stok" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
-            Buka menu Stok
+            Buka Menu Stok
           </Link>
         }
       >

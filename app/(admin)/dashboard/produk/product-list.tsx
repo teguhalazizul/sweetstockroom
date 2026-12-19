@@ -244,8 +244,8 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
 
   const chips = [
     { on: fav, set: setFav, label: "Favorit", tone: "brand" as const },
-    { on: noCost, set: setNoCost, label: loading ? "Harga dasar belum diisi" : `Harga dasar belum diisi (${noCostCount})`, tone: "warn" as const },
-    { on: low, set: setLow, label: "Stok menipis", tone: "brand" as const },
+    { on: noCost, set: setNoCost, label: loading ? "Harga Dasar Belum Diisi" : `Harga Dasar Belum Diisi (${noCostCount})`, tone: "warn" as const },
+    { on: low, set: setLow, label: "Stok Menipis", tone: "brand" as const },
   ];
 
   const sortHead = (key: SortKey, label: string, right = false) => {
@@ -290,10 +290,10 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
 
   return (
     <Shell>
-      <PageHead title="Barang atau Jasa" crumbs={["Database"]} desc={loading ? undefined : `${rows.length} produk terdaftar`} />
+      <PageHead title="Barang Atau Jasa" crumbs={["Database"]} desc={loading ? undefined : `${rows.length} produk terdaftar`} />
 
       {/* Toolbar: aksi di kiri, cari di kanan; filter di baris kedua */}
-      <section aria-label="Aksi dan filter" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+      <section aria-label="Aksi Dan Filter" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:flex-wrap">
             <Link href="/dashboard/produk/baru" hidden={!canKelola} className={cx(btnPrimary, "col-span-2 sm:col-span-1")}>
@@ -314,7 +314,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
             </Link>
           </div>
           <label className="relative block w-full lg:w-80">
-            <span className="sr-only">Cari semua kolom barang</span>
+            <span className="sr-only">Cari Semua Kolom Barang</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
             <input
               type="search"
@@ -328,7 +328,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
 
         <div className="mt-3 flex flex-col gap-3 border-t border-line pt-3 xl:flex-row xl:items-center xl:justify-between">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 xl:w-[560px]">
-            <StSelect label="Filter kategori" value={cat} onChange={setCat}>
+            <StSelect label="Filter Kategori" value={cat} onChange={setCat}>
               <option value="">Semua Kategori</option>
               {cats.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -336,7 +336,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                 </option>
               ))}
             </StSelect>
-            <StSelect label="Filter brand" value={brand} onChange={setBrand}>
+            <StSelect label="Filter Brand" value={brand} onChange={setBrand}>
               <option value="">Semua Brand</option>
               {brands.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -344,13 +344,13 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                 </option>
               ))}
             </StSelect>
-            <StSelect label="Filter status" value={status} onChange={(v) => setStatus(v as typeof status)}>
+            <StSelect label="Filter Status" value={status} onChange={(v) => setStatus(v as typeof status)}>
               <option value="aktif">Status: Aktif</option>
               <option value="nonaktif">Status: Nonaktif</option>
               <option value="semua">Status: Semua</option>
             </StSelect>
           </div>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter cepat">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter Cepat">
             {chips.map((f) => (
               <button
                 key={f.tone + f.label}
@@ -376,7 +376,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
         error={error}
         empty={!filtered.length}
         onRetry={load}
-        emptyTitle={rows.length ? "Tidak ada barang yang cocok" : "Belum ada barang atau jasa"}
+        emptyTitle={rows.length ? "Tidak Ada Barang Yang Cocok" : "Belum Ada Barang Atau Jasa"}
         emptyText={rows.length ? "Ubah filter atau kata kunci." : "Tambahkan produk satu per satu atau import dari file Excel/CSV."}
         emptyAction={
           rows.length || !canKelola ? undefined : (
@@ -386,10 +386,10 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
           )
         }
       >
-        <section aria-label="Daftar barang atau jasa" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+        <section aria-label="Daftar Barang Atau Jasa" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
           {/* Manajemen bulk: muncul setelah memilih baris */}
           {picked.size ? (
-            <div role="region" aria-label="Manajemen bulk" className="flex flex-wrap items-center gap-2 border-b border-line bg-[#fff5f8] px-4 py-2.5">
+            <div role="region" aria-label="Manajemen Bulk" className="flex flex-wrap items-center gap-2 border-b border-line bg-[#fff5f8] px-4 py-2.5">
               <p className="mr-auto text-sm font-medium text-heading">
                 <span className="num">{picked.size}</span> produk dipilih
               </p>
@@ -413,7 +413,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                 type="button"
                 onClick={() => setPicked(new Set())}
                 className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-muted hover:bg-panel hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:size-10"
-                aria-label="Batalkan pilihan"
+                aria-label="Batalkan Pilihan"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -432,7 +432,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                         if (el) el.indeterminate = !allOnPage && someOnPage;
                       }}
                       onChange={togglePage}
-                      aria-label="Pilih semua produk di halaman ini"
+                      aria-label="Pilih Semua Produk Di Halaman Ini"
                       className="size-4 accent-[#e11d74]"
                     />
                   </th>

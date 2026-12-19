@@ -389,7 +389,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       {onRetry ? (
         <Button onClick={onRetry} variant="secondary">
           <RotateCw className="size-4" aria-hidden="true" />
-          Coba lagi
+          Coba Lagi
         </Button>
       ) : null}
     </div>
@@ -468,7 +468,7 @@ export function Toaster({ lift = false }: { lift?: boolean }) {
           )}
         >
           <span>{t.text}</span>
-          <button type="button" onClick={() => drop(t.id)} aria-label="Tutup notifikasi" className="rounded p-1 hover:bg-white/15">
+          <button type="button" onClick={() => drop(t.id)} aria-label="Tutup Notifikasi" className="rounded p-1 hover:bg-white/15">
             <X className="size-4" aria-hidden="true" />
           </button>
         </div>

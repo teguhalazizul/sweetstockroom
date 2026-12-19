@@ -115,9 +115,9 @@ export function PurchaseList({ initialFilter, openId }: { initialFilter: string;
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         {[
-          { label: "Total pembelian", value: tot((r) => r.total) },
-          { label: "Sudah dibayar", value: tot((r) => r.dibayar) },
-          { label: "Sisa hutang", value: tot((r) => r.sisa), warn: true },
+          { label: "Total Pembelian", value: tot((r) => r.total) },
+          { label: "Sudah Dibayar", value: tot((r) => r.dibayar) },
+          { label: "Sisa Hutang", value: tot((r) => r.sisa), warn: true },
         ].map((c) => (
           <div key={c.label} className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
             <p className="text-xs font-medium text-muted">{c.label}</p>
@@ -140,8 +140,8 @@ export function PurchaseList({ initialFilter, openId }: { initialFilter: string;
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <StSelect label="Status" value={status} onChange={setStatus} className="sm:w-48">
-              <option value="">Semua status</option>
-              <option value="hutang">Hutang (belum lunas)</option>
+              <option value="">Semua Status</option>
+              <option value="hutang">Hutang (Belum Lunas)</option>
               <option value="lunas">Lunas</option>
               <option value="batal">Batal</option>
             </StSelect>
@@ -166,10 +166,10 @@ export function PurchaseList({ initialFilter, openId }: { initialFilter: string;
         error={error}
         empty={!filtered.length}
         onRetry={load}
-        emptyTitle={hutangMode ? "Tidak ada hutang ke supplier" : rows.length ? "Tidak ada pembelian yang cocok" : "Belum ada pembelian di periode ini"}
+        emptyTitle={hutangMode ? "Tidak Ada Hutang Ke Supplier" : rows.length ? "Tidak Ada Pembelian Yang Cocok" : "Belum ada pembelian di periode ini"}
         emptyText={rows.length || hutangMode ? undefined : "Catat barang yang dibeli dari supplier lewat Tambah Pembelian. Stok dan harga beli ikut diperbarui."}
       >
-        <section aria-label="Daftar pembelian" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+        <section aria-label="Daftar Pembelian" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
           <div className="min-w-0 overflow-x-auto">
             <table className="w-full min-w-[960px] border-separate border-spacing-0 text-sm">
               <thead>

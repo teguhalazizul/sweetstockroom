@@ -56,7 +56,7 @@ export default async function StrukPage({
           <dd className="text-right">{r.kasir ?? "-"}</dd>
           {r.penjual && r.penjual !== r.kasir ? (
             <>
-              <dt>Dilayani oleh</dt>
+              <dt>Dilayani Oleh</dt>
               <dd className="text-right">{r.penjual}</dd>
             </>
           ) : null}
@@ -133,13 +133,13 @@ export default async function StrukPage({
             <dl className="grid grid-cols-[1fr_auto] gap-x-2">
               {Number(t.poin_didapat ?? 0) > 0 ? (
                 <>
-                  <dt>Poin didapat</dt>
+                  <dt>Poin Didapat</dt>
                   <dd className="num text-right">+{t.poin_didapat}</dd>
                 </>
               ) : null}
               {Number(r.pelanggan?.poin ?? 0) > 0 ? (
                 <>
-                  <dt>Total poin</dt>
+                  <dt>Total Poin</dt>
                   <dd className="num text-right">{r.pelanggan?.poin}</dd>
                 </>
               ) : null}

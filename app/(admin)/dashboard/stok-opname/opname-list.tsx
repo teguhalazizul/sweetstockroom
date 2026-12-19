@@ -96,7 +96,7 @@ export function OpnameList({ openId }: { openId: string | null }) {
         emptyTitle={rows.length ? "Tidak ada stok opname yang cocok" : "Belum ada stok opname di periode ini"}
         emptyText={rows.length ? undefined : "Lakukan stok opname rutin (misalnya tiap akhir bulan) agar stok di sistem sama dengan barang di etalase."}
       >
-        <section aria-label="Daftar stok opname" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+        <section aria-label="Daftar Stok Opname" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
           <div className="min-w-0 overflow-x-auto">
             <table className="w-full min-w-[860px] border-separate border-spacing-0 text-sm">
               <thead>
@@ -161,11 +161,11 @@ function OpnameDetail({ o }: { o: Opname }) {
           <dd className="font-medium">{o.profiles?.nama ?? "-"}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted">Disesuaikan pada</dt>
+          <dt className="text-xs text-muted">Disesuaikan Pada</dt>
           <dd className="font-medium">{fmtDateTime(o.created_at)}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted">Nilai selisih</dt>
+          <dt className="text-xs text-muted">Nilai Selisih</dt>
           <dd className={cx("num font-medium", total < 0 && "text-[#93000b]")}>{nilai(total)}</dd>
         </div>
       </dl>

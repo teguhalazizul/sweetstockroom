@@ -74,7 +74,7 @@ export function PurchaseDetail({ id, onClose, onChanged }: { id: string | null; 
       {err ? (
         <ErrorState message={err} onRetry={() => id && load(id)} />
       ) : !d ? (
-        <LoadingRows rows={5} label="Memuat pembelian" />
+        <LoadingRows rows={5} label="Memuat Pembelian" />
       ) : (
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-2">
@@ -130,13 +130,13 @@ export function PurchaseDetail({ id, onClose, onChanged }: { id: string | null; 
               </div>
             ))}
             <div className="flex justify-between border-t border-line pt-2">
-              <dt className="font-medium">Sisa hutang</dt>
+              <dt className="font-medium">Sisa Hutang</dt>
               <dd className={cx("num font-bold", d.sisa > 0 && d.status === "selesai" ? "text-[#b45309]" : "text-heading")}>{rp(d.status === "batal" ? 0 : d.sisa)}</dd>
             </div>
           </dl>
 
           <div>
-            <h3 className="mb-2 text-sm font-semibold text-heading">Riwayat pembayaran</h3>
+            <h3 className="mb-2 text-sm font-semibold text-heading">Riwayat Pembayaran</h3>
             {d.purchase_payments.length ? (
               <ul className="flex flex-col divide-y divide-line rounded-[var(--radius-st-md)] border border-line">
                 {d.purchase_payments.map((py) => (
@@ -200,7 +200,7 @@ function BayarForm({ d, onCancel, onDone }: { d: Detail; onCancel: () => void; o
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3 rounded-[var(--radius-st-md)] border border-line p-4">
-      <h3 className="text-sm font-semibold text-heading">Bayar hutang</h3>
+      <h3 className="text-sm font-semibold text-heading">Bayar Hutang</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="bayar-jumlah" className="text-sm font-medium">

@@ -21,7 +21,7 @@ export function LaporanTransfer() {
   const [detail, setDetail] = useState<Transfer | null>(null);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const nama = (id: string) => cabang.find((c) => c.id === id)?.nama ?? "Cabang terhapus";
+  const nama = (id: string) => cabang.find((c) => c.id === id)?.nama ?? "Cabang Terhapus";
 
   const list = useMemo(() => {
     const n = q.trim().toLowerCase();
@@ -63,14 +63,14 @@ export function LaporanTransfer() {
         <PeriodFilter p={p} />
       </PageHead>
 
-      <section aria-label="Ringkasan transfer" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
+      <section aria-label="Ringkasan Transfer" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
           <div>
-            <dt className="text-xs text-muted">Jumlah transfer</dt>
+            <dt className="text-xs text-muted">Jumlah Transfer</dt>
             <dd className="num mt-0.5 text-lg font-bold text-heading">{angka(list.length)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted">Total qty dipindah</dt>
+            <dt className="text-xs text-muted">Total Qty Dipindah</dt>
             <dd className="num mt-0.5 text-lg font-bold text-heading">{angka(list.reduce((s, t) => s + qtyOf(t), 0))}</dd>
           </div>
         </dl>
@@ -86,10 +86,10 @@ export function LaporanTransfer() {
         </div>
       </section>
 
-      <section aria-label="Riwayat transfer" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+      <section aria-label="Riwayat Transfer" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
         <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <StSelect label="Cabang" value={cab} onChange={setCab} className="sm:w-72">
-            <option value="">Semua cabang</option>
+            <option value="">Semua Cabang</option>
             {cabang.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nama}
@@ -125,7 +125,7 @@ export function LaporanTransfer() {
                     <td className={cx(stDataTd, "min-w-[200px]")}>
                       <span className="inline-flex flex-wrap items-center gap-1.5 text-heading">
                         {nama(t.dari)}
-                        <ArrowRight className="size-3.5 text-muted" aria-label="ke" />
+                        <ArrowRight className="size-3.5 text-muted" aria-label="Ke" />
                         {nama(t.ke)}
                       </span>
                     </td>

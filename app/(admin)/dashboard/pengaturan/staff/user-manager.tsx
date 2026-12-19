@@ -16,13 +16,13 @@ type Peran = Pick<AccessRole, "id" | "nama" | "dasar" | "jenis">;
 function PeranSelect({ id, value, onChange, peran, disabled }: { id: string; value: string; onChange: (v: string) => void; peran: Peran[]; disabled?: boolean }) {
   return (
     <Select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
-      <option value="owner">Owner (semua akses)</option>
+      <option value="owner">Owner (Semua Akses)</option>
       {peran.map((x) => (
         <option key={x.id} value={`p:${x.id}`}>
           {x.nama} ({JENIS[x.jenis].toLowerCase()})
         </option>
       ))}
-      {value === "" ? <option value="">Belum ada peran</option> : null}
+      {value === "" ? <option value="">Belum Ada Peran</option> : null}
     </Select>
   );
 }
@@ -70,7 +70,7 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
     <Shell>
       <PageHead title="Data Staff" crumbs={["Pengaturan", "Manajemen User"]} desc="Owner mengelola akun staff. Setiap staff memakai satu peran dari Peran & Hak Akses.">
         <Button variant="primary" onClick={() => setCreate(true)} disabled={!hasServiceKey}>
-          Tambah user
+          Tambah User
         </Button>
       </PageHead>
       {!hasServiceKey ? (
@@ -80,7 +80,7 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
         </div>
       ) : null}
 
-      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum ada user">
+      <DataState loading={loading} error={error} empty={!rows.length} onRetry={load} emptyTitle="Belum Ada User">
         <Table>
           <thead>
             <tr>
@@ -117,7 +117,7 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
                         <span className="ml-1.5 text-xs text-muted">{JENIS[pr.jenis].toLowerCase()}</span>
                       </>
                     ) : (
-                      <Tag tone="warn">Belum ada peran</Tag>
+                      <Tag tone="warn">Belum Ada Peran</Tag>
                     );
                   })()}
                 </td>
@@ -128,12 +128,12 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
                     <IconButton label={`Ubah ${p.nama}`} onClick={() => setEdit(p)}>
                       <Pencil className="size-[18px]" aria-hidden="true" />
                     </IconButton>
-                    <IconButton label={`Reset password ${p.nama}`} onClick={() => setReset(p)} disabled={!hasServiceKey}>
+                    <IconButton label={`Reset Password ${p.nama}`} onClick={() => setReset(p)} disabled={!hasServiceKey}>
                       <KeyRound className="size-[18px]" aria-hidden="true" />
                     </IconButton>
                     {punyaPin && p.aktif ? (
                       <IconButton
-                        label={`${punyaPin.has(p.id) ? "Ubah" : "Atur"} PIN penjual ${p.nama}`}
+                        label={`${punyaPin.has(p.id) ? "Ubah" : "Atur"} PIN Penjual ${p.nama}`}
                         onClick={() => setPinFor(p)}
                         className={punyaPin.has(p.id) ? undefined : "text-muted"}
                       >
@@ -241,14 +241,14 @@ function EditDialog({
   }
 
   return (
-    <Dialog open={!!p} onClose={onClose} title="Ubah user" size="sm">
+    <Dialog open={!!p} onClose={onClose} title="Ubah User" size="sm">
       {p ? (
         <form onSubmit={save} className="flex flex-col gap-4">
           <Field label="Nama" htmlFor="u-nama">
             <Input id="u-nama" value={nama} onChange={(e) => setNama(e.target.value)} />
           </Field>
           <Field
-            label="Email login"
+            label="Email Login"
             htmlFor="u-email"
             hint={self ? "Ganti email akun sendiri di Pengaturan, Profil." : hasServiceKey ? "User langsung masuk dengan email baru. Password tidak berubah." : "Butuh SUPABASE_SERVICE_ROLE_KEY untuk mengganti email."}
           >
@@ -259,7 +259,7 @@ function EditDialog({
           </Field>
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input type="checkbox" className="size-5 accent-ink" checked={aktif} disabled={self} onChange={(e) => setAktif(e.target.checked)} />
-            Akun aktif (bisa login)
+            Akun Aktif (Bisa Login)
           </label>
           {err ? <p role="alert" className="text-sm text-bad">{err}</p> : null}
           <div className="flex justify-end gap-2">
@@ -290,12 +290,12 @@ function DeleteDialog({ p, onClose, onDone }: { p: Profile | null; onClose: () =
     <Dialog
       open={!!p}
       onClose={onClose}
-      title="Hapus akun"
+      title="Hapus Akun"
       size="sm"
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Batal</Button>
-          <Button variant="danger" onClick={hapus} loading={busy}>Hapus akun</Button>
+          <Button variant="danger" onClick={hapus} loading={busy}>Hapus Akun</Button>
         </>
       }
     >
@@ -336,7 +336,7 @@ function CreateDialog({ open, peran, onClose, onSaved }: { open: boolean; peran:
   }
 
   return (
-    <Dialog open={open} onClose={onClose} title="Tambah user" size="sm">
+    <Dialog open={open} onClose={onClose} title="Tambah User" size="sm">
       <form onSubmit={save} className="flex flex-col gap-4">
         <Field label="Nama" htmlFor="n-nama">
           <Input id="n-nama" value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} />
@@ -344,7 +344,7 @@ function CreateDialog({ open, peran, onClose, onSaved }: { open: boolean; peran:
         <Field label="Email" htmlFor="n-email">
           <Input id="n-email" type="email" autoComplete="off" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         </Field>
-        <Field label="Password awal" htmlFor="n-pw" hint="Minimal 8 karakter.">
+        <Field label="Password Awal" htmlFor="n-pw" hint="Minimal 8 karakter.">
           <Input id="n-pw" type="password" autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
         </Field>
         <Field label="Peran" htmlFor="n-role" hint="Peran diatur di Pengaturan, Peran & Hak Akses.">
@@ -353,7 +353,7 @@ function CreateDialog({ open, peran, onClose, onSaved }: { open: boolean; peran:
         {err ? <p role="alert" className="text-sm text-bad">{err}</p> : null}
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>Batal</Button>
-          <Button type="submit" variant="primary" loading={busy}>Buat akun</Button>
+          <Button type="submit" variant="primary" loading={busy}>Buat Akun</Button>
         </div>
       </form>
     </Dialog>
@@ -379,15 +379,15 @@ function ResetDialog({ p, onClose }: { p: Profile | null; onClose: () => void })
     onClose();
   }
   return (
-    <Dialog open={!!p} onClose={onClose} title={`Reset password ${p?.nama ?? ""}`} size="sm">
+    <Dialog open={!!p} onClose={onClose} title={`Reset Password ${p?.nama ?? ""}`} size="sm">
       <form onSubmit={save} className="flex flex-col gap-4">
-        <Field label="Password baru" htmlFor="r-pw" hint="Minimal 8 karakter.">
+        <Field label="Password Baru" htmlFor="r-pw" hint="Minimal 8 karakter.">
           <Input id="r-pw" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
         </Field>
         {err ? <p role="alert" className="text-sm text-bad">{err}</p> : null}
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>Batal</Button>
-          <Button type="submit" variant="primary" loading={busy}>Simpan password</Button>
+          <Button type="submit" variant="primary" loading={busy}>Simpan Password</Button>
         </div>
       </form>
     </Dialog>
@@ -416,12 +416,12 @@ function PinPenjualDialog({ p, onClose, onSaved }: { p: Profile | null; onClose:
     onClose();
   }
   return (
-    <Dialog open={!!p} onClose={onClose} title={`PIN penjual ${p?.nama ?? ""}`} size="sm">
+    <Dialog open={!!p} onClose={onClose} title={`PIN Penjual ${p?.nama ?? ""}`} size="sm">
       <form onSubmit={save} className="flex flex-col gap-4">
         <p className="text-sm text-muted">
           Dipakai saat {p?.nama ?? "staf ini"} memilih namanya sebagai penjual di layar kasir, supaya penjualan tidak bisa dicatat atas nama orang lain. Berikan PIN ini hanya kepada yang bersangkutan.
         </p>
-        <Field label="PIN baru (4 angka)" htmlFor="pin-jual">
+        <Field label="PIN Baru (4 Angka)" htmlFor="pin-jual">
           <Input
             id="pin-jual"
             type="password"

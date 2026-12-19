@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Printer, Link2, MessageCircle, FileText } from "lucide-react";
+import { Printer, Link2, MessageCircle, FileText, Undo2 } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { rp, fmtDate, fmtDateTime, fmtDateTimeSec, waDisplay } from "@/lib/format";
@@ -11,6 +11,7 @@ import { SUMBER_RESEP, type Prescription } from "@/lib/types";
 import { printReceipt, receiptUrl, waShareUrl } from "@/lib/print";
 import { Button, Dialog, Field, Textarea, DataState, PayStatusTag, Tag, toast } from "@/components/ui";
 import { useCan } from "@/components/access";
+import { ReturDialog } from "@/components/trx/retur-dialog";
 
 type Detail = {
   id: string;
@@ -61,6 +62,7 @@ export function TransactionDetail({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [returOpen, setReturOpen] = useState(false);
   const [alasan, setAlasan] = useState("");
   const [busy, setBusy] = useState(false);
   /** Resep pelanggan saat transaksi: dari pesanan lab, atau resep terakhir sebelum tanggal transaksi */
@@ -130,8 +132,9 @@ export function TransactionDetail({
   const items = d?.transaction_items ?? [];
   return (
     <>
-      <Dialog open={!cancelOpen} onClose={onClose} title={d ? d.no_nota : "Detail transaksi"} side>
-        <DataState loading={loading} error={error} empty={!d && !loading} onRetry={load} emptyTitle="Transaksi tidak ditemukan">
+      {/* Tetap terbuka saat popup batal muncul: menutupnya memicu onClose induk dan ikut melepas popup */}
+      <Dialog open onClose={onClose} title={d ? d.no_nota : "Detail Transaksi"} side>
+        <DataState loading={loading} error={error} empty={!d && !loading} onRetry={load} emptyTitle="Transaksi Tidak Ditemukan">
           {d ? (
             <div className="flex flex-col gap-4 text-sm">
               <div className="flex flex-wrap items-center gap-2">
@@ -144,7 +147,7 @@ export function TransactionDetail({
                 <dd>{d.kasir?.nama ?? "-"}</dd>
                 {d.penjual ? (
                   <>
-                    <dt className="text-muted">Dilayani oleh</dt>
+                    <dt className="text-muted">Dilayani Oleh</dt>
                     <dd>{d.penjual.nama}</dd>
                   </>
                 ) : null}
@@ -185,9 +188,9 @@ export function TransactionDetail({
               <dl className="grid grid-cols-[1fr_auto] gap-y-1">
                 <dt className="text-muted">Subtotal</dt>
                 <dd className="num text-right">{rp(Number(d.subtotal) + Number(d.diskon_item))}</dd>
-                <dt className="text-muted">Diskon item</dt>
+                <dt className="text-muted">Diskon Item</dt>
                 <dd className="num text-right">-{rp(d.diskon_item)}</dd>
-                <dt className="text-muted">Diskon transaksi</dt>
+                <dt className="text-muted">Diskon Transaksi</dt>
                 <dd className="num text-right">-{rp(d.diskon_transaksi)}</dd>
                 {Number(d.diskon_voucher) ? (
                   <>
@@ -260,7 +263,7 @@ export function TransactionDetail({
               <div className="flex flex-wrap gap-2 border-t border-line pt-4">
                 <Button onClick={() => printReceipt(d.struk_token)}>
                   <Printer className="size-4" aria-hidden="true" />
-                  Cetak ulang struk
+                  Cetak Ulang Struk
                 </Button>
                 <Button
                   onClick={async () => {
@@ -293,9 +296,15 @@ export function TransactionDetail({
                   <FileText className="size-4" aria-hidden="true" />
                   Invoice
                 </a>
+                {d.status === "selesai" && d.status_bayar === "lunas" ? (
+                  <Button onClick={() => setReturOpen(true)} className="sm:ml-auto">
+                    <Undo2 className="size-4" aria-hidden="true" />
+                    Retur
+                  </Button>
+                ) : null}
                 {canCancel && d.status === "selesai" ? (
-                  <Button variant="danger" onClick={() => setCancelOpen(true)} className="sm:ml-auto">
-                    Batalkan transaksi
+                  <Button variant="danger" onClick={() => setCancelOpen(true)}>
+                    Batalkan Transaksi
                   </Button>
                 ) : null}
               </div>
@@ -313,7 +322,7 @@ export function TransactionDetail({
           <>
             <Button onClick={() => setCancelOpen(false)}>Kembali</Button>
             <Button variant="danger" onClick={cancel} loading={busy}>
-              Batalkan transaksi
+              Batalkan Transaksi
             </Button>
           </>
         }
@@ -321,10 +330,29 @@ export function TransactionDetail({
         <p className="mb-3 rounded-[var(--radius-ui)] bg-warn-bg px-3 py-2 text-sm text-warn">
           Stok dikembalikan dan transaksi tidak dihitung di laporan. Pembatalan tercatat atas nama Anda dan tidak bisa diurungkan.
         </p>
-        <Field label="Alasan pembatalan" htmlFor="cancel-reason" error={cancelErr}>
+        <Field label="Alasan Pembatalan" htmlFor="cancel-reason" error={cancelErr}>
           <Textarea id="cancel-reason" value={alasan} onChange={(e) => setAlasan(e.target.value)} placeholder="Contoh: salah input varian" autoFocus />
         </Field>
       </Dialog>
+      {d ? (
+        <ReturDialog
+          open={returOpen}
+          onClose={() => setReturOpen(false)}
+          onDone={() => {
+            setReturOpen(false);
+            void load();
+            onChanged?.();
+          }}
+          needPin={!canBatal}
+          trx={{
+            id: d.id,
+            no_nota: d.no_nota,
+            pajak: Number(d.pajak),
+            items: d.transaction_items,
+            metodeBayar: d.payments.filter((p) => p.jenis !== "refund").map((p) => p.metode),
+          }}
+        />
+      ) : null}
     </>
   );
 }

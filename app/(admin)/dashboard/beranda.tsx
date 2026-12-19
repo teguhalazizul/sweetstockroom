@@ -135,7 +135,7 @@ export function Beranda() {
             href="/dashboard/produk?filter=harga_beli"
             className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--radius-st)] px-3 text-xs font-semibold text-heading underline underline-offset-2 hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose sm:border sm:border-hairline sm:bg-white sm:px-4 sm:no-underline sm:hover:bg-canvas"
           >
-            Lengkapi<span className="hidden sm:inline">&nbsp;sekarang</span>
+            Lengkapi<span className="hidden sm:inline">&nbsp;Sekarang</span>
           </Link>
         </div>
       ) : null}
@@ -143,7 +143,7 @@ export function Beranda() {
       {error ? (
         <StError message={error} onRetry={load} />
       ) : loading && !summary ? (
-        <StSkeleton rows={4} label="Memuat ringkasan" />
+        <StSkeleton rows={4} label="Memuat Ringkasan" />
       ) : summary ? (
         <>
           {/* Ringkasan periode: penjualan bersih jadi angka utama */}
@@ -159,7 +159,7 @@ export function Beranda() {
               )}
             </Kpi>
             <Kpi label="Transaksi" value={num(summary.transaksi)}>
-              {summary.transaksi ? `rata-rata ${rp(Math.round(bersih / Number(summary.transaksi)))}` : "Belum ada transaksi"}
+              {summary.transaksi ? `rata-rata ${rp(Math.round(bersih / Number(summary.transaksi)))}` : "Belum Ada Transaksi"}
             </Kpi>
             <Kpi label="Item Terjual" value={num(summary.item)}>
               unit dari {num(produkTerjual)} jenis produk
@@ -178,7 +178,7 @@ export function Beranda() {
               {daily.every((x) => x.nilai === 0) ? (
                 <StEmpty>Belum ada penjualan di rentang ini.</StEmpty>
               ) : (
-                <DailyBarChart data={daily} theme="stitch" label="Grafik penjualan bersih per hari" />
+                <DailyBarChart data={daily} theme="stitch" label="Grafik Penjualan Bersih Per Hari" />
               )}
             </StPanel>
 
@@ -207,7 +207,7 @@ export function Beranda() {
               title="Stok Menipis & Habis"
               aside={
                 <Link href="/dashboard/stok?filter=menipis" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
-                  Lihat semua
+                  Lihat Semua
                 </Link>
               }
               className="lg:col-span-2"
@@ -236,7 +236,7 @@ export function Beranda() {
               title="Transaksi Terbaru"
               aside={
                 <Link href="/dashboard/laporan?tab=transaksi" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
-                  Semua transaksi
+                  Semua Transaksi
                 </Link>
               }
               className="lg:col-span-3"

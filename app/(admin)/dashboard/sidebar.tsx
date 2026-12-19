@@ -16,7 +16,7 @@ function Brand() {
     <Link
       href="/dashboard"
       className="flex items-center gap-3 rounded-[var(--radius-st)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
-      aria-label="Sweet Stockroom, beranda"
+      aria-label="Sweet Stockroom, Beranda"
     >
       <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-st)] bg-brand text-white">
         <Glasses className="size-5" aria-hidden="true" />
@@ -186,7 +186,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
   // Menu aktif digulir agar terlihat bila daftar menu panjang (mis. submenu Laporan)
   useEffect(() => {
     const id = requestAnimationFrame(() =>
-      document.querySelectorAll('nav[aria-label="Menu dashboard"] a[aria-current="page"]').forEach((el) => el.scrollIntoView({ block: "nearest" })),
+      document.querySelectorAll('nav[aria-label="Menu Dashboard"] a[aria-current="page"]').forEach((el) => el.scrollIntoView({ block: "nearest" })),
     );
     return () => cancelAnimationFrame(id);
   }, [active.href, drawer]);
@@ -203,7 +203,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
   }
 
   const nav = (
-    <nav aria-label="Menu dashboard" className="flex-1 overflow-y-auto overscroll-contain px-3 py-2">
+    <nav aria-label="Menu Dashboard" className="flex-1 overflow-y-auto overscroll-contain px-3 py-2">
       <ul className="flex flex-col gap-1">
         <NavItems
           items={menu}
@@ -261,7 +261,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
         <button
           type="button"
           onClick={() => setDrawer(true)}
-          aria-label="Buka menu"
+          aria-label="Buka Menu"
           aria-expanded={drawer}
           className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
         >
@@ -270,15 +270,15 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
         <Brand />
       </div>
       {drawer ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu dashboard">
-          <button type="button" aria-label="Tutup menu" className="absolute inset-0 bg-brand/45" onClick={() => setDrawer(false)} />
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu Dashboard">
+          <button type="button" aria-label="Tutup Menu" className="absolute inset-0 bg-brand/45" onClick={() => setDrawer(false)} />
           <div className="absolute inset-y-0 left-0 flex h-dvh w-80 max-w-[88vw] flex-col bg-white shadow-[8px_0_32px_rgb(0_0_0/0.2)]">
             <div className="flex h-16 shrink-0 items-center justify-between pl-5 pr-2">
               <Brand />
               <button
                 type="button"
                 onClick={() => setDrawer(false)}
-                aria-label="Tutup menu"
+                aria-label="Tutup Menu"
                 autoFocus
                 className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
               >

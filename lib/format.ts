@@ -88,12 +88,12 @@ export function wibRange(fromYmd: string, toYmdInclusive: string) {
 export type PeriodKey = "hari_ini" | "kemarin" | "7_hari" | "30_hari" | "bulan_ini" | "custom";
 
 export const PERIOD_LABEL: Record<PeriodKey, string> = {
-  hari_ini: "Hari ini",
+  hari_ini: "Hari Ini",
   kemarin: "Kemarin",
-  "7_hari": "7 hari",
-  "30_hari": "30 hari",
-  bulan_ini: "Bulan ini",
-  custom: "Pilih tanggal",
+  "7_hari": "7 Hari",
+  "30_hari": "30 Hari",
+  bulan_ini: "Bulan Ini",
+  custom: "Pilih Tanggal",
 };
 
 export function periodDates(key: PeriodKey, custom?: { from: string; to: string }) {

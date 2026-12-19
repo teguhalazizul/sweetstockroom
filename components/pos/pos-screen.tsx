@@ -171,13 +171,13 @@ export function PosScreen({ role }: { role: Role }) {
 
   return (
     <main className="flex min-h-0 flex-1">
-      <h1 className="sr-only">Layar kasir</h1>
+      <h1 className="sr-only">Layar Kasir</h1>
       <section aria-label="Produk" className="flex min-w-0 flex-1 flex-col gap-3 p-3 pb-24 sm:p-4 lg:w-3/5 lg:flex-none lg:pb-4">
         <SearchBar ref={searchRef} value={query} onChange={setQuery} onEnter={onEnter} />
         {!query ? <CategoryTabs value={tab} onChange={setTab} categories={categories} hasFavorites={catalog.some((p) => p.favorit)} /> : null}
         <div className="min-h-0 flex-1">
           {loading && !catalog.length ? (
-            <LoadingRows rows={6} label="Memuat produk" />
+            <LoadingRows rows={6} label="Memuat Produk" />
           ) : error ? (
             <ErrorState message={error} onRetry={load} />
           ) : (
@@ -200,7 +200,7 @@ export function PosScreen({ role }: { role: Role }) {
             className="-mt-1 mb-2 flex min-h-11 w-full items-center gap-2 text-left text-sm"
           >
             <span className="text-muted">Penjual:</span>
-            <span className={cx("min-w-0 flex-1 truncate font-semibold", penjual ? "text-ink" : "text-warn")}>{penjual?.nama ?? "Belum dipilih"}</span>
+            <span className={cx("min-w-0 flex-1 truncate font-semibold", penjual ? "text-ink" : "text-warn")}>{penjual?.nama ?? "Belum Dipilih"}</span>
             <span className="shrink-0 text-xs font-medium underline underline-offset-2">{penjual ? "Ganti" : "Pilih"}</span>
           </button>
         ) : null}
@@ -209,7 +209,7 @@ export function PosScreen({ role }: { role: Role }) {
             type="button"
             onClick={() => setCartOpen(true)}
             className="flex min-h-12 flex-1 items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong px-3 text-left"
-            aria-label={`Buka keranjang, ${totals.items} item, total ${rp(totals.total)}`}
+            aria-label={`Buka Keranjang, ${totals.items} Item, Total ${rp(totals.total)}`}
           >
             <ShoppingCart className="size-5" aria-hidden="true" />
             <span className="text-sm">{totals.items} item</span>
@@ -222,7 +222,7 @@ export function PosScreen({ role }: { role: Role }) {
       </div>
       {cartOpen ? (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Keranjang">
-          <button type="button" aria-label="Tutup keranjang" className="absolute inset-0 bg-ink/45" onClick={() => setCartOpen(false)} />
+          <button type="button" aria-label="Tutup Keranjang" className="absolute inset-0 bg-ink/45" onClick={() => setCartOpen(false)} />
           <div
             className={cx(
               "absolute flex flex-col bg-panel shadow-[0_-8px_32px_rgb(0_0_0/0.2)]",
@@ -238,7 +238,7 @@ export function PosScreen({ role }: { role: Role }) {
                 type="button"
                 autoFocus
                 onClick={() => setCartOpen(false)}
-                aria-label="Tutup keranjang"
+                aria-label="Tutup Keranjang"
                 className="inline-flex size-11 items-center justify-center rounded hover:bg-line/60"
               >
                 <X className="size-5" aria-hidden="true" />

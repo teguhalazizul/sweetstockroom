@@ -12,7 +12,7 @@ export function TestReceipt({ printerId }: { printerId: string | null }) {
 
   return (
     <PrintSheet fallbackLebar={80} printerId={printerId}>
-      <article aria-label="Struk tes printer" className="mx-auto bg-white text-[12px] leading-snug text-black">
+      <article aria-label="Struk Tes Printer" className="mx-auto bg-white text-[12px] leading-snug text-black">
         <header className="text-center">
           <p className="text-sm font-semibold lowercase tracking-wide">sweet stockroom</p>
           <p className="font-bold">TES PRINTER</p>
@@ -20,7 +20,7 @@ export function TestReceipt({ printerId }: { printerId: string | null }) {
         <hr className="my-2 border-dashed border-black" />
         <dl className="grid grid-cols-[auto_1fr] gap-x-2">
           <dt>Printer</dt>
-          <dd className="text-right">{p?.nama ?? "Belum dipilih"}</dd>
+          <dd className="text-right">{p?.nama ?? "Belum Dipilih"}</dd>
           <dt>Model</dt>
           <dd className="text-right">{p?.model ?? "-"}</dd>
           <dt>Koneksi</dt>

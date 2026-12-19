@@ -32,17 +32,17 @@ export function BarangCabang({ initialCabang }: { initialCabang: string }) {
 
   return (
     <Shell>
-      <PageHead title="Barang per Cabang" crumbs={["Cabang"]}>
+      <PageHead title="Barang Per Cabang" crumbs={["Cabang"]}>
         <Link href="/dashboard/cabang/transfer" className={stBtnPrimary}>
           <ArrowLeftRight className="size-4" aria-hidden="true" />
           Transfer Barang
         </Link>
       </PageHead>
 
-      <section aria-label="Stok per cabang" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
+      <section aria-label="Stok Per Cabang" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
         <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <StSelect label="Tampilkan cabang" value={fil} onChange={setFilter} className="sm:w-72">
-            <option value="">Semua barang</option>
+          <StSelect label="Tampilkan Cabang" value={fil} onChange={setFilter} className="sm:w-72">
+            <option value="">Semua Barang</option>
             {aktif.map((c) => (
               <option key={c.id} value={c.id}>
                 Ada stok di {c.nama}
@@ -60,7 +60,7 @@ export function BarangCabang({ initialCabang }: { initialCabang: string }) {
           error={error}
           empty={!list.length}
           onRetry={reload}
-          emptyTitle={barang.length ? "Tidak ada barang yang cocok" : "Belum ada barang yang stoknya dilacak"}
+          emptyTitle={barang.length ? "Tidak Ada Barang Yang Cocok" : "Belum ada barang yang stoknya dilacak"}
           emptyText={barang.length ? "Ubah pencarian atau pilihan cabang." : undefined}
         >
           <div className="min-w-0 overflow-x-auto border-t border-line">
