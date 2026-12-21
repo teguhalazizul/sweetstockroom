@@ -5,9 +5,9 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
-| 21 Des 2026 | (belum di-commit) | teguhalazizul | Request Pembelian: ajukan barang, cek saat barang datang (qty/harga bisa diubah, barang tambahan), jadi Pembelian | 20261221000003 (sudah dijalankan) |
-| 21 Des 2026 | (belum di-commit) | teguhalazizul | Retur barang & alamat pelanggan (backend), QR code ke invoice di struk & detail transaksi, catatan di sebelah nama barang, persen diskon di struk, keterangan pembulatan terdekat, filter Lokasi di Data Transaksi | 20261221000002 (sudah dijalankan) |
-| 21 Des 2026 | (belum di-commit) | teguhalazizul | Beranda: Daftar Transaksi & urutan baru, filter periode Pelanggan, urutkan kolom Laporan tanpa kata Per, poin kedaluwarsa & pengingat WA, label peran | 20261221000001 (sudah dijalankan) |
+| 21 Des 2026 | `d7176bf` | teguhalazizul | Request Pembelian: ajukan barang, cek saat barang datang (qty/harga bisa diubah, barang tambahan), jadi Pembelian | 20261221000003 (sudah dijalankan) |
+| 21 Des 2026 | `d7176bf` | teguhalazizul | Retur barang & alamat pelanggan (backend), QR code ke invoice di struk & detail transaksi, catatan di sebelah nama barang, persen diskon di struk, keterangan pembulatan terdekat, filter Lokasi di Data Transaksi | 20261221000002 (sudah dijalankan) |
+| 21 Des 2026 | `d7176bf` | teguhalazizul | Beranda: Daftar Transaksi & urutan baru, filter periode Pelanggan, urutkan kolom Laporan tanpa kata Per, poin kedaluwarsa & pengingat WA, label peran | 20261221000001 (sudah dijalankan) |
 | 19 Des 2026 | `c81c11f` | teguh23ti | Label huruf besar tiap kata, popup batal transaksi, pilihan retur (tampilan) | - |
 | 18 Des 2026 | `c0f940c` | teguh23ti | Kasir: hapus Ganti akun, Pilih Pelanggan lebih ringkas | - |
 | 18 Des 2026 | `54235b1` | teguhalazizul | Revisi owner: pembulatan, struk & invoice, barcode, detail member, input stok, label & nama file | 20261218000001 (sudah dijalankan) |
@@ -41,7 +41,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 ## 21 Desember 2026
 
-### Request Pembelian
+### `d7176bf` Request Pembelian
 *teguhalazizul* · Migrasi `20261221000003_request_pembelian.sql` (sudah dijalankan)
 - Menu Pembelian sekarang berisi Daftar Pembelian dan Request Pembelian.
 - Buat Request: pilih barang, qty, dan perkiraan harga beli; supplier boleh menyusul. Stok belum berubah. Request yang masih menunggu barang bisa diubah atau dibatalkan (dengan alasan). Nomor `RQ-YYMMDD-NNN`.
@@ -49,7 +49,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 - Riwayat request menampilkan perbandingan request dan yang diterima: Sesuai, Kurang N, Lebih N, Tidak Datang, Tambahan.
 - Peran yang sudah boleh membuka Pembelian otomatis boleh membuka Request Pembelian.
 
-### Retur, alamat pelanggan, QR struk, persen diskon
+### `d7176bf` Retur, alamat pelanggan, QR struk, persen diskon
 *teguhalazizul* · Migrasi `20261221000002_retur_alamat.sql` (sudah dijalankan)
 - Retur sekarang tersimpan (RPC `create_return`): retur sebagian per barang, barang baik kembali ke stok (toko utama atau cabang asal), barang rusak tidak masuk stok. Uang kembali tercatat sebagai pembayaran Retur (minus) sehingga kas shift dan laporan metode pembayaran ikut berkurang. Poin dari transaksi ditarik sebanding. Kasir tanpa izin batal wajib PIN Owner/Admin. Nomor retur `RT-YYYYMMDD-NNNN-n`.
 - Detail transaksi menampilkan riwayat retur dan jumlah unit yang sudah diretur; tombol Retur hanya untuk sisa barang. Transaksi yang sudah punya retur tidak bisa dibatalkan.
@@ -59,7 +59,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 - Data Transaksi: filter dan kolom Lokasi (Toko Utama atau cabang/bazar tempat transaksi terjadi), ikut di export Excel.
 - Pengaturan Pembulatan: pilihan Terdekat diberi keterangan (Rp21.520 jadi Rp21.500, Rp21.490 jadi Rp21.500 dengan kelipatan Rp100).
 
-### Revisi owner Dashboard: Beranda, Pelanggan, Laporan, poin kedaluwarsa
+### `d7176bf` Revisi owner Dashboard: Beranda, Pelanggan, Laporan, poin kedaluwarsa
 *teguhalazizul* · Migrasi `20261221000001_poin_kedaluwarsa.sql` (sudah dijalankan)
 - Beranda: Transaksi Terbaru menjadi Daftar Transaksi (tanggal sampai detik, no. transaksi, pelanggan, staff, status, total) mengikuti periode. Urutan: ringkasan, Daftar Transaksi, Laporan Penjualan Staff, produk terlaris & stok menipis, laporan barang & stok, Penjualan Harian 7 Hari paling bawah.
 - Laporan Penjualan Staff di Beranda dihitung dari staff yang dipilih sebagai penjual di kasir.
