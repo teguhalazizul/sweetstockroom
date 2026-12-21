@@ -8,6 +8,8 @@ import { RxTable } from "@/components/rx-table";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { fmtDate, fmtDateTimeSec, rp, todayWIB, waDisplay } from "@/lib/format";
+import { waPengingatUrl, type TokoPoin } from "@/lib/poin";
+import { MessageCircle } from "lucide-react";
 import { SUMBER_RESEP, type Prescription } from "@/lib/types";
 
 type Pelanggan = { id: string; nama: string; whatsapp: string | null };
@@ -22,6 +24,8 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
   const [rx, setRx] = useState<Prescription[] | null>(null);
   const [catatan, setCatatan] = useState<string | null>(null);
   const [poin, setPoin] = useState<number | null>(null);
+  const [hangus, setHangus] = useState<string | null>(null);
+  const [toko, setToko] = useState<TokoPoin | null>(null);
   const [trx, setTrx] = useState<Trx[] | null>(null);
   const [tab, setTab] = useState<"riwayat" | "resep">("riwayat");
   const [open, setOpen] = useState<string | null>(null);
@@ -41,7 +45,9 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
       sb.from("prescriptions").select("*").eq("customer_id", id).order("tanggal", { ascending: false }),
       sb.from("customers").select("catatan,poin").eq("id", id).maybeSingle(),
       sb.from("transactions").select("id,no_nota,created_at,total,status").eq("customer_id", id).order("created_at", { ascending: false }).limit(100),
-    ]).then(([r, c, t]) => {
+      sb.rpc("poin_kedaluwarsa", { p_customer: id }),
+      sb.from("store_settings").select("nama_toko,poin_nilai,poin_masa_berlaku").eq("id", 1).maybeSingle(),
+    ]).then(([r, c, t, k, s]) => {
       if (off) return;
       if (r.error) return setErr(errMsg(r.error));
       if (t.error) return setErr(errMsg(t.error));
@@ -49,6 +55,9 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
       setTrx((t.data ?? []) as Trx[]);
       setCatatan((c.data?.catatan as string | null) ?? null);
       setPoin(c.data ? Number(c.data.poin ?? 0) : null);
+      // tanggal hangus poin; kosong bila masa berlaku tidak diatur atau fitur belum dipasang
+      setHangus(((k.data ?? []) as { kedaluwarsa: string | null }[])[0]?.kedaluwarsa ?? null);
+      setToko((s.data as TokoPoin | null) ?? null);
     });
     return () => {
       off = true;
@@ -82,6 +91,22 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
           </div>
         ))}
       </dl>
+      {poin && poin > 0 && (hangus || customer?.whatsapp) ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-ui)] border border-line bg-cream px-3 py-2 text-sm">
+          <span>{hangus ? <>Poin hangus <strong className="font-semibold">{fmtDate(hangus)}</strong></> : "Poin tidak hangus"}</span>
+          {customer?.whatsapp && toko ? (
+            <a
+              href={waPengingatUrl({ nama: customer.nama, whatsapp: customer.whatsapp, poin, kedaluwarsa: hangus }, toko)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-rose hover:underline"
+            >
+              <MessageCircle className="size-4" aria-hidden="true" />
+              Kirim Pengingat
+            </a>
+          ) : null}
+        </div>
+      ) : null}
       {customer?.whatsapp || catatan ? (
         <div className="mb-4 text-sm text-muted">
           {customer?.whatsapp ? <p className="num">{waDisplay(customer.whatsapp)}</p> : null}

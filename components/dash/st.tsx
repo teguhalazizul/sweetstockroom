@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Info } from "lucide-react";
-import { PERIOD_LABEL, type PeriodKey } from "@/lib/format";
+import { PERIOD_KEYS, PERIOD_LABEL, type PeriodKey } from "@/lib/format";
 import { cx } from "@/components/ui";
 import type { usePeriod } from "./page-head";
 
@@ -64,7 +64,7 @@ export function StPayStatus({ trxStatus }: { status?: string; trxStatus?: string
 }
 
 /** Pilihan periode berbentuk chip (Stitch), dengan input tanggal untuk "Pilih tanggal". */
-export function StPeriodChips({ p }: { p: ReturnType<typeof usePeriod> }) {
+export function StPeriodChips({ p, keys = PERIOD_KEYS }: { p: ReturnType<typeof usePeriod>; keys?: PeriodKey[] }) {
   return (
     <div className="flex flex-col items-stretch gap-2 sm:items-end">
       {/* HP: satu dropdown ringkas (referensi Stitch mobile 375px) */}
@@ -76,7 +76,7 @@ export function StPeriodChips({ p }: { p: ReturnType<typeof usePeriod> }) {
           onChange={(e) => p.setKey(e.target.value as PeriodKey)}
           className="min-h-11 w-full appearance-none rounded-[var(--radius-st)] border border-hairline bg-white pl-9 pr-9 text-sm font-medium text-heading focus:border-brand focus:outline-none focus:ring-2 focus:ring-rose/30"
         >
-          {(Object.keys(PERIOD_LABEL) as PeriodKey[]).map((k) => (
+          {keys.map((k) => (
             <option key={k} value={k}>
               {PERIOD_LABEL[k]}
             </option>
@@ -85,7 +85,7 @@ export function StPeriodChips({ p }: { p: ReturnType<typeof usePeriod> }) {
         <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden="true" />
       </label>
       <div role="radiogroup" aria-label="Periode" className="hidden flex-wrap gap-1.5 sm:flex">
-        {(Object.keys(PERIOD_LABEL) as PeriodKey[]).map((k) => {
+        {keys.map((k) => {
           const on = p.key === k;
           return (
             <button

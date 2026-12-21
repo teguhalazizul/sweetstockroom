@@ -26,6 +26,11 @@ export function receiptUrl(token: string) {
   return `${window.location.origin}/struk/${token}`;
 }
 
+/** Link invoice A4: tujuan QR code di struk dan detail transaksi */
+export function invoiceUrl(token: string) {
+  return `${window.location.origin}/struk/${token}/invoice`;
+}
+
 export function waShareUrl(token: string, noNota: string, whatsapp?: string | null) {
   const text = `Terima kasih telah berbelanja di Sweet Stockroom. Struk ${noNota}: ${receiptUrl(token)}`;
   return `https://wa.me/${whatsapp ?? ""}?text=${encodeURIComponent(text)}`;

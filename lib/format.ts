@@ -85,7 +85,10 @@ export function wibRange(fromYmd: string, toYmdInclusive: string) {
   };
 }
 
-export type PeriodKey = "hari_ini" | "kemarin" | "7_hari" | "30_hari" | "bulan_ini" | "custom";
+export type PeriodKey = "hari_ini" | "kemarin" | "7_hari" | "30_hari" | "bulan_ini" | "6_bulan" | "tahun_ini" | "semua" | "custom";
+
+/** Pilihan periode bawaan (laporan, Beranda) */
+export const PERIOD_KEYS: PeriodKey[] = ["hari_ini", "kemarin", "7_hari", "30_hari", "bulan_ini", "custom"];
 
 export const PERIOD_LABEL: Record<PeriodKey, string> = {
   hari_ini: "Hari Ini",
@@ -93,6 +96,9 @@ export const PERIOD_LABEL: Record<PeriodKey, string> = {
   "7_hari": "7 Hari",
   "30_hari": "30 Hari",
   bulan_ini: "Bulan Ini",
+  "6_bulan": "6 Bulan",
+  tahun_ini: "Tahun Ini",
+  semua: "Semua Waktu",
   custom: "Pilih Tanggal",
 };
 
@@ -111,6 +117,16 @@ export function periodDates(key: PeriodKey, custom?: { from: string; to: string 
       return { from: addDays(today, -29), to: today };
     case "bulan_ini":
       return { from: `${today.slice(0, 8)}01`, to: today };
+    case "6_bulan": {
+      // 6 bulan terakhir termasuk bulan ini
+      const [y, m] = today.split("-").map(Number);
+      const d = new Date(Date.UTC(y, m - 1 - 5, 1));
+      return { from: d.toISOString().slice(0, 10), to: today };
+    }
+    case "tahun_ini":
+      return { from: `${today.slice(0, 4)}-01-01`, to: today };
+    case "semua":
+      return { from: "2000-01-01", to: today };
     case "custom":
       return custom ?? { from: today, to: today };
   }

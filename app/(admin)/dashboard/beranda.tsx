@@ -5,13 +5,16 @@ import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
-import { rp, num, addDays, wibRange } from "@/lib/format";
+import { rp, num, addDays, wibRange, fmtDateTimeSec } from "@/lib/format";
 import { cx } from "@/components/ui";
 import { usePeriod } from "@/components/dash/page-head";
 import { DailyBarChart } from "@/components/dash/bar-chart";
 import { StEmpty, StError, StPanel, StPayStatus, StPeriodChips, StPill, StSkeleton, stTd, stTdR, stTh, stThR } from "@/components/dash/st";
 import { TransactionDetail } from "@/components/trx/transaction-detail";
-import { BerandaReports } from "./beranda-reports";
+import { BarangPanel, StaffPanel, StokPanel, useBerandaReports } from "./beranda-reports";
+
+/** Jumlah baris Daftar Transaksi di Beranda */
+const RECENT = 10;
 
 type Summary = {
   transaksi: number;
@@ -31,7 +34,10 @@ type Recent = {
   total: number;
   status: string;
   status_bayar: string;
+  nama_pelanggan: string | null;
   customers: { nama: string } | null;
+  kasir: { nama: string } | null;
+  penjual: { nama: string } | null;
 };
 
 const longDate = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -60,6 +66,7 @@ export function Beranda() {
   const [detail, setDetail] = useState<string | null>(null);
 
   const { from, to } = p.range;
+  const rep = useBerandaReports(from, to);
   const single = p.dates.from === p.dates.to;
   const chartFrom = single ? addDays(p.dates.to, -6) : p.dates.from;
   const len = daysBetween(p.dates.from, p.dates.to);
@@ -78,9 +85,13 @@ export function Beranda() {
       sb.rpc("low_stock", { p_limit: 6 }),
       sb
         .from("transactions")
-        .select("id,no_nota,created_at,total,status,status_bayar,customers(nama)")
+        .select(
+          "id,no_nota,created_at,total,status,status_bayar,nama_pelanggan,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama),penjual:profiles!transactions_penjual_id_fkey(nama)",
+        )
+        .gte("created_at", from)
+        .lt("created_at", to)
         .order("created_at", { ascending: false })
-        .limit(6),
+        .limit(RECENT),
     ]);
     setLoading(false);
     const err = s.error ?? ps.error ?? d.error ?? t.error ?? l.error ?? r.error;
@@ -169,20 +180,63 @@ export function Beranda() {
             </Kpi>
           </dl>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {/* Urutan: ringkasan, daftar transaksi, penjualan staff, produk & stok, laporan, grafik harian paling bawah */}
+          <div className="flex flex-col gap-4">
             <StPanel
-              title={single ? "Penjualan Harian (7 Hari Terakhir)" : "Penjualan Harian"}
-              aside="Dalam Rupiah"
-              className="lg:col-span-2"
+              title="Daftar Transaksi"
+              aside={
+                <Link href="/dashboard/laporan?tab=transaksi" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
+                  Semua Transaksi
+                </Link>
+              }
             >
-              {daily.every((x) => x.nilai === 0) ? (
-                <StEmpty>Belum ada penjualan di rentang ini.</StEmpty>
+              <p className="-mt-3 mb-4 text-xs text-subtle">{periodText(p.dates.from, p.dates.to)} · {recent.length >= RECENT ? `${RECENT} transaksi terbaru` : `${recent.length} transaksi`}</p>
+              {recent.length === 0 ? (
+                <StEmpty>Belum ada transaksi di periode ini.</StEmpty>
               ) : (
-                <DailyBarChart data={daily} theme="stitch" label="Grafik Penjualan Bersih Per Hari" />
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[720px] border-separate border-spacing-0 [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
+                    <thead>
+                      <tr>
+                        <th scope="col" className={stTh}>Tanggal</th>
+                        <th scope="col" className={stTh}>No. Transaksi</th>
+                        <th scope="col" className={stTh}>Pelanggan</th>
+                        <th scope="col" className={stTh}>Staff</th>
+                        <th scope="col" className={stTh}>Status</th>
+                        <th scope="col" className={stThR}>Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recent.map((r) => (
+                        <tr key={r.id}>
+                          <td className={`${stTd} num`}>{fmtDateTimeSec(r.created_at)}</td>
+                          <td className={stTd}>
+                            <button
+                              type="button"
+                              onClick={() => setDetail(r.id)}
+                              className="num rounded-[6px] font-medium text-heading underline decoration-hairline underline-offset-4 hover:decoration-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                            >
+                              {r.no_nota}
+                            </button>
+                          </td>
+                          <td className={stTd}>{r.customers?.nama ?? r.nama_pelanggan ?? "Umum"}</td>
+                          <td className={stTd}>{r.penjual?.nama ?? r.kasir?.nama ?? "-"}</td>
+                          <td className={stTd}>
+                            <StPayStatus status={r.status_bayar} trxStatus={r.status} />
+                          </td>
+                          <td className={`${stTdR} font-semibold`}>{rp(r.total)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </StPanel>
 
-            <StPanel title="5 Produk Terlaris">
+            <StaffPanel r={rep} periodText={periodText(p.dates.from, p.dates.to)} />
+
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+            <StPanel title="5 Produk Terlaris" className="lg:col-span-2">
               {top.length === 0 ? (
                 <StEmpty>Belum ada produk terjual di periode ini.</StEmpty>
               ) : (
@@ -200,9 +254,6 @@ export function Beranda() {
                 </ol>
               )}
             </StPanel>
-          </div>
-
-          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5">
             <StPanel
               title="Stok Menipis & Habis"
               aside={
@@ -210,7 +261,7 @@ export function Beranda() {
                   Lihat Semua
                 </Link>
               }
-              className="lg:col-span-2"
+              className="lg:col-span-3"
             >
               {low.length === 0 ? (
                 <StEmpty>Semua stok di atas batas minimum.</StEmpty>
@@ -232,59 +283,36 @@ export function Beranda() {
               )}
             </StPanel>
 
+            </div>
+
+            <BarangPanel r={rep} periodText={periodText(p.dates.from, p.dates.to)} />
+            <StokPanel r={rep} periodText={periodText(p.dates.from, p.dates.to)} />
+
             <StPanel
-              title="Transaksi Terbaru"
-              aside={
-                <Link href="/dashboard/laporan?tab=transaksi" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
-                  Semua Transaksi
-                </Link>
-              }
-              className="lg:col-span-3"
+              title={single ? "Penjualan Harian (7 Hari Terakhir)" : "Penjualan Harian"}
+              aside="Dalam Rupiah"
+              
             >
-              {recent.length === 0 ? (
-                <StEmpty>Belum ada transaksi.</StEmpty>
+              {daily.every((x) => x.nilai === 0) ? (
+                <StEmpty>Belum ada penjualan di rentang ini.</StEmpty>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[480px] border-separate border-spacing-0 [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
-                    <thead>
-                      <tr>
-                        <th scope="col" className={stTh}>No. Nota</th>
-                        <th scope="col" className={stTh}>Pelanggan</th>
-                        <th scope="col" className={stTh}>Status</th>
-                        <th scope="col" className={stThR}>Total</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {recent.map((r) => (
-                        <tr key={r.id}>
-                          <td className={stTd}>
-                            <button
-                              type="button"
-                              onClick={() => setDetail(r.id)}
-                              className="num rounded-[6px] font-medium text-heading underline decoration-hairline underline-offset-4 hover:decoration-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
-                            >
-                              {r.no_nota}
-                            </button>
-                          </td>
-                          <td className={stTd}>{r.customers?.nama ?? "Umum"}</td>
-                          <td className={stTd}>
-                            <StPayStatus status={r.status_bayar} trxStatus={r.status} />
-                          </td>
-                          <td className={`${stTdR} font-semibold`}>{rp(r.total)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <DailyBarChart data={daily} theme="stitch" label="Grafik Penjualan Bersih Per Hari" />
               )}
             </StPanel>
+
           </div>
         </>
       ) : null}
 
-      <BerandaReports from={from} to={to} periodText={periodText(p.dates.from, p.dates.to)} />
-
-      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel onChanged={load} />
+      <TransactionDetail
+        id={detail}
+        onClose={() => setDetail(null)}
+        canCancel
+        onChanged={() => {
+          void load();
+          void rep.load();
+        }}
+      />
     </main>
   );
 }

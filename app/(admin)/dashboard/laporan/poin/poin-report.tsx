@@ -26,7 +26,7 @@ const COLS: Record<Jenis, Col[]> = {
 /** Kolom angka yang dijumlah di baris Total */
 const SUM: Record<Jenis, number[]> = { pelanggan: [2, 3, 4, 5], penukaran: [3, 4, 5], penjualan: [3, 4, 5, 6] };
 const MONEY: Record<Jenis, number[]> = { pelanggan: [], penukaran: [4, 5], penjualan: [6] };
-const TITLE: Record<Jenis, string> = { pelanggan: "Poin Per Pelanggan", penukaran: "Penukaran Poin", penjualan: "Penjualan Barang Berpoin" };
+const TITLE: Record<Jenis, string> = { pelanggan: "Poin Pelanggan", penukaran: "Penukaran Poin", penjualan: "Penjualan Barang Berpoin" };
 const NOUN: Record<Jenis, string> = { pelanggan: "pelanggan", penukaran: "transaksi", penjualan: "barang" };
 
 type Ledger = { customer_id: string; transaction_id: string | null; tipe: string; poin: number; customers: { nama: string; whatsapp: string | null; poin: number } };
@@ -99,7 +99,9 @@ export function PoinReport({ jenis }: { jenis: Jenis }) {
         const m = new Map<string, { c: Ledger["customers"]; dapat: number; tukar: number; trx: Set<string> }>();
         for (const l of list) {
           const e = m.get(l.customer_id) ?? { c: l.customers, dapat: 0, tukar: 0, trx: new Set<string>() };
-          if (l.tipe === "dapat") e.dapat += l.poin;
+          if (l.tipe === "hangus") {
+            // poin kedaluwarsa: bukan didapat atau ditukar, hanya mengurangi saldo
+          } else if (l.tipe === "dapat") e.dapat += l.poin;
           else if (l.tipe === "tukar") e.tukar += -l.poin;
           else if (l.tipe === "batal") {
             // pembatalan mengembalikan poin tukar dan menarik poin didapat

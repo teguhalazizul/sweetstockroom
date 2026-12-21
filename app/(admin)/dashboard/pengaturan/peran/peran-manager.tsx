@@ -14,7 +14,7 @@ export type AccessRole = { id: string; nama: string; dasar: "admin" | "kasir"; j
 
 const selectable = (h: string) => !ALWAYS.has(h) && !FULL_ONLY.has(h);
 const LEAVES = menuLeaves().filter((l) => selectable(l.href));
-export const JENIS: Record<Jenis, string> = { dashboard_kasir: "Dashboard + Kasir", kasir: "Kasir Saja", custom: "Custom" };
+export const JENIS: Record<Jenis, string> = { dashboard_kasir: "Dashboard + Kasir", kasir: "Kasir", custom: "Custom" };
 const JENIS_DESC: Record<Jenis, string> = {
   dashboard_kasir: "Bisa membuka dashboard (menu yang dicentang) dan layar kasir.",
   kasir: "Hanya layar kasir. Tidak bisa membuka dashboard.",

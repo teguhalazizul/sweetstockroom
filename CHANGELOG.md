@@ -5,6 +5,9 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 21 Des 2026 | (belum di-commit) | teguhalazizul | Request Pembelian: ajukan barang, cek saat barang datang (qty/harga bisa diubah, barang tambahan), jadi Pembelian | 20261221000003 (sudah dijalankan) |
+| 21 Des 2026 | (belum di-commit) | teguhalazizul | Retur barang & alamat pelanggan (backend), QR code ke invoice di struk & detail transaksi, catatan di sebelah nama barang, persen diskon di struk, keterangan pembulatan terdekat, filter Lokasi di Data Transaksi | 20261221000002 (sudah dijalankan) |
+| 21 Des 2026 | (belum di-commit) | teguhalazizul | Beranda: Daftar Transaksi & urutan baru, filter periode Pelanggan, urutkan kolom Laporan tanpa kata Per, poin kedaluwarsa & pengingat WA, label peran | 20261221000001 (sudah dijalankan) |
 | 19 Des 2026 | `c81c11f` | teguh23ti | Label huruf besar tiap kata, popup batal transaksi, pilihan retur (tampilan) | - |
 | 18 Des 2026 | `c0f940c` | teguh23ti | Kasir: hapus Ganti akun, Pilih Pelanggan lebih ringkas | - |
 | 18 Des 2026 | `54235b1` | teguhalazizul | Revisi owner: pembulatan, struk & invoice, barcode, detail member, input stok, label & nama file | 20261218000001 (sudah dijalankan) |
@@ -33,6 +36,37 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 | 10 Des 2026 | `080972b` | teguh23ti | Beranda dashboard bergaya Stitch | |
 | 10 Des 2026 | `ce61a52` | teguh23ti | Halaman login bergaya Stitch | |
 | 6 Des 2026 | `4a3238b` | teguhalazizul | Rilis awal Sweet Stockroom POS & Inventory | 20261206000001 s.d. 09 |
+
+---
+
+## 21 Desember 2026
+
+### Request Pembelian
+*teguhalazizul* · Migrasi `20261221000003_request_pembelian.sql` (sudah dijalankan)
+- Menu Pembelian sekarang berisi Daftar Pembelian dan Request Pembelian.
+- Buat Request: pilih barang, qty, dan perkiraan harga beli; supplier boleh menyusul. Stok belum berubah. Request yang masih menunggu barang bisa diubah atau dibatalkan (dengan alasan). Nomor `RQ-YYMMDD-NNN`.
+- Terima Barang: saat barang datang, cek per barang. Qty diterima dan harga beli bisa diubah bila tidak cocok dengan request (qty 0 = tidak datang), barang tambahan yang ikut datang bisa ditambah. Disimpan sebagai Pembelian biasa (stok, harga beli, hutang supplier ikut tercatat).
+- Riwayat request menampilkan perbandingan request dan yang diterima: Sesuai, Kurang N, Lebih N, Tidak Datang, Tambahan.
+- Peran yang sudah boleh membuka Pembelian otomatis boleh membuka Request Pembelian.
+
+### Retur, alamat pelanggan, QR struk, persen diskon
+*teguhalazizul* · Migrasi `20261221000002_retur_alamat.sql` (sudah dijalankan)
+- Retur sekarang tersimpan (RPC `create_return`): retur sebagian per barang, barang baik kembali ke stok (toko utama atau cabang asal), barang rusak tidak masuk stok. Uang kembali tercatat sebagai pembayaran Retur (minus) sehingga kas shift dan laporan metode pembayaran ikut berkurang. Poin dari transaksi ditarik sebanding. Kasir tanpa izin batal wajib PIN Owner/Admin. Nomor retur `RT-YYYYMMDD-NNNN-n`.
+- Detail transaksi menampilkan riwayat retur dan jumlah unit yang sudah diretur; tombol Retur hanya untuk sisa barang. Transaksi yang sudah punya retur tidak bisa dibatalkan.
+- Laporan ringkasan, harian, dan per barang dikurangi nilai retur (HPP barang rusak tetap dihitung sebagai kerugian).
+- Pelanggan punya kolom Alamat (form tambah di kasir & dashboard, ubah data, export Excel); alamat tampil di invoice.
+- Struk, invoice, dan detail transaksi: barcode diganti QR code yang membuka invoice. Catatan barang dipindah ke sebelah nama barang. Persentase diskon tampil per barang dan di total diskon. Retur tampil di struk dan invoice.
+- Data Transaksi: filter dan kolom Lokasi (Toko Utama atau cabang/bazar tempat transaksi terjadi), ikut di export Excel.
+- Pengaturan Pembulatan: pilihan Terdekat diberi keterangan (Rp21.520 jadi Rp21.500, Rp21.490 jadi Rp21.500 dengan kelipatan Rp100).
+
+### Revisi owner Dashboard: Beranda, Pelanggan, Laporan, poin kedaluwarsa
+*teguhalazizul* · Migrasi `20261221000001_poin_kedaluwarsa.sql` (sudah dijalankan)
+- Beranda: Transaksi Terbaru menjadi Daftar Transaksi (tanggal sampai detik, no. transaksi, pelanggan, staff, status, total) mengikuti periode. Urutan: ringkasan, Daftar Transaksi, Laporan Penjualan Staff, produk terlaris & stok menipis, laporan barang & stok, Penjualan Harian 7 Hari paling bawah.
+- Laporan Penjualan Staff di Beranda dihitung dari staff yang dipilih sebagai penjual di kasir.
+- Pelanggan: filter periode (Semua Waktu, Bulan Ini, 6 Bulan, Tahun Ini, Pilih Tanggal) dan tombol Export Excel.
+- Laporan Barang, Kategori, Kasir, Penjual, Metode Pembayaran: kolom bisa diurutkan. Kata "Per" dihapus dari menu dan judul.
+- Poin kedaluwarsa: Pengaturan › Poin Pelanggan › Masa Berlaku Poin (bawaan Tidak Hangus). Poin hangus bila tidak ada poin baru selama N bulan, dicek harian lewat keepalive. Menu baru Laporan › Poin › Poin Kedaluwarsa dengan tombol Kirim Pengingat WhatsApp; tombol yang sama di Detail pelanggan kasir.
+- Peran: "Kasir Saja" menjadi "Kasir". Data Staff: "Akun Aktif (Bisa Login)" menjadi "Akun Aktif".
 
 ---
 

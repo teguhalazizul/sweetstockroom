@@ -13,9 +13,9 @@ type Kondisi = "stok" | "rusak";
 type Row = { qty: number; kondisi: Kondisi };
 
 /**
- * Pilihan retur per barang. Tampilan saja: nilai refund di sini perkiraan dari harga yang dibayar
- * (sudah termasuk diskon) ditambah bagian pajak. Penyimpanan memanggil RPC create_return,
- * yang baru tersedia setelah migrasi retur dijalankan.
+ * Pilihan retur per barang. Nilai refund di sini perkiraan dari harga yang dibayar (sudah termasuk
+ * diskon) ditambah bagian pajak; angka akhir dihitung RPC create_return (migrasi 20261221000002).
+ * items berisi sisa yang masih bisa diretur: qty = sisa unit, total = nilai sisa unit.
  */
 export function ReturDialog({
   open,
@@ -63,7 +63,7 @@ export function ReturDialog({
     if (!alasan.trim()) return setErr("Alasan retur wajib diisi.");
     if (needPin && pin.length !== 6) return setErr("Minta Owner mengisi PIN 6 digit.");
     setBusy(true);
-    const { error } = await supabaseBrowser().rpc("create_return", {
+    const { data, error } = await supabaseBrowser().rpc("create_return", {
       p: {
         transaction_id: trx.id,
         alasan: alasan.trim(),
@@ -80,7 +80,8 @@ export function ReturDialog({
       }
       return setErr(errMsg(error));
     }
-    toast.ok(`Retur ${trx.no_nota} tersimpan, ${rp(refund)} dikembalikan`);
+    const hasil = data as { no_retur: string; refund: number } | null;
+    toast.ok(`Retur ${hasil?.no_retur ?? trx.no_nota} tersimpan, ${rp(hasil?.refund ?? refund)} dikembalikan`);
     onDone();
   }
 
@@ -114,7 +115,7 @@ export function ReturDialog({
                     <div className="min-w-0">
                       <p className="truncate font-medium">{i.nama_produk}</p>
                       <p className="text-xs text-muted">
-                        {i.label_varian ? `${i.label_varian} · ` : ""}dibeli {i.qty} · dibayar {rp(Number(i.total) / i.qty)}/unit
+                        {i.label_varian ? `${i.label_varian} · ` : ""}bisa diretur {i.qty} · dibayar {rp(Number(i.total) / i.qty)}/unit
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">

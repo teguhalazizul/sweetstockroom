@@ -33,6 +33,8 @@ export type StoreSettings = {
   /** Pembulatan total: kelipatan Rp (0 = mati); belum ada sebelum migrasi pembulatan */
   pembulatan?: number;
   pembulatan_mode?: "bawah" | "atas" | "terdekat";
+  /** Masa berlaku poin dalam bulan (0 = tidak hangus) */
+  poin_masa_berlaku?: number;
 };
 
 export type PaymentMethod = {
@@ -90,7 +92,7 @@ export type Product = {
   product_variants?: Variant[];
 };
 
-export type Customer = { id: string; nama: string; whatsapp: string | null; catatan: string | null; poin?: number };
+export type Customer = { id: string; nama: string; whatsapp: string | null; catatan: string | null; poin?: number; alamat?: string | null };
 
 export type Prescription = {
   id: string;

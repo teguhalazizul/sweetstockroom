@@ -205,6 +205,7 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
   const [error, setError] = useState<string | null>(null);
   const [nama, setNama] = useState("");
   const [wa, setWa] = useState("");
+  const [alamat, setAlamat] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveErr, setSaveErr] = useState<string | null>(null);
 
@@ -241,7 +242,7 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
     setSaving(true);
     const { data, error } = await supabaseBrowser()
       .from("customers")
-      .insert({ nama: nama.trim(), whatsapp: waNorm || null })
+      .insert({ nama: nama.trim(), whatsapp: waNorm || null, ...(alamat.trim() ? { alamat: alamat.trim() } : {}) })
       .select("id,nama,whatsapp,poin")
       .single();
     setSaving(false);
@@ -249,6 +250,7 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
     setCustomer(data);
     setNama("");
     setWa("");
+    setAlamat("");
     toast.ok(`Pelanggan ${data.nama} ditambahkan`);
     onClose();
   }
@@ -339,6 +341,9 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
             </Field>
             <Field label="Nomor WhatsApp" htmlFor="cust-wa">
               <Input id="cust-wa" inputMode="tel" value={wa} onChange={(e) => setWa(e.target.value)} placeholder="08xx" />
+            </Field>
+            <Field label="Alamat" htmlFor="cust-alamat" className="sm:col-span-2">
+              <Input id="cust-alamat" value={alamat} onChange={(e) => setAlamat(e.target.value)} placeholder="Opsional" />
             </Field>
           </div>
           {saveErr ? (

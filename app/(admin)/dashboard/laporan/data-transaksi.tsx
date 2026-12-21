@@ -8,6 +8,7 @@ import { errMsg } from "@/lib/errors";
 import { DataState, cx, toast } from "@/components/ui";
 import { StPagination, StSelect, StSortTh, stBtnOutline, stBtnPrimary, stDataTd, stField, type SortState } from "@/components/dash/st";
 import { useCan } from "@/components/access";
+import { UTAMA_ID } from "@/lib/cabang";
 
 type Raw = {
   id: string;
@@ -17,6 +18,8 @@ type Raw = {
   dibayar: number;
   kasir_id: string;
   penjual_id: string | null;
+  branch_id: string | null;
+  cabang: { nama: string } | null;
   customers: { nama: string } | null;
   kasir: { nama: string; email: string | null } | null;
   penjual: { nama: string } | null;
@@ -33,6 +36,9 @@ type Row = {
   email: string;
   penjualId: string;
   penjual: string;
+  /** UTAMA_ID untuk Toko Utama (branch_id kosong) */
+  cabangId: string;
+  cabang: string;
   pelanggan: string;
   metode: string[];
   untung: number;
@@ -44,6 +50,7 @@ const COLS = [
   { key: "nota", label: "No. Nota" },
   { key: "kasir", label: "Staf" },
   { key: "penjual", label: "Penjual" },
+  { key: "cabang", label: "Lokasi" },
   { key: "waktu", label: "Tanggal" },
   { key: "pelanggan", label: "Pelanggan" },
   { key: "metode", label: "Metode Pembayaran" },
@@ -80,6 +87,8 @@ function toRow(t: Raw): Row {
     // transaksi tanpa penjual tercatat atas nama kasirnya
     penjualId: t.penjual_id ?? t.kasir_id,
     penjual: t.penjual?.nama ?? t.kasir?.nama ?? "-",
+    cabangId: t.branch_id ?? UTAMA_ID,
+    cabang: t.cabang?.nama ?? "Toko Utama",
     pelanggan: t.customers?.nama ?? "Umum",
     metode: [...new Set(bayar.map((p) => p.metode))],
     untung: omzet - hpp,
@@ -98,6 +107,8 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
   const [metode, setMetode] = useState("");
   const [kasir, setKasir] = useState("");
   const [penjual, setPenjual] = useState("");
+  const [cabang, setCabang] = useState("");
+  const [cabangs, setCabangs] = useState<{ id: string; nama: string }[]>([]);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<SortState<ColKey>>({ key: "waktu", dir: -1 });
   const [page, setPage] = useState(1);
@@ -114,6 +125,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
     const sb = supabaseBrowser();
     void sb.from("payment_methods").select("nama").order("urutan").then(({ data }) => setMethods((data ?? []).map((m) => m.nama as string)));
     void sb.from("profiles").select("id,nama").order("nama").then(({ data }) => setKasirs((data ?? []) as { id: string; nama: string }[]));
+    void sb.from("branches").select("id,nama").order("created_at").then(({ data }) => setCabangs((data ?? []) as { id: string; nama: string }[]));
   }, []);
 
   async function load() {
@@ -125,7 +137,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
       const { data, error } = await sb
         .from("transactions")
         .select(
-          "id,no_nota,created_at,total,dibayar,kasir_id,penjual_id,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama,email),penjual:profiles!transactions_penjual_id_fkey(nama),payments(metode,jenis),transaction_items(qty,total,transaction_item_costs(harga_beli))",
+          "id,no_nota,created_at,total,dibayar,kasir_id,penjual_id,branch_id,cabang:branches(nama),customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama,email),penjual:profiles!transactions_penjual_id_fkey(nama),payments(metode,jenis),transaction_items(qty,total,transaction_item_costs(harga_beli))",
         )
         .eq("status", "selesai")
         .gte("created_at", from)
@@ -154,6 +166,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
         (!metode || r.metode.includes(metode)) &&
         (!kasir || r.kasirId === kasir) &&
         (!penjual || r.penjualId === penjual) &&
+        (!cabang || r.cabangId === cabang) &&
         (!n || r.nota.toLowerCase().includes(n)),
     );
     const val = (r: Row): string | number => {
@@ -161,6 +174,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
         case "nota": return r.nota;
         case "kasir": return (r.email || r.kasir).toLowerCase();
         case "penjual": return r.penjual.toLowerCase();
+        case "cabang": return r.cabang.toLowerCase();
         case "waktu": return r.waktu;
         case "pelanggan": return r.pelanggan.toLowerCase();
         case "metode": return r.metode.join(", ").toLowerCase();
@@ -174,9 +188,9 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
       const y = val(b);
       return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
     });
-  }, [rows, metode, kasir, penjual, q, sort]);
+  }, [rows, metode, kasir, penjual, cabang, q, sort]);
 
-  useEffect(() => setPage(1), [metode, kasir, penjual, q, size, from, to]);
+  useEffect(() => setPage(1), [metode, kasir, penjual, cabang, q, size, from, to]);
   const pages = Math.max(1, Math.ceil(filtered.length / size));
   const current = Math.min(page, pages);
   const shown = filtered.slice((current - 1) * size, current * size);
@@ -204,6 +218,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
           case "nota": return r.nota;
           case "kasir": return r.email || r.kasir;
           case "penjual": return r.penjual;
+          case "cabang": return r.cabang;
           case "waktu": return waktu(r.waktu);
           case "pelanggan": return r.pelanggan;
           case "metode": return r.metode.join(", ");
@@ -232,7 +247,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
             <span>
               File Excel berisi kolom transaksi yang sedang tampil. Rincian barang per transaksi ada di laporan{" "}
               <Link href="/dashboard/laporan?tab=produk" className="font-medium text-rose underline-offset-2 hover:underline">
-                Penjualan Per Barang
+                Penjualan Barang
               </Link>
               .
             </span>
@@ -245,7 +260,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
       </section>
 
       <section aria-label="Filter Transaksi" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StSelect label="Metode Pembayaran" value={metode} onChange={setMetode}>
             <option value="">Semua Metode Pembayaran</option>
             {methods.map((m) => (
@@ -257,6 +272,15 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
             {kasirs.map((k) => (
               <option key={k.id} value={k.id}>
                 {k.nama}
+              </option>
+            ))}
+          </StSelect>
+          <StSelect label="Lokasi" value={cabang} onChange={setCabang}>
+            <option value="">Semua Lokasi</option>
+            <option value={UTAMA_ID}>Toko Utama</option>
+            {cabangs.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nama}
               </option>
             ))}
           </StSelect>
@@ -326,6 +350,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
                       </td>
                     ) : null}
                     {show("penjual") ? <td className={cx(stDataTd, "whitespace-nowrap text-heading")}>{r.penjual}</td> : null}
+                    {show("cabang") ? <td className={cx(stDataTd, "whitespace-nowrap")}>{r.cabang}</td> : null}
                     {show("waktu") ? <td className={cx(stDataTd, "num whitespace-nowrap text-heading")}>{waktu(r.waktu)}</td> : null}
                     {show("pelanggan") ? <td className={cx(stDataTd, "whitespace-nowrap")}>{r.pelanggan}</td> : null}
                     {show("metode") ? <td className={cx(stDataTd, "whitespace-nowrap")}>{r.metode.join(", ") || <span className="text-muted">-</span>}</td> : null}

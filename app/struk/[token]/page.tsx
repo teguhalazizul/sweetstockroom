@@ -2,8 +2,8 @@ import { Fragment } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { rp, fmtDateTimeSec, fmtDate, waDisplay } from "@/lib/format";
-import { getReceipt, itemName, signedRp, RECEIPT_TOKEN, type Receipt } from "@/lib/receipt";
-import { Barcode } from "@/components/barcode";
+import { diskonPersen, getReceipt, itemName, signedRp, siteOrigin, RECEIPT_TOKEN, type Receipt } from "@/lib/receipt";
+import { QrCode } from "@/components/qr-code";
 import { PrintSheet, ReceiptActions } from "./receipt-client";
 
 export const metadata: Metadata = { title: "Struk", robots: { index: false } };
@@ -28,6 +28,10 @@ export default async function StrukPage({
   const pelunasan = r.payments.filter((p) => p.jenis === "pelunasan");
   const diskonTotal = Number(t.diskon_item) + Number(t.diskon_transaksi) + Number(t.diskon_voucher) + Number(t.diskon_poin ?? 0);
   const pembulatan = Number(t.pembulatan ?? 0);
+  const kotor = Number(t.subtotal) + Number(t.diskon_item);
+  const retur = r.payments.filter((p) => p.jenis === "refund");
+  // QR di struk membuka invoice transaksi ini
+  const invoiceLink = `${await siteOrigin()}/struk/${token}/invoice`;
 
   const article = (
       <article
@@ -72,7 +76,10 @@ export default async function StrukPage({
         <ul className="flex flex-col gap-1.5">
           {r.items.map((i, idx) => (
             <li key={idx}>
-              <p>{itemName(i)}</p>
+              <p>
+                {itemName(i)}
+                {i.catatan ? <span className="italic"> ({i.catatan})</span> : null}
+              </p>
               <p className="flex justify-between">
                 <span className="num">
                   {i.qty} x {rp(i.harga)}
@@ -81,21 +88,23 @@ export default async function StrukPage({
               </p>
               {Number(i.diskon) ? (
                 <p className="flex justify-between">
-                  <span>Diskon</span>
+                  <span>Diskon{diskonPersen(Number(i.diskon), i.harga * i.qty) ? ` ${diskonPersen(Number(i.diskon), i.harga * i.qty)}` : ""}</span>
                   <span className="num">-{rp(i.diskon)}</span>
                 </p>
               ) : null}
-              {i.catatan ? <p className="italic">{i.catatan}</p> : null}
             </li>
           ))}
         </ul>
         <hr className="my-2 border-dashed border-black" />
         <dl className="grid grid-cols-[1fr_auto] gap-x-2">
           <dt>Subtotal</dt>
-          <dd className="num text-right">{rp(Number(t.subtotal) + Number(t.diskon_item))}</dd>
+          <dd className="num text-right">{rp(kotor)}</dd>
           {diskonTotal ? (
             <>
-              <dt>Total diskon{r.voucher ? ` (voucher ${r.voucher})` : ""}</dt>
+              <dt>
+                Total Diskon {diskonPersen(diskonTotal, kotor)}
+                {r.voucher ? ` (voucher ${r.voucher})` : ""}
+              </dt>
               <dd className="num text-right">-{rp(diskonTotal)}</dd>
             </>
           ) : null}
@@ -125,6 +134,15 @@ export default async function StrukPage({
           {pelunasan.map((p, i) => (
             <PaymentRow key={`l${i}`} p={p} withDate />
           ))}
+          {retur.length ? <dt className="col-span-2 mt-1 font-semibold">Retur</dt> : null}
+          {retur.map((p, i) => (
+            <Fragment key={`r${i}`}>
+              <dt>
+                {p.referensi ?? "Retur"} {fmtDate(p.created_at)} ({p.metode})
+              </dt>
+              <dd className="num text-right">-{rp(Math.abs(Number(p.jumlah)))}</dd>
+            </Fragment>
+          ))}
 
         </dl>
         {Number(t.poin_didapat ?? 0) > 0 || Number(r.pelanggan?.poin ?? 0) > 0 ? (
@@ -147,7 +165,8 @@ export default async function StrukPage({
           </>
         ) : null}
         <hr className="my-2 border-dashed border-black" />
-        <Barcode value={t.no_nota} className="mx-auto w-full max-w-[60mm]" />
+        <QrCode value={invoiceLink} caption={t.no_nota} className="mx-auto w-28" />
+        <p className="mt-0.5 text-center text-[10px]">Pindai untuk melihat invoice</p>
         {r.toko.footer ? (
           <>
             <hr className="my-2 border-dashed border-black" />

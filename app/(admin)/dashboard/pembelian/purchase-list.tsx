@@ -133,6 +133,9 @@ export function PurchaseList({ initialFilter, openId }: { initialFilter: string;
               <Plus className="size-4" aria-hidden="true" />
               Tambah Pembelian
             </Link>
+            <Link href="/dashboard/pembelian/request" className={stBtnOutline}>
+              Request Pembelian
+            </Link>
             <button type="button" hidden={!canExport} onClick={exportData} disabled={!filtered.length} className={stBtnOutline}>
               <Download className="size-4" aria-hidden="true" />
               Export Excel

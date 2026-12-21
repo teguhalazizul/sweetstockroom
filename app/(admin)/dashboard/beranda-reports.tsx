@@ -8,8 +8,8 @@ import { rp, num, fmtDateTime, variantLabel } from "@/lib/format";
 import { StEmpty, StError, StPanel, StSkeleton, stTd, stTdR, stTh, stThR } from "@/components/dash/st";
 
 /**
- * Tiga laporan ringkas ala menu Laporan di Kasir Pintar:
- * penjualan barang, penjualan per staf, dan manajemen stok untuk periode yang dipilih.
+ * Laporan ringkas Beranda: penjualan barang, penjualan staff, dan manajemen stok untuk periode yang dipilih.
+ * Data dimuat sekali lewat useBerandaReports, panelnya ditaruh terpisah di Beranda.
  */
 
 const PAGE = 1000;
@@ -37,11 +37,12 @@ type ItemRow = {
   total: number;
   transaction_id: string;
   transaction_item_costs: One<{ harga_beli: number }>;
-  transactions: One<{ kasir_id: string }>;
+  transactions: One<{ kasir_id: string; penjual_id: string | null }>;
 };
 
 type BarangRow = { key: string; kode: string; nama: string; label: string | null; qty: number; trx: number; laba: number; pendapatan: number };
 type StaffRow = { id: string; email: string; nama: string; trx: number; laba: number; pendapatan: number };
+export type BerandaReportData = ReturnType<typeof useBerandaReports>;
 type StokRow = {
   id: string;
   created_at: string;
@@ -61,7 +62,7 @@ const MODE: Record<string, string> = {
   import: "Import",
 };
 
-export function BerandaReports({ from, to, periodText }: { from: string; to: string; periodText: string }) {
+export function useBerandaReports(from: string, to: string) {
   const [barang, setBarang] = useState<BarangRow[]>([]);
   const [staff, setStaff] = useState<StaffRow[]>([]);
   const [stok, setStok] = useState<StokRow[]>([]);
@@ -78,7 +79,7 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
           sb
             .from("transaction_items")
             .select(
-              "variant_id,sku,nama_produk,label_varian,qty,total,transaction_id,transaction_item_costs(harga_beli),transactions!inner(kasir_id)",
+              "variant_id,sku,nama_produk,label_varian,qty,total,transaction_id,transaction_item_costs(harga_beli),transactions!inner(kasir_id,penjual_id)",
             )
             .eq("transactions.status", "selesai")
             .gte("transactions.created_at", from)
@@ -86,7 +87,8 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
             .order("id")
             .range(a, b) as unknown as PromiseLike<{ data: ItemRow[] | null; error: unknown }>,
         ),
-        sb.rpc("report_cashiers", { p_from: from, p_to: to }),
+        // staff = penjual yang dipilih di kasir; transaksi tanpa penjual dihitung atas akun kasirnya
+        sb.rpc("report_penjual", { p_from: from, p_to: to }),
         fetchAll<StokRow>((a, b) =>
           sb
             .from("stock_movements")
@@ -101,9 +103,9 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
       ]);
       if (cashiers.error) throw cashiers.error;
 
-      // Penjualan per barang dan laba per kasir dari baris item
+      // Penjualan per barang dan laba per staff dari baris item
       const byItem = new Map<string, BarangRow & { trxSet: Set<string> }>();
-      const labaKasir = new Map<string, number>();
+      const labaStaff = new Map<string, number>();
       for (const it of items) {
         const hb = Number(one(it.transaction_item_costs)?.harga_beli ?? 0);
         const laba = Number(it.total) - hb * it.qty;
@@ -115,8 +117,9 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
         row.pendapatan += Number(it.total);
         row.trxSet.add(it.transaction_id);
         byItem.set(it.variant_id, row);
-        const k = one(it.transactions)?.kasir_id;
-        if (k) labaKasir.set(k, (labaKasir.get(k) ?? 0) + laba);
+        const t = one(it.transactions);
+        const k = t?.penjual_id ?? t?.kasir_id;
+        if (k) labaStaff.set(k, (labaStaff.get(k) ?? 0) + laba);
       }
       setBarang(
         [...byItem.values()]
@@ -124,8 +127,8 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
           .sort((a, b) => b.pendapatan - a.pendapatan),
       );
 
-      const cash = (cashiers.data ?? []) as { kasir_id: string; nama: string | null; transaksi: number; bersih: number }[];
-      const ids = cash.map((c) => c.kasir_id).filter(Boolean);
+      const cash = (cashiers.data ?? []) as { penjual_id: string; nama: string | null; transaksi: number; bersih: number }[];
+      const ids = cash.map((c) => c.penjual_id).filter(Boolean);
       const emails = new Map<string, string>();
       if (ids.length) {
         const { data, error } = await sb.from("profiles").select("id,email").in("id", ids);
@@ -134,11 +137,11 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
       }
       setStaff(
         cash.map((c) => ({
-          id: c.kasir_id,
-          email: emails.get(c.kasir_id) || "-",
-          nama: c.nama ?? "",
+          id: c.penjual_id,
+          email: emails.get(c.penjual_id) || "",
+          nama: c.nama ?? "-",
           trx: Number(c.transaksi),
-          laba: labaKasir.get(c.kasir_id) ?? 0,
+          laba: labaStaff.get(c.penjual_id) ?? 0,
           pendapatan: Number(c.bersih),
         })),
       );
@@ -154,11 +157,18 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
     void load();
   }, [load]);
 
-  const body = (empty: boolean, emptyText: string, table: React.ReactNode) =>
-    loading ? <StSkeleton rows={3} /> : error ? <StError message={error} onRetry={load} /> : empty ? <StEmpty>{emptyText}</StEmpty> : table;
+  return { barang, staff, stok, loading, error, load };
+}
 
+function useBody(r: BerandaReportData) {
+  return (empty: boolean, emptyText: string, table: React.ReactNode) =>
+    r.loading ? <StSkeleton rows={3} /> : r.error ? <StError message={r.error} onRetry={r.load} /> : empty ? <StEmpty>{emptyText}</StEmpty> : table;
+}
+
+export function BarangPanel({ r, periodText }: { r: BerandaReportData; periodText: string }) {
+  const { barang } = r;
+  const body = useBody(r);
   return (
-    <div className="mt-6 flex flex-col gap-4">
       <StPanel
         title="Laporan Penjualan Barang"
         aside={
@@ -202,9 +212,22 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
           </div>,
         )}
       </StPanel>
+  );
+}
 
-      <StPanel title="Laporan Penjualan Per Staf">
-        <p className="-mt-3 mb-4 text-xs text-subtle">{periodText}</p>
+export function StaffPanel({ r, periodText }: { r: BerandaReportData; periodText: string }) {
+  const { staff } = r;
+  const body = useBody(r);
+  return (
+      <StPanel
+        title="Laporan Penjualan Staff"
+        aside={
+          <Link href="/dashboard/laporan?tab=penjual" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
+            Laporan Lengkap
+          </Link>
+        }
+      >
+        <p className="-mt-3 mb-4 text-xs text-subtle">{periodText} · dihitung dari staff yang dipilih sebagai penjual di kasir</p>
         {body(
           staff.length === 0,
           "Belum ada transaksi di periode ini.",
@@ -212,7 +235,7 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
             <table className="w-full min-w-[560px] border-separate border-spacing-0">
               <thead>
                 <tr>
-                  <th scope="col" className={stTh}>Email</th>
+                  <th scope="col" className={stTh}>Staff</th>
                   <th scope="col" className={stThR}>Jumlah Transaksi</th>
                   <th scope="col" className={stThR}>Keuntungan (Rp)</th>
                   <th scope="col" className={stThR}>Pendapatan (Rp)</th>
@@ -222,8 +245,8 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
                 {staff.map((r) => (
                   <tr key={r.id}>
                     <td className={stTd}>
-                      <span className="font-medium">{r.email}</span>
-                      {r.nama ? <span className="block text-xs text-subtle">{r.nama}</span> : null}
+                      <span className="font-medium">{r.nama}</span>
+                      {r.email ? <span className="block text-xs text-subtle">{r.email}</span> : null}
                     </td>
                     <td className={stTdR}>{num(r.trx)}</td>
                     <td className={stTdR}>{rp(r.laba)}</td>
@@ -235,7 +258,13 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
           </div>,
         )}
       </StPanel>
+  );
+}
 
+export function StokPanel({ r, periodText }: { r: BerandaReportData; periodText: string }) {
+  const { stok } = r;
+  const body = useBody(r);
+  return (
       <StPanel
         title="Laporan Manajemen Stok"
         aside={
@@ -287,6 +316,5 @@ export function BerandaReports({ from, to, periodText }: { from: string; to: str
           </div>,
         )}
       </StPanel>
-    </div>
   );
 }

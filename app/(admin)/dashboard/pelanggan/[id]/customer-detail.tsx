@@ -13,6 +13,8 @@ import { KoreksiDialog } from "../../laporan/poin/poin-report";
 import { RxTable } from "@/components/rx-table";
 import { RxDialog } from "@/components/rx-form-dialog";
 
+type Form = { nama: string; wa: string; alamat: string; catatan: string };
+
 type Trx = { id: string; no_nota: string; created_at: string; total: number; status: string };
 
 
@@ -23,7 +25,7 @@ export function CustomerDetail({ id }: { id: string }) {
   const [rx, setRx] = useState<Prescription[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [edit, setEdit] = useState<{ nama: string; wa: string; catatan: string } | null>(null);
+  const [edit, setEdit] = useState<Form | null>(null);
   const [rxEdit, setRxEdit] = useState<Partial<Prescription> | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
 
@@ -57,12 +59,12 @@ export function CustomerDetail({ id }: { id: string }) {
 
   return (
     <Shell>
-      <PageHead title={c.nama} desc={`WhatsApp ${waDisplay(c.whatsapp)}${c.catatan ? ` · ${c.catatan}` : ""}`}>
+      <PageHead title={c.nama} desc={`WhatsApp ${waDisplay(c.whatsapp)}${c.alamat ? ` · ${c.alamat}` : ""}${c.catatan ? ` · ${c.catatan}` : ""}`}>
         <Link href="/dashboard/pelanggan" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hover:bg-line/60">
           Semua Pelanggan
         </Link>
         <Button onClick={() => setKoreksi(true)}>Koreksi Poin</Button>
-        <Button onClick={() => setEdit({ nama: c.nama, wa: c.whatsapp ? `0${c.whatsapp.slice(2)}` : "", catatan: c.catatan ?? "" })}>Ubah Data</Button>
+        <Button onClick={() => setEdit({ nama: c.nama, wa: c.whatsapp ? `0${c.whatsapp.slice(2)}` : "", alamat: c.alamat ?? "", catatan: c.catatan ?? "" })}>Ubah Data</Button>
       </PageHead>
 
       <dl className="mb-4 grid grid-cols-3 gap-px overflow-hidden rounded-[var(--radius-ui)] border border-line bg-line">
@@ -149,8 +151,8 @@ function EditCustomer({
   onSaved,
 }: {
   c: Customer;
-  form: { nama: string; wa: string; catatan: string } | null;
-  setForm: (f: { nama: string; wa: string; catatan: string } | null) => void;
+  form: Form | null;
+  setForm: (f: Form | null) => void;
   onSaved: () => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -161,7 +163,7 @@ function EditCustomer({
     if (!form.nama.trim()) return setErr("Nama wajib diisi.");
     const wa = normalizeWa(form.wa);
     setBusy(true);
-    const { error } = await supabaseBrowser().from("customers").update({ nama: form.nama.trim(), whatsapp: wa || null, catatan: form.catatan.trim() || null }).eq("id", c.id);
+    const { error } = await supabaseBrowser().from("customers").update({ nama: form.nama.trim(), whatsapp: wa || null, alamat: form.alamat.trim() || null, catatan: form.catatan.trim() || null }).eq("id", c.id);
     setBusy(false);
     if (error) return setErr(error.code === "23505" ? "Nomor WhatsApp ini sudah dipakai pelanggan lain." : errMsg(error));
     toast.ok("Data pelanggan disimpan.");
@@ -177,6 +179,9 @@ function EditCustomer({
           </Field>
           <Field label="WhatsApp" htmlFor="e-wa">
             <Input id="e-wa" inputMode="tel" value={form.wa} onChange={(e) => setForm({ ...form, wa: e.target.value })} />
+          </Field>
+          <Field label="Alamat" htmlFor="e-alamat">
+            <Textarea id="e-alamat" value={form.alamat} onChange={(e) => setForm({ ...form, alamat: e.target.value })} placeholder="Opsional, tampil di invoice" />
           </Field>
           <Field label="Catatan" htmlFor="e-cat">
             <Textarea id="e-cat" value={form.catatan} onChange={(e) => setForm({ ...form, catatan: e.target.value })} />

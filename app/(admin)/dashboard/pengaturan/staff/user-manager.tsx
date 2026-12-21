@@ -259,7 +259,7 @@ function EditDialog({
           </Field>
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input type="checkbox" className="size-5 accent-ink" checked={aktif} disabled={self} onChange={(e) => setAktif(e.target.checked)} />
-            Akun Aktif (Bisa Login)
+            Akun Aktif
           </label>
           {err ? <p role="alert" className="text-sm text-bad">{err}</p> : null}
           <div className="flex justify-end gap-2">

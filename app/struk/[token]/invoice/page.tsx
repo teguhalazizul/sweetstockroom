@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { rp, fmtDateTimeSec, waDisplay } from "@/lib/format";
-import { getReceipt, signedRp, RECEIPT_TOKEN } from "@/lib/receipt";
-import { Barcode } from "@/components/barcode";
+import { diskonPersen, getReceipt, signedRp, siteOrigin, RECEIPT_TOKEN } from "@/lib/receipt";
+import { QrCode } from "@/components/qr-code";
 import { ReceiptActions } from "../receipt-client";
 
 export const metadata: Metadata = { title: "Invoice", robots: { index: false } };
@@ -19,6 +19,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ token:
   const diskonTrx = Number(t.diskon_transaksi) + Number(t.diskon_voucher) + Number(t.diskon_poin ?? 0);
   const pembulatan = Number(t.pembulatan ?? 0);
   const bayar = r.payments.filter((p) => p.jenis !== "refund");
+  const retur = r.payments.filter((p) => p.jenis === "refund");
+  const invoiceLink = `${await siteOrigin()}/struk/${token}/invoice`;
 
   return (
     <main className="min-h-dvh bg-cream px-3 py-6 print:bg-white print:p-0">
@@ -59,6 +61,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ token:
             <h2 className="text-xs font-semibold uppercase tracking-wide">Ditagihkan Kepada</h2>
             <p className="font-medium">{r.pelanggan?.nama ?? "Pelanggan Umum"}</p>
             {r.pelanggan?.whatsapp ? <p>WA {waDisplay(r.pelanggan.whatsapp)}</p> : null}
+            {r.pelanggan?.alamat ? <p className="whitespace-pre-line">{r.pelanggan.alamat}</p> : null}
           </div>
           <div className="sm:text-right">
             <h2 className="text-xs font-semibold uppercase tracking-wide">Dilayani Oleh</h2>
@@ -83,13 +86,15 @@ export default async function InvoicePage({ params }: { params: Promise<{ token:
               <tr key={idx} className="border-b border-black/20 align-top">
                 <td className="num py-2 pr-2">{idx + 1}</td>
                 <td className="py-2 pr-2">
-                  <p>{i.nama}</p>
+                  <p>
+                    {i.nama}
+                    {i.catatan ? <span className="text-xs italic"> ({i.catatan})</span> : null}
+                  </p>
                   {i.label ? <p className="text-xs">{i.label}</p> : null}
-                  {i.catatan ? <p className="text-xs italic">{i.catatan}</p> : null}
                 </td>
                 <td className="num py-2 pr-2 text-right">{i.qty}</td>
                 <td className="num py-2 pr-2 text-right">{rp(i.harga)}</td>
-                <td className="num py-2 pr-2 text-right">{Number(i.diskon) ? `-${rp(i.diskon)}` : "-"}</td>
+                <td className="num py-2 pr-2 text-right">{Number(i.diskon) ? `-${rp(i.diskon)} (${diskonPersen(Number(i.diskon), i.harga * i.qty)})` : "-"}</td>
                 <td className="num py-2 text-right">{rp(i.harga * i.qty - Number(i.diskon))}</td>
               </tr>
             ))}
@@ -98,7 +103,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ token:
 
         <div className="mt-4 flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-3">
-            <Barcode value={t.no_nota} className="w-56" />
+            <QrCode value={invoiceLink} caption={t.no_nota} className="w-28" />
             {t.catatan ? <p className="max-w-xs text-xs">Catatan: {t.catatan}</p> : null}
           </div>
           <dl className="grid w-full grid-cols-[1fr_auto] gap-x-6 gap-y-1 sm:w-80">
@@ -106,13 +111,16 @@ export default async function InvoicePage({ params }: { params: Promise<{ token:
             <dd className="num text-right">{rp(kotor)}</dd>
             {Number(t.diskon_item) ? (
               <>
-                <dt>Diskon Barang</dt>
+                <dt>Diskon Barang {diskonPersen(Number(t.diskon_item), kotor)}</dt>
                 <dd className="num text-right">-{rp(t.diskon_item)}</dd>
               </>
             ) : null}
             {diskonTrx ? (
               <>
-                <dt>Diskon transaksi{r.voucher ? ` (voucher ${r.voucher})` : ""}</dt>
+                <dt>
+                  Diskon Transaksi {diskonPersen(diskonTrx, kotor - Number(t.diskon_item))}
+                  {r.voucher ? ` (voucher ${r.voucher})` : ""}
+                </dt>
                 <dd className="num text-right">-{rp(diskonTrx)}</dd>
               </>
             ) : null}
@@ -140,6 +148,14 @@ export default async function InvoicePage({ params }: { params: Promise<{ token:
                   {p.referensi ? ` (${p.referensi})` : ""}
                 </dt>
                 <dd className="num text-right">{rp(p.jumlah)}</dd>
+              </div>
+            ))}
+            {retur.map((p, i) => (
+              <div key={`r${i}`} className="contents">
+                <dt>
+                  Retur {p.referensi ?? ""} ({p.metode})
+                </dt>
+                <dd className="num text-right">-{rp(Math.abs(Number(p.jumlah)))}</dd>
               </div>
             ))}
             {Number(t.sisa) > 0 ? (

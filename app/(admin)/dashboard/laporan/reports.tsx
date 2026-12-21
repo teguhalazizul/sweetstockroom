@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
@@ -11,38 +11,55 @@ import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page
 import { DailyBarChart } from "@/components/dash/bar-chart";
 import { TransactionDetail } from "@/components/trx/transaction-detail";
 import { DataTransaksi } from "./data-transaksi";
-import { StSelect } from "@/components/dash/st";
+import { StSelect, StSortTh, type SortState } from "@/components/dash/st";
 
 const TABS = [
   { value: "penjualan", label: "Penjualan Harian" },
   { value: "transaksi", label: "Data Transaksi" },
-  { value: "produk", label: "Penjualan Per Barang" },
-  { value: "kategori", label: "Penjualan Per Kategori" },
-  { value: "kasir", label: "Penjualan Per Kasir" },
-  { value: "penjual", label: "Penjualan Per Penjual" },
-  { value: "metode", label: "Penjualan Per Metode Bayar" },
+  { value: "produk", label: "Penjualan Barang" },
+  { value: "kategori", label: "Penjualan Kategori" },
+  { value: "kasir", label: "Penjualan Kasir" },
+  { value: "penjual", label: "Penjualan Penjual" },
+  { value: "metode", label: "Penjualan Metode Pembayaran" },
   { value: "hutang", label: "Hutang Supplier" },
   { value: "shift", label: "Shift Kasir" },
 ] as const;
 type Tab = (typeof TABS)[number]["value"];
 
-type Col<T> = { label: string; right?: boolean; cell: (r: T) => ReactNode; total?: (rows: T[]) => ReactNode };
+/** sort: nilai untuk mengurutkan; kolom tanpa sort tidak bisa diklik */
+type Col<T> = { label: string; right?: boolean; cell: (r: T) => ReactNode; total?: (rows: T[]) => ReactNode; sort?: (r: T) => number | string };
 
 function ReportTable<T>({ rows, cols, rowKey }: { rows: T[]; cols: Col<T>[]; rowKey: (r: T, i: number) => string }) {
   const hasTotal = cols.some((c) => c.total);
+  // kosong = urutan asli dari laporan
+  const [sort, setSort] = useState<SortState<string>>({ key: "", dir: 1 });
+  const sorted = useMemo(() => {
+    const f = cols.find((c) => c.label === sort.key)?.sort;
+    if (!f) return rows;
+    return [...rows].sort((a, b) => {
+      const x = f(a);
+      const y = f(b);
+      const d = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "id");
+      return d * sort.dir;
+    });
+  }, [rows, cols, sort]);
   return (
     <Table>
       <thead>
         <tr>
-          {cols.map((c) => (
-            <th key={c.label} className={c.right ? thR : th}>
-              {c.label}
-            </th>
-          ))}
+          {cols.map((c) =>
+            c.sort ? (
+              <StSortTh key={c.label} k={c.label} label={c.label} sort={sort} onSort={setSort} right={c.right} className="px-4" />
+            ) : (
+              <th key={c.label} className={c.right ? thR : th}>
+                {c.label}
+              </th>
+            ),
+          )}
         </tr>
       </thead>
       <tbody>
-        {rows.map((r, i) => (
+        {sorted.map((r, i) => (
           <tr key={rowKey(r, i)}>
             {cols.map((c) => (
               <td key={c.label} className={c.right ? tdR : td}>
@@ -87,7 +104,7 @@ type Shift = {
   profiles: { nama: string } | null;
 };
 
-const JENIS: Record<string, string> = { bayar: "Pembayaran", pelunasan: "Pelunasan", refund: "Refund" };
+const JENIS: Record<string, string> = { bayar: "Pembayaran", pelunasan: "Pelunasan", refund: "Retur" };
 
 export function Reports({ initialTab }: { initialTab: string }) {
   const [tab, setTab] = useState<Tab>((TABS.find((t) => t.value === initialTab)?.value ?? "penjualan") as Tab);
@@ -145,7 +162,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
     if (res.error)
       return setError(
         tab === "penjual" && res.error.code === "PGRST202"
-          ? "Laporan per penjual aktif setelah pembaruan database fitur penjual dijalankan."
+          ? "Laporan penjual aktif setelah pembaruan database fitur penjual dijalankan."
           : errMsg(res.error),
       );
     setData((res.data ?? []) as unknown[]);
@@ -196,13 +213,13 @@ export function Reports({ initialTab }: { initialTab: string }) {
         rows={data as Item[]}
         rowKey={(r, i) => r.variant_id ?? String(i)}
         cols={[
-          { label: "Produk", cell: (r) => (<><span className="font-medium">{r.nama}</span>{r.label ? <span className="block text-xs text-muted">{r.label}</span> : null}</>) },
-          { label: "Kategori", cell: (r) => r.kategori ?? "-" },
-          { label: "Qty", right: true, cell: (r) => num(r.qty), total: (x) => num(sum(x, (r) => r.qty)) },
-          { label: "Kotor", right: true, cell: (r) => rp(r.kotor), total: (x) => rp(sum(x, (r) => r.kotor)) },
-          { label: "Bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
-          { label: "HPP", right: true, cell: (r) => rp(r.hpp), total: (x) => rp(sum(x, (r) => r.hpp)) },
-          { label: "Laba Kotor", right: true, cell: (r) => rp(r.laba), total: (x) => rp(sum(x, (r) => r.laba)) },
+          { label: "Produk", sort: (r) => `${r.nama} ${r.label ?? ""}`, cell: (r) => (<><span className="font-medium">{r.nama}</span>{r.label ? <span className="block text-xs text-muted">{r.label}</span> : null}</>) },
+          { label: "Kategori", sort: (r) => r.kategori ?? "", cell: (r) => r.kategori ?? "-" },
+          { label: "Qty", right: true, sort: (r) => Number(r.qty), cell: (r) => num(r.qty), total: (x) => num(sum(x, (r) => r.qty)) },
+          { label: "Kotor", right: true, sort: (r) => Number(r.kotor), cell: (r) => rp(r.kotor), total: (x) => rp(sum(x, (r) => r.kotor)) },
+          { label: "Bersih", right: true, sort: (r) => Number(r.bersih), cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
+          { label: "HPP", right: true, sort: (r) => Number(r.hpp), cell: (r) => rp(r.hpp), total: (x) => rp(sum(x, (r) => r.hpp)) },
+          { label: "Laba Kotor", right: true, sort: (r) => Number(r.laba), cell: (r) => rp(r.laba), total: (x) => rp(sum(x, (r) => r.laba)) },
         ]}
       />
     );
@@ -212,11 +229,11 @@ export function Reports({ initialTab }: { initialTab: string }) {
         rows={data as Cat[]}
         rowKey={(r) => r.kategori}
         cols={[
-          { label: "Kategori", cell: (r) => r.kategori },
-          { label: "Qty", right: true, cell: (r) => num(r.qty), total: (x) => num(sum(x, (r) => r.qty)) },
-          { label: "Penjualan Bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
-          { label: "HPP", right: true, cell: (r) => rp(r.hpp), total: (x) => rp(sum(x, (r) => r.hpp)) },
-          { label: "Laba Kotor", right: true, cell: (r) => rp(r.laba), total: (x) => rp(sum(x, (r) => r.laba)) },
+          { label: "Kategori", sort: (r) => r.kategori, cell: (r) => r.kategori },
+          { label: "Qty", right: true, sort: (r) => Number(r.qty), cell: (r) => num(r.qty), total: (x) => num(sum(x, (r) => r.qty)) },
+          { label: "Penjualan Bersih", right: true, sort: (r) => Number(r.bersih), cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
+          { label: "HPP", right: true, sort: (r) => Number(r.hpp), cell: (r) => rp(r.hpp), total: (x) => rp(sum(x, (r) => r.hpp)) },
+          { label: "Laba Kotor", right: true, sort: (r) => Number(r.laba), cell: (r) => rp(r.laba), total: (x) => rp(sum(x, (r) => r.laba)) },
         ]}
       />
     );
@@ -228,10 +245,10 @@ export function Reports({ initialTab }: { initialTab: string }) {
           rows={data as Method[]}
           rowKey={(r) => `${r.metode}-${r.jenis}`}
           cols={[
-            { label: "Metode", cell: (r) => r.metode },
-            { label: "Jenis", cell: (r) => JENIS[r.jenis] ?? r.jenis },
-            { label: "Transaksi", right: true, cell: (r) => num(r.transaksi) },
-            { label: "Jumlah Diterima", right: true, cell: (r) => rp(r.jumlah), total: (x) => rp(sum(x, (r) => r.jumlah)) },
+            { label: "Metode", sort: (r) => r.metode, cell: (r) => r.metode },
+            { label: "Jenis", sort: (r) => JENIS[r.jenis] ?? r.jenis, cell: (r) => JENIS[r.jenis] ?? r.jenis },
+            { label: "Transaksi", right: true, sort: (r) => Number(r.transaksi), cell: (r) => num(r.transaksi) },
+            { label: "Jumlah Diterima", right: true, sort: (r) => Number(r.jumlah), cell: (r) => rp(r.jumlah), total: (x) => rp(sum(x, (r) => r.jumlah)) },
           ]}
         />
       </>
@@ -242,9 +259,9 @@ export function Reports({ initialTab }: { initialTab: string }) {
         rows={data as Cashier[]}
         rowKey={(r) => r.kasir_id}
         cols={[
-          { label: "Kasir", cell: (r) => r.nama ?? "-" },
-          { label: "Transaksi", right: true, cell: (r) => num(r.transaksi), total: (x) => num(sum(x, (r) => r.transaksi)) },
-          { label: "Penjualan Bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
+          { label: "Kasir", sort: (r) => r.nama ?? "", cell: (r) => r.nama ?? "-" },
+          { label: "Transaksi", right: true, sort: (r) => Number(r.transaksi), cell: (r) => num(r.transaksi), total: (x) => num(sum(x, (r) => r.transaksi)) },
+          { label: "Penjualan Bersih", right: true, sort: (r) => Number(r.bersih), cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
         ]}
       />
     );
@@ -256,9 +273,9 @@ export function Reports({ initialTab }: { initialTab: string }) {
           rows={data as Seller[]}
           rowKey={(r) => r.penjual_id}
           cols={[
-            { label: "Penjual", cell: (r) => r.nama ?? "-" },
-            { label: "Transaksi", right: true, cell: (r) => num(r.transaksi), total: (x) => num(sum(x, (r) => r.transaksi)) },
-            { label: "Penjualan Bersih", right: true, cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
+            { label: "Penjual", sort: (r) => r.nama ?? "", cell: (r) => r.nama ?? "-" },
+            { label: "Transaksi", right: true, sort: (r) => Number(r.transaksi), cell: (r) => num(r.transaksi), total: (x) => num(sum(x, (r) => r.transaksi)) },
+            { label: "Penjualan Bersih", right: true, sort: (r) => Number(r.bersih), cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
           ]}
         />
         <PenjualLog from={from} to={to} />

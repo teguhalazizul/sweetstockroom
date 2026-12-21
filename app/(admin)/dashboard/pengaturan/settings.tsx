@@ -315,10 +315,10 @@ function RoundingTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSetti
               <option value="1000">Rp1.000</option>
             </Select>
           </Field>
-          <Field label="Arah Pembulatan" htmlFor="r-mode">
+          <Field label="Arah Pembulatan" htmlFor="r-mode" hint="Terdekat dengan kelipatan Rp100: Rp21.520 jadi Rp21.500, Rp21.490 jadi Rp21.500.">
             <Select id="r-mode" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="w-48" disabled={!n}>
               <option value="bawah">Ke Bawah</option>
-              <option value="terdekat">Terdekat</option>
+              <option value="terdekat">Terdekat (Naik Atau Turun)</option>
               <option value="atas">Ke Atas</option>
             </Select>
           </Field>
@@ -338,13 +338,14 @@ function PointsTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSetting
   const [aktif, setAktif] = useState(s.poin_aktif);
   const [per, setPer] = useState(Number(s.poin_per_belanja));
   const [nilai, setNilai] = useState(Number(s.poin_nilai));
+  const [bulan, setBulan] = useState(String(s.poin_masa_berlaku ?? 0));
   const [busy, setBusy] = useState(false);
 
   async function save() {
     if (nilai <= 0) return toast.bad("Nilai 1 poin harus lebih dari Rp0.");
     setBusy(true);
     try {
-      onSaved(await saveSettings({ poin_aktif: aktif, poin_per_belanja: Math.max(0, per), poin_nilai: nilai }));
+      onSaved(await saveSettings({ poin_aktif: aktif, poin_per_belanja: Math.max(0, per), poin_nilai: nilai, poin_masa_berlaku: Number(bulan) }));
       toast.ok("Pengaturan poin disimpan.");
     } catch (err) {
       toast.bad(errMsg(err));
@@ -375,6 +376,33 @@ function PointsTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSetting
             <MoneyInput id="p-nilai" value={nilai} onChange={setNilai} className="w-40" />
           </div>
         </Field>
+        <Field
+          label="Masa Berlaku Poin"
+          htmlFor="p-masa"
+          hint={
+            Number(bulan) > 0
+              ? `Poin hangus bila pelanggan tidak mendapat poin baru selama ${bulan} bulan. Pengecekan berjalan otomatis setiap hari.`
+              : "Poin tidak pernah hangus."
+          }
+        >
+          <Select id="p-masa" value={bulan} onChange={(e) => setBulan(e.target.value)} className="w-56">
+            <option value="0">Tidak Hangus</option>
+            {[3, 6, 12, 18, 24].map((n) => (
+              <option key={n} value={n}>
+                {n} Bulan
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {Number(bulan) > 0 && Number(bulan) !== Number(s.poin_masa_berlaku ?? 0) ? (
+          <p role="note" className="rounded-[var(--radius-st-md)] border border-[#f5d9a8] bg-[#fff8eb] px-3 py-2 text-sm text-[#653e00]">
+            Setelah disimpan, poin pelanggan yang sudah lewat {bulan} bulan tanpa poin baru akan hangus saat pengecekan berikutnya. Cek dulu daftarnya di{" "}
+            <Link href="/dashboard/laporan/poin/kedaluwarsa" className="font-medium underline underline-offset-2">
+              Laporan Poin Kedaluwarsa
+            </Link>
+            .
+          </p>
+        ) : null}
         <p className="text-sm text-muted">
           Barang tertentu bisa diberi poin tambahan per unit lewat kolom <strong className="font-medium text-heading">Point Yang Didapatkan</strong> di form barang. Poin dihitung dari total setelah diskon.
         </p>

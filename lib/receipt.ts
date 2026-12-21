@@ -24,7 +24,7 @@ export type Receipt = {
   kasir: string | null;
   /** null bila migrasi penjual belum dijalankan */
   penjual?: string | null;
-  pelanggan: { nama: string; whatsapp: string | null; poin?: number } | null;
+  pelanggan: { nama: string; whatsapp: string | null; poin?: number; alamat?: string | null } | null;
   voucher: string | null;
   /** pajak, biaya, ongkir per jenis */
   charges?: { jenis: string; nama: string; persen: number | null; nominal: number }[];
@@ -48,6 +48,22 @@ export async function getReceipt(token: string): Promise<Receipt | null> {
 /** Nama barang dan variannya dipisah strip: "DANTE - Hitam / 52" */
 export function itemName(i: { nama: string; label: string | null }) {
   return i.label ? `${i.nama} - ${i.label}` : i.nama;
+}
+
+/** Persen diskon dari harga sebelum diskon, contoh "10%" atau "12,5%"; kosong bila 0 */
+export function diskonPersen(diskon: number, dasar: number) {
+  if (!diskon || dasar <= 0) return "";
+  const p = Math.round((diskon / dasar) * 1000) / 10;
+  return `${p.toLocaleString("id-ID")}%`;
+}
+
+/** Asal situs (https://domain) untuk link absolut di halaman server */
+export async function siteOrigin() {
+  const { headers } = await import("next/headers");
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
 }
 
 export function signedRp(n: number, rp: (v: number) => string) {

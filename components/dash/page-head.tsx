@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { periodDates, wibRange, todayWIB, type PeriodKey } from "@/lib/format";
+import { periodDates, wibRange, todayWIB, PERIOD_KEYS, type PeriodKey } from "@/lib/format";
 import { StPeriodChips } from "./st";
 
 /**
@@ -58,6 +58,6 @@ export function usePeriod(initial: PeriodKey = "hari_ini") {
 }
 
 /** Filter periode: chip Stitch yang sama dengan Beranda (dropdown di HP) */
-export function PeriodFilter({ p }: { p: ReturnType<typeof usePeriod> }) {
-  return <StPeriodChips p={p} />;
+export function PeriodFilter({ p, keys = PERIOD_KEYS }: { p: ReturnType<typeof usePeriod>; keys?: PeriodKey[] }) {
+  return <StPeriodChips p={p} keys={keys} />;
 }
