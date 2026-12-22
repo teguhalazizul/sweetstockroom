@@ -5,6 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 22 Des 2026 | `e2a4c6d` | teguh23ti | Palet warna baru di Dashboard dan kasir, tombol utama & tab aktif abu, badge satu warna | - |
 | 22 Des 2026 | `4f050ae` | teguh23ti | Laporan Retur, Import Stok dengan template Excel, alamat di daftar pelanggan, urutan menu Penjualan, tombol Terapkan | - |
 | 21 Des 2026 | `d7176bf` | teguhalazizul | Request Pembelian: ajukan barang, cek saat barang datang (qty/harga bisa diubah, barang tambahan), jadi Pembelian | 20261221000003 (sudah dijalankan) |
 | 21 Des 2026 | `d7176bf` | teguhalazizul | Retur barang & alamat pelanggan (backend), QR code ke invoice di struk & detail transaksi, catatan di sebelah nama barang, persen diskon di struk, keterangan pembulatan terdekat, filter Lokasi di Data Transaksi | 20261221000002 (sudah dijalankan) |
@@ -41,6 +42,14 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 ---
 
 ## 22 Desember 2026
+
+### `e2a4c6d` Palet warna baru
+*teguh23ti* · Tanpa migrasi, hanya tampilan
+- Font `#212121`, accent `#96B5C7` (grafik, garis loading, avatar), accent container `#D9E8ED` (menu sidebar aktif, baris terpilih), warning `#403023` / `#D8CEC5`, info `#FDEFB8` / `#FFF7E0`. Berlaku di Dashboard dan kasir; warna pink dihapus.
+- Tombol utama dan tab aktif abu `#E4E4E4`, saat disorot `#D6D6D6`.
+- Semua badge satu warna abu `#E4E4E4`; status dibaca dari tulisannya.
+- Link memakai warna font dan bergaris bawah. Merah untuk galat, batal, dan hapus serta hijau untuk untung dan stok masuk dipertahankan.
+- Semua warna diatur lewat token di `app/globals.css`.
 
 ### `4f050ae` Laporan Retur, Import Stok, alamat pelanggan
 *teguh23ti* · Tanpa migrasi
