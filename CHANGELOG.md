@@ -5,6 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 22 Des 2026 | `84840d4` | teguh23ti | Istilah retur disederhanakan di popup Retur dan Laporan Retur | - |
 | 22 Des 2026 | `7eb22c4` | teguh23ti | Detail transaksi: QR code di tengah, kalimat pindai dihapus | - |
 | 22 Des 2026 | `e2a4c6d` | teguh23ti | Palet warna baru di Dashboard dan kasir, tombol utama & tab aktif abu, badge satu warna | - |
 | 22 Des 2026 | `4f050ae` | teguh23ti | Laporan Retur, Import Stok dengan template Excel, alamat di daftar pelanggan, urutan menu Penjualan, tombol Terapkan | - |
@@ -43,6 +44,11 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 ---
 
 ## 22 Desember 2026
+
+### `84840d4` Istilah retur
+*teguh23ti* · Tanpa migrasi, hanya tampilan
+- Popup Retur (kasir dan Dashboard): "Barang Retur", "Kondisi Baik" / "Kondisi Rusak", "Pengembalian Uang Melalui", "Tunai".
+- Laporan Retur (filter, tabel, ringkasan, Excel) memakai istilah yang sama. Kondisi Baik tetap menambah stok, Kondisi Rusak tidak.
 
 ### `7eb22c4` QR di detail transaksi
 *teguh23ti* · Tanpa migrasi, hanya tampilan
