@@ -307,10 +307,7 @@ export function TransactionDetail({
                 )}
               </div>
 
-              <div className="self-center">
-                <QrCode value={invoiceUrl(d.struk_token)} caption={d.no_nota} className="w-32" />
-                <p className="mt-1 text-center text-xs text-muted">Pindai untuk membuka invoice</p>
-              </div>
+              <QrCode value={invoiceUrl(d.struk_token)} caption={d.no_nota} className="mx-auto w-32" />
 
               <div className="flex flex-wrap gap-2 border-t border-line pt-4">
                 <Button onClick={() => printReceipt(d.struk_token)}>
