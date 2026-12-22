@@ -33,7 +33,7 @@ function MethodTiles({ methods, value, onChange }: { methods: PaymentMethod[]; v
             onClick={() => onChange(m.id)}
             className={cx(
               "flex min-h-14 flex-col items-center justify-center gap-1 rounded-[var(--radius-ui)] border px-2 text-center text-xs font-medium",
-              value === m.id ? "border-ink bg-ink text-white" : "border-line-strong bg-panel hover:bg-cream",
+              value === m.id ? "border-outline bg-btn text-ink" : "border-line-strong bg-panel hover:bg-cream",
             )}
           >
             <Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -318,7 +318,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
         footer={
           <>
             <Button onClick={onClose}>Kembali</Button>
-            <Button variant="accent" onClick={() => submit(pin || undefined)} loading={busy} disabled={!lunas} className="min-w-52" title="F12">
+            <Button variant="primary" onClick={() => submit(pin || undefined)} loading={busy} disabled={!lunas} className="min-w-52" title="F12">
               {lunas ? "Simpan & Cetak Struk" : alloc.error ? "Periksa Pembayaran" : `Kurang ${rp(sisa)}`} <kbd className="text-xs font-normal opacity-75">F12</kbd>
             </Button>
           </>
@@ -342,7 +342,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
               {totals.itemDisc + totals.trxDisc + totals.voucherDisc + totals.poinDisc ? (
                 <>
                   <dt className="text-muted">Total Diskon</dt>
-                  <dd className="num text-right text-accent">-{rp(totals.itemDisc + totals.trxDisc + totals.voucherDisc + totals.poinDisc)}</dd>
+                  <dd className="num text-right text-ink">-{rp(totals.itemDisc + totals.trxDisc + totals.voucherDisc + totals.poinDisc)}</dd>
                 </>
               ) : null}
               {totals.pajakRows.map((x) => (

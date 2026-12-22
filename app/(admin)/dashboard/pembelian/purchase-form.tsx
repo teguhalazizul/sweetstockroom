@@ -197,7 +197,7 @@ export function PurchaseForm() {
                           type="button"
                           onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}
                           aria-label={`Hapus ${l.v.products.nama}`}
-                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-[#b3261e] hover:bg-[#ffedea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:size-9"
+                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-9"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                         </button>
@@ -227,7 +227,7 @@ export function PurchaseForm() {
                   key={o.t}
                   className={cx(
                     "flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-st)] border px-4 text-sm font-medium",
-                    lunas === o.v ? "border-ink bg-ink text-white" : "border-line-strong text-heading hover:bg-cream",
+                    lunas === o.v ? "border-outline bg-btn text-ink" : "border-line-strong text-heading hover:bg-cream",
                   )}
                 >
                   <input type="radio" name="lunas" className="sr-only" checked={lunas === o.v} onChange={() => setLunas(o.v)} />
@@ -297,10 +297,10 @@ export function PurchaseForm() {
             </div>
             <div className="flex justify-between font-medium">
               <span>Sisa hutang</span>
-              <span className={cx("num", total - bayar > 0 ? "text-[#b45309]" : "text-heading")}>{rp(total - bayar)}</span>
+              <span className={cx("num", total - bayar > 0 ? "text-warn" : "text-heading")}>{rp(total - bayar)}</span>
             </div>
             {err ? (
-              <p role="alert" className="rounded-[var(--radius-st)] bg-[#ffedea] px-3 py-2 text-[#93000b]">
+              <p role="alert" className="rounded-[var(--radius-st)] bg-bad-bg px-3 py-2 text-bad">
                 {err}
               </p>
             ) : null}

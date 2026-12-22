@@ -201,7 +201,7 @@ export function LabaRugi() {
       </PageHead>
 
       {!loading && hargaKosong > 0 ? (
-        <p role="note" className="mb-4 rounded-[var(--radius-st-md)] border border-[#f5d9a8] bg-[#fff8eb] px-4 py-3 text-sm text-[#653e00]">
+        <p role="note" className="mb-4 rounded-[var(--radius-st-md)] border border-info bg-info-bg px-4 py-3 text-sm text-ink">
           {angka(hargaKosong)} barang belum punya harga dasar, jadi HPP bisa lebih kecil dan laba terlihat lebih besar dari aslinya.{" "}
           <Link href="/dashboard/produk?filter=harga_beli" className="font-semibold underline underline-offset-2">
             Lengkapi Harga Dasar
@@ -220,9 +220,9 @@ export function LabaRugi() {
           </button>
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(220px,1fr)_3fr]">
-          <div className="rounded-[var(--radius-st-md)] bg-[#f3f4f6] px-4 py-4">
-            <p className="text-sm text-[#4b5563]">Laba Bersih</p>
-            <p className={cx("num mt-1 text-[clamp(22px,5vw,28px)] font-bold leading-9", labaBersih < 0 ? "text-[#b3261e]" : "text-heading")}>{loading ? "–" : neg(labaBersih)}</p>
+          <div className="rounded-[var(--radius-st-md)] bg-soft px-4 py-4">
+            <p className="text-sm text-heading">Laba Bersih</p>
+            <p className={cx("num mt-1 text-[clamp(22px,5vw,28px)] font-bold leading-9", labaBersih < 0 ? "text-bad" : "text-heading")}>{loading ? "–" : neg(labaBersih)}</p>
             <p className="mt-1 text-xs text-muted">
               Laba kotor {loading ? "–" : neg(labaKotor)} · Margin {loading ? "–" : margin}
             </p>
@@ -254,7 +254,7 @@ export function LabaRugi() {
             </p>
             <p>
               <strong>Pemasukan dan Pengeluaran Lain</strong> diambil dari{" "}
-              <Link href="/dashboard/keuangan" className="font-medium text-rose underline-offset-2 hover:underline">
+              <Link href="/dashboard/keuangan" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
                 Database &gt; Keuangan
               </Link>
               . Pembelian barang ke supplier tidak dihitung sebagai pengeluaran di sini; biayanya masuk lewat HPP saat barang terjual.
@@ -266,7 +266,7 @@ export function LabaRugi() {
                   <p className="font-semibold">{k}</p>
                   <ul className="mt-0.5">
                     {list.map(([nama, n]) => (
-                      <li key={nama} className="flex justify-between gap-4 pl-3 text-[#4b5563]">
+                      <li key={nama} className="flex justify-between gap-4 pl-3 text-heading">
                         <span>{nama}</span>
                         <span className="num">{rp(n)}</span>
                       </li>
@@ -289,7 +289,7 @@ export function LabaRugi() {
               <legend className="sr-only">Tampilkan Kategori</legend>
               {adaKategori.map((k) => (
                 <label key={k} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-heading lg:min-h-9">
-                  <input type="checkbox" checked={pilih.has(k)} onChange={() => togglePilih(k)} className="size-5 accent-[#e11d74]" />
+                  <input type="checkbox" checked={pilih.has(k)} onChange={() => togglePilih(k)} className="size-5 accent-ink" />
                   {k}
                 </label>
               ))}
@@ -324,15 +324,15 @@ export function LabaRugi() {
                   <tr key={r.id}>
                     <td className={cx(stDataTd, "num whitespace-nowrap pl-4 text-heading sm:pl-5")}>{fmtDate(r.waktu)}</td>
                     <td className={cx(stDataTd, "whitespace-nowrap")}>{r.kategori}</td>
-                    <td className={cx(stDataTd, "num text-right font-medium", r.nominal < 0 ? "text-[#b3261e]" : "text-[#005320]")}>{angka(r.nominal)}</td>
-                    <td className={cx(stDataTd, "num text-right", r.trxId ? "text-[#b3261e]" : "text-muted")}>{r.trxId ? angka(r.hpp) : "-"}</td>
+                    <td className={cx(stDataTd, "num text-right font-medium", r.nominal < 0 ? "text-bad" : "text-ok")}>{angka(r.nominal)}</td>
+                    <td className={cx(stDataTd, "num text-right", r.trxId ? "text-bad" : "text-muted")}>{r.trxId ? angka(r.hpp) : "-"}</td>
                     <td className={cx(stDataTd, "pr-4 sm:pr-5")}>
                       {r.trxId ? (
                         <>
                           <button
                             type="button"
                             onClick={() => setDetail(r.trxId)}
-                            className="num min-h-11 whitespace-nowrap font-medium text-rose underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-0"
+                            className="num min-h-11 whitespace-nowrap font-medium text-ink underline underline-offset-2 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-0"
                           >
                             {r.catatan}
                           </button>
@@ -346,12 +346,12 @@ export function LabaRugi() {
               </tbody>
               <tfoot>
                 <tr className="font-semibold text-heading">
-                  <td colSpan={2} className="border-t border-line bg-[#f9fafb] py-3 pl-4 sm:pl-5">
+                  <td colSpan={2} className="border-t border-line bg-canvas py-3 pl-4 sm:pl-5">
                     Total
                   </td>
-                  <td className="num border-t border-line bg-[#f9fafb] px-2.5 py-3 text-right">{neg(filtered.reduce((s, r) => s + r.nominal, 0))}</td>
-                  <td className="num border-t border-line bg-[#f9fafb] px-2.5 py-3 text-right">{rp(filtered.reduce((s, r) => s + r.hpp, 0))}</td>
-                  <td className="border-t border-line bg-[#f9fafb] py-3 pr-4 sm:pr-5" />
+                  <td className="num border-t border-line bg-canvas px-2.5 py-3 text-right">{neg(filtered.reduce((s, r) => s + r.nominal, 0))}</td>
+                  <td className="num border-t border-line bg-canvas px-2.5 py-3 text-right">{rp(filtered.reduce((s, r) => s + r.hpp, 0))}</td>
+                  <td className="border-t border-line bg-canvas py-3 pr-4 sm:pr-5" />
                 </tr>
               </tfoot>
             </table>
@@ -368,8 +368,8 @@ export function LabaRugi() {
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "ok" | "bad" }) {
   return (
     <div className="min-w-0">
-      <dt className="text-sm text-[#4b5563]">{label}</dt>
-      <dd className={cx("num mt-1 text-base font-semibold [overflow-wrap:anywhere]", tone === "ok" ? "text-[#005320]" : tone === "bad" ? "text-[#b3261e]" : "text-heading")}>{value}</dd>
+      <dt className="text-sm text-heading">{label}</dt>
+      <dd className={cx("num mt-1 text-base font-semibold [overflow-wrap:anywhere]", tone === "ok" ? "text-ok" : tone === "bad" ? "text-bad" : "text-heading")}>{value}</dd>
     </div>
   );
 }

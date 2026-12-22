@@ -15,7 +15,7 @@ function Brand() {
   return (
     <Link
       href="/dashboard"
-      className="flex items-center gap-3 rounded-[var(--radius-st)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+      className="flex items-center gap-3 rounded-[var(--radius-st)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
       aria-label="Sweet Stockroom, Beranda"
     >
       <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-st)] bg-brand text-white">
@@ -34,14 +34,14 @@ function PendingMark() {
   const { pending } = useLinkStatus();
   return pending ? (
     <>
-      <Spinner className="size-3.5 shrink-0 text-rose" />
+      <Spinner className="size-3.5 shrink-0 text-ink" />
       <span className="sr-only">Memuat</span>
     </>
   ) : null;
 }
 
 const rowBase =
-  "flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-st)] pr-3 text-left text-sm transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose";
+  "flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-st)] pr-3 text-left text-sm transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink";
 const indent = ["pl-3", "pl-10", "pl-14"];
 
 function NavItems({
@@ -98,7 +98,7 @@ function NavItems({
               className={cx(
                 rowBase,
                 indent[depth],
-                active ? "bg-[#ffecef] font-medium text-[#8f0045]" : "text-heading hover:bg-canvas",
+                active ? "bg-accent-bg font-medium text-ink" : "text-heading hover:bg-canvas",
               )}
             >
               {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
@@ -143,8 +143,8 @@ function GroupRow({
           rowBase,
           indent[depth],
           "hover:bg-canvas",
-          containsActive && !expanded ? "font-medium text-[#8f0045]" : "text-heading",
-          depth === 0 ? "font-medium" : "",
+          containsActive && !expanded ? "font-semibold text-ink" : "text-heading",
+          depth === 0 && !(containsActive && !expanded) ? "font-medium" : "",
         )}
       >
         {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
@@ -223,7 +223,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
       {access.kasir ? (
       <Link
         href="/kasir"
-        className="flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-st)] bg-brand px-3 text-sm font-semibold text-white transition-colors duration-[120ms] hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2"
+        className="flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-st)] bg-btn px-3 text-sm font-semibold text-ink transition-colors duration-[120ms] hover:bg-btn-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
       >
         <Monitor className="size-4" aria-hidden="true" />
         Buka Kasir
@@ -236,7 +236,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
         <button
           type="button"
           onClick={logout}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium text-rose hover:bg-[#ffecef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium text-ink hover:bg-accent-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
         >
           <LogOut className="size-4" aria-hidden="true" />
           Keluar
@@ -263,7 +263,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
           onClick={() => setDrawer(true)}
           aria-label="Buka Menu"
           aria-expanded={drawer}
-          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
         >
           <Menu className="size-5" aria-hidden="true" />
         </button>
@@ -280,7 +280,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
                 onClick={() => setDrawer(false)}
                 aria-label="Tutup Menu"
                 autoFocus
-                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>

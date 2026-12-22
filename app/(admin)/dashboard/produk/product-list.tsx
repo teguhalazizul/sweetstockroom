@@ -32,9 +32,9 @@ type Variant = NonNullable<Product["product_variants"]>[number];
 type SortKey = "kode" | "nama" | "kategori" | "jual" | "dasar" | "stok" | "diskon" | "tipe" | "skor";
 
 /* Kelas bersama (design system Stitch) */
-const th = "whitespace-nowrap border-b border-line bg-[#f3f4f6] px-2.5 py-3 text-left text-xs font-medium text-[#4b5563]";
+const th = "whitespace-nowrap border-b border-line bg-soft px-2.5 py-3 text-left text-xs font-medium text-heading";
 const td = "border-b border-line px-2.5 py-3 align-middle";
-const subTh = "whitespace-nowrap px-3 py-2 text-left text-[11px] font-medium text-[#4b5563]";
+const subTh = "whitespace-nowrap px-3 py-2 text-left text-[11px] font-medium text-heading";
 
 const angka = (n: number) => new Intl.NumberFormat("id-ID").format(Math.round(n));
 
@@ -257,7 +257,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
           type="button"
           onClick={() => setSort((s) => ({ key, dir: s.key === key ? (s.dir === 1 ? -1 : 1) : 1 }))}
           className={cx(
-            "inline-flex min-h-8 items-center gap-1 rounded-[6px] hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose",
+            "inline-flex min-h-8 items-center gap-1 rounded-[6px] hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
             right && "flex-row-reverse text-right",
             on && "text-heading",
           )}
@@ -272,7 +272,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
           ) : (
             label
           )}
-          <Icon className={cx("size-3.5", on ? "text-rose" : "text-[#9ca3af]")} aria-hidden="true" />
+          <Icon className={cx("size-3.5", on ? "text-ink" : "text-outline")} aria-hidden="true" />
         </button>
       </th>
     );
@@ -358,10 +358,10 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                 aria-pressed={f.on}
                 onClick={() => f.set(!f.on)}
                 className={cx(
-                  "inline-flex min-h-11 items-center rounded-full border px-3.5 text-xs font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-8",
+                  "inline-flex min-h-11 items-center rounded-full border px-3.5 text-xs font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-8",
                   !f.on && "border-line bg-panel text-heading hover:border-line-strong hover:bg-cream",
-                  f.on && f.tone === "warn" && "border-[#f5c46b] bg-warn-bg text-warn",
-                  f.on && f.tone === "brand" && "border-ink bg-ink text-white",
+                  f.on && f.tone === "warn" && "border-warn bg-warn-bg text-warn",
+                  f.on && f.tone === "brand" && "border-outline bg-btn text-ink",
                 )}
               >
                 {f.label}
@@ -389,7 +389,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
         <section aria-label="Daftar Barang Atau Jasa" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
           {/* Manajemen bulk: muncul setelah memilih baris */}
           {picked.size ? (
-            <div role="region" aria-label="Manajemen Bulk" className="flex flex-wrap items-center gap-2 border-b border-line bg-[#fff5f8] px-4 py-2.5">
+            <div role="region" aria-label="Manajemen Bulk" className="flex flex-wrap items-center gap-2 border-b border-line bg-accent-bg px-4 py-2.5">
               <p className="mr-auto text-sm font-medium text-heading">
                 <span className="num">{picked.size}</span> produk dipilih
               </p>
@@ -412,7 +412,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
               <button
                 type="button"
                 onClick={() => setPicked(new Set())}
-                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-muted hover:bg-panel hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:size-10"
+                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-muted hover:bg-panel hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-10"
                 aria-label="Batalkan Pilihan"
               >
                 <X className="size-4" aria-hidden="true" />
@@ -433,7 +433,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                       }}
                       onChange={togglePage}
                       aria-label="Pilih Semua Produk Di Halaman Ini"
-                      className="size-4 accent-[#e11d74]"
+                      className="size-4 accent-ink"
                     />
                   </th>
                   <th className={cx(th, "w-11 pr-0")}>
@@ -456,7 +456,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                   const s = info.get(p.id)!;
                   const isOpen = open.has(p.id);
                   const isPicked = picked.has(p.id);
-                  const bg = isPicked ? "bg-[#fff5f8]" : isOpen ? "bg-[#fffafc]" : "bg-panel";
+                  const bg = isPicked ? "bg-accent-bg" : isOpen ? "bg-canvas" : "bg-panel";
                   const cell = cx(td, bg);
                   return (
                     <Fragment key={p.id}>
@@ -467,7 +467,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                             checked={isPicked}
                             onChange={() => togglePick(p.id)}
                             aria-label={`Pilih ${p.nama}`}
-                            className="size-4 accent-[#e11d74]"
+                            className="size-4 accent-ink"
                           />
                         </td>
                         <td className={cx(cell, "pr-0")}>
@@ -487,7 +487,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                                   return n;
                                 })
                               }
-                              className="mt-0.5 flex min-h-8 items-center gap-0.5 rounded-[6px] text-xs font-medium text-rose hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                              className="mt-0.5 flex min-h-8 items-center gap-0.5 rounded-[6px] text-xs font-medium text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                             >
                               {isOpen ? <ChevronDown className="size-3.5" aria-hidden="true" /> : <ChevronRight className="size-3.5" aria-hidden="true" />}
                               {s.vs.length} varian
@@ -497,7 +497,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                         <td className={cx(cell, "min-w-[180px]")}>
                           <span className="inline-flex items-center gap-1.5 font-medium text-heading">
                             {p.nama}
-                            {p.favorit ? <Star className="size-3.5 shrink-0 fill-rose text-rose" aria-label="Favorit" /> : null}
+                            {p.favorit ? <Star className="size-3.5 shrink-0 fill-accent text-ink" aria-label="Favorit" /> : null}
                           </span>
                           <span className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-muted">
                             {p.brands?.nama ? <span>{p.brands.nama}</span> : null}
@@ -522,7 +522,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                             <span className="text-muted">-</span>
                           )}
                         </td>
-                        <td className={cx(cell, "num whitespace-nowrap", s.diskon ? "font-medium text-[#be185d]" : "")}>{s.diskonText}</td>
+                        <td className={cx(cell, "num whitespace-nowrap", s.diskon ? "font-medium text-ink" : "")}>{s.diskonText}</td>
                         <td className={cx(cell, "whitespace-nowrap")}>{s.tipe}</td>
                         <td className={cell}>
                           {s.missing.length ? (
@@ -537,7 +537,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                         <td className={cx(cell, "z-[1] pr-4 text-right lg:sticky lg:right-0 lg:shadow-[-1px_0_0_var(--color-line)]")}>
                           <Link
                             href={`/dashboard/produk/${p.id}`}
-                            className="inline-flex min-h-11 items-center rounded-[var(--radius-st)] border border-line-strong bg-panel px-4 text-sm font-medium text-heading hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-9"
+                            className="inline-flex min-h-11 items-center rounded-[var(--radius-st)] border border-line-strong bg-panel px-4 text-sm font-medium text-heading hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9"
                             aria-label={`Detail ${p.nama}`}
                           >
                             Detail
@@ -546,10 +546,10 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                       </tr>
                       {isOpen ? (
                         <tr>
-                          <td colSpan={12} className="border-b border-line bg-[#fffafc] px-4 pb-4 pt-1 sm:pl-[92px]">
+                          <td colSpan={12} className="border-b border-line bg-canvas px-4 pb-4 pt-1 sm:pl-[92px]">
                             <div className="overflow-hidden rounded-[8px] border border-line bg-panel">
                               <table className="w-full text-xs">
-                                <thead className="bg-[#f3f4f6]">
+                                <thead className="bg-soft">
                                   <tr>
                                     <th className={subTh}>Varian</th>
                                     <th className={subTh}>Kode</th>

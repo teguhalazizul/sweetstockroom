@@ -139,7 +139,7 @@ export function ImportClient() {
             </div>
           ) : null}
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/dashboard/produk?filter=harga_beli" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] bg-ink px-4 text-sm font-medium text-white">
+            <Link href="/dashboard/produk?filter=harga_beli" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] bg-btn px-4 text-sm font-semibold text-ink hover:bg-btn-hover">
               Lengkapi Harga Beli
             </Link>
             <Button onClick={() => { setDone(null); setResult(null); setProducts([]); setFileName(""); }}>Import File Lain</Button>

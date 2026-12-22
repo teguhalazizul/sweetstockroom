@@ -243,10 +243,10 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
       <section aria-label="Unduh Laporan" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2 text-sm text-heading">
-            <Info className="mt-0.5 size-4 shrink-0 text-[#a56a07]" aria-hidden="true" />
+            <Info className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden="true" />
             <span>
               File Excel berisi kolom transaksi yang sedang tampil. Rincian barang per transaksi ada di laporan{" "}
-              <Link href="/dashboard/laporan?tab=produk" className="font-medium text-rose underline-offset-2 hover:underline">
+              <Link href="/dashboard/laporan?tab=produk" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
                 Penjualan Barang
               </Link>
               .
@@ -337,7 +337,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
                         <button
                           type="button"
                           onClick={() => onDetail(r.id)}
-                          className="num min-h-11 whitespace-nowrap text-left font-medium text-rose underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-0"
+                          className="num min-h-11 whitespace-nowrap text-left font-medium text-ink underline underline-offset-2 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-0"
                         >
                           {r.nota}
                         </button>
@@ -355,7 +355,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
                     {show("pelanggan") ? <td className={cx(stDataTd, "whitespace-nowrap")}>{r.pelanggan}</td> : null}
                     {show("metode") ? <td className={cx(stDataTd, "whitespace-nowrap")}>{r.metode.join(", ") || <span className="text-muted">-</span>}</td> : null}
                     {show("untung") ? (
-                      <td className={cx(stDataTd, "num text-right font-medium", r.untung < 0 ? "text-[#b3261e]" : "text-[#005320]")}>{angka(r.untung)}</td>
+                      <td className={cx(stDataTd, "num text-right font-medium", r.untung < 0 ? "text-bad" : "text-ok")}>{angka(r.untung)}</td>
                     ) : null}
                     {show("tagihan") ? <td className={cx(stDataTd, "num text-right text-heading")}>{angka(r.tagihan)}</td> : null}
                     {show("dibayar") ? <td className={cx(stDataTd, "num text-right text-heading")}>{angka(r.dibayar)}</td> : null}
@@ -370,7 +370,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
                       tagihan: sum((r) => r.tagihan),
                       dibayar: sum((r) => r.dibayar),
                     };
-                    const cls = cx("border-t border-line bg-[#f9fafb] px-2.5 py-3", i === 0 && "pl-4", i === cols.length - 1 && "pr-4");
+                    const cls = cx("border-t border-line bg-canvas px-2.5 py-3", i === 0 && "pl-4", i === cols.length - 1 && "pr-4");
                     if (i === 0) return <td key={c.key} className={cx(cls, "whitespace-nowrap")}>Total {angka(filtered.length)} transaksi</td>;
                     return (
                       <td key={c.key} className={cx(cls, "num whitespace-nowrap text-right")}>
@@ -419,7 +419,7 @@ function AturKolom({ hidden, onToggle }: { hidden: Set<ColKey>; onToggle: (k: Co
           <legend className="sr-only">Kolom Yang Ditampilkan</legend>
           {COLS.map((c) => (
             <label key={c.key} className={cx("flex min-h-11 items-center gap-3 rounded-[8px] px-2 text-sm text-heading lg:min-h-9", c.key === "nota" ? "opacity-60" : "hover:bg-cream")}>
-              <input type="checkbox" className="size-4 accent-[#e11d74]" checked={!hidden.has(c.key)} disabled={c.key === "nota"} onChange={() => onToggle(c.key)} />
+              <input type="checkbox" className="size-4 accent-ink" checked={!hidden.has(c.key)} disabled={c.key === "nota"} onChange={() => onToggle(c.key)} />
               {c.label.replace(" (Rp)", "")}
             </label>
           ))}

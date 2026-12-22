@@ -224,7 +224,7 @@ export function ReceiveForm({ id }: { id: string }) {
                           type="button"
                           onClick={() => setTambahan((ls) => ls.filter((_, j) => j !== i))}
                           aria-label={`Hapus ${t.nama}`}
-                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-[#b3261e] hover:bg-[#ffedea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:size-9"
+                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-9"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                         </button>
@@ -261,7 +261,7 @@ export function ReceiveForm({ id }: { id: string }) {
                   key={o.t}
                   className={cx(
                     "flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-st)] border px-4 text-sm font-medium",
-                    lunas === o.v ? "border-ink bg-ink text-white" : "border-line-strong text-heading hover:bg-cream",
+                    lunas === o.v ? "border-outline bg-btn text-ink" : "border-line-strong text-heading hover:bg-cream",
                   )}
                 >
                   <input type="radio" name="tr-lunas" className="sr-only" checked={lunas === o.v} onChange={() => setLunas(o.v)} />
@@ -310,9 +310,9 @@ export function ReceiveForm({ id }: { id: string }) {
           <section aria-label="Ringkasan" className="flex flex-col gap-3 rounded-[var(--radius-st-md)] border border-line bg-panel p-4 text-sm">
             <h2 className="text-base font-semibold text-heading">Ringkasan</h2>
             {beda ? (
-              <p className="rounded-[var(--radius-st)] bg-[#fff4e5] px-3 py-2 text-[#8a4b00]">{beda} barang tidak sesuai request. Perbedaannya tercatat di riwayat request.</p>
+              <p className="rounded-[var(--radius-st)] bg-warn-bg px-3 py-2 text-warn">{beda} barang tidak sesuai request. Perbedaannya tercatat di riwayat request.</p>
             ) : (
-              <p className="rounded-[var(--radius-st)] bg-[#e6f4ea] px-3 py-2 text-[#005320]">Semua barang datang sesuai request.</p>
+              <p className="rounded-[var(--radius-st)] bg-ok-bg px-3 py-2 text-ok">Semua barang datang sesuai request.</p>
             )}
             <div className="flex justify-between">
               <span className="text-muted">Subtotal ({items.reduce((s, i) => s + (cek[i.id]?.qty ?? 0), 0) + tambahan.reduce((s, t) => s + t.qty, 0)} pcs)</span>
@@ -336,10 +336,10 @@ export function ReceiveForm({ id }: { id: string }) {
             </div>
             <div className="flex justify-between font-medium">
               <span>Sisa Hutang</span>
-              <span className={cx("num", total - bayar > 0 ? "text-[#b45309]" : "text-heading")}>{rp(total - bayar)}</span>
+              <span className={cx("num", total - bayar > 0 ? "text-warn" : "text-heading")}>{rp(total - bayar)}</span>
             </div>
             {err ? (
-              <p role="alert" className="rounded-[var(--radius-st)] bg-[#ffedea] px-3 py-2 text-[#93000b]">
+              <p role="alert" className="rounded-[var(--radius-st)] bg-bad-bg px-3 py-2 text-bad">
                 {err}
               </p>
             ) : null}

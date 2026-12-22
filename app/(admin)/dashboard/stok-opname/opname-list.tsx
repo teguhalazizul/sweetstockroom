@@ -122,7 +122,7 @@ export function OpnameList({ openId }: { openId: string | null }) {
                       <td className={stDataTd}>{r.profiles?.nama ?? "-"}</td>
                       <td className={cx(stDataTd, "num text-right")}>{angka(r.stock_opname_items.length)}</td>
                       <td className={cx(stDataTd, "text-right")}>{beda.length ? <StPill tone="warn">{angka(beda.length)}</StPill> : <StPill tone="ok">Semua sesuai</StPill>}</td>
-                      <td className={cx(stDataTd, "num whitespace-nowrap text-right", nilaiSelisih < 0 ? "text-[#93000b]" : "text-heading")}>{nilai(nilaiSelisih)}</td>
+                      <td className={cx(stDataTd, "num whitespace-nowrap text-right", nilaiSelisih < 0 ? "text-bad" : "text-heading")}>{nilai(nilaiSelisih)}</td>
                       <td className={cx(stDataTd, "max-w-[240px] text-muted")}>{r.catatan || "-"}</td>
                       <td className={cx(stDataTd, "pr-4 text-right")}>
                         <button type="button" onClick={() => setDetail(r.id)} className={stRowBtn} aria-label={`Detail ${r.no_opname}`}>
@@ -166,7 +166,7 @@ function OpnameDetail({ o }: { o: Opname }) {
         </div>
         <div>
           <dt className="text-xs text-muted">Nilai Selisih</dt>
-          <dd className={cx("num font-medium", total < 0 && "text-[#93000b]")}>{nilai(total)}</dd>
+          <dd className={cx("num font-medium", total < 0 && "text-bad")}>{nilai(total)}</dd>
         </div>
       </dl>
       {o.catatan ? <p className="rounded-[var(--radius-st)] bg-canvas px-3 py-2 text-sm">{o.catatan}</p> : null}

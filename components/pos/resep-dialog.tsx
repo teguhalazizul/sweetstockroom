@@ -101,7 +101,7 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
               href={waPengingatUrl({ nama: customer.nama, whatsapp: customer.whatsapp, poin, kedaluwarsa: hangus }, toko)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-rose hover:underline"
+              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink underline underline-offset-2 hover:decoration-2"
             >
               <MessageCircle className="size-4" aria-hidden="true" />
               Kirim Pengingat

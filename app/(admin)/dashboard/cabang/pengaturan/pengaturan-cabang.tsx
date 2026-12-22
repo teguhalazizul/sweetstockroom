@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from "lucide-react";
 import { Dialog, Segmented, cx, toast } from "@/components/ui";
 import { PageHead, Shell } from "@/components/dash/page-head";
-import { stBtnOutline, stBtnPrimary, stDataTd, stDataTh, stField, stRowBtn } from "@/components/dash/st";
+import { stBtn, stBtnOutline, stBtnPrimary, stDataTd, stDataTh, stField, stRowBtn } from "@/components/dash/st";
 import { hitungStok, rentangAcara, useBarang, useCabang, type Cabang, type JenisCabang } from "@/lib/cabang";
 import { JenisPill, angka } from "../shared";
 
@@ -86,7 +86,7 @@ export function PengaturanCabang() {
                             {c.aktif ? "Arsipkan" : "Aktifkan"}
                           </button>
                           {!dipakai(c.id) ? (
-                            <button type="button" onClick={() => setHapus(c)} className={cx(stRowBtn, "border-[#f2b8b5] text-[#b3261e] hover:bg-[#fff5f4]")}>
+                            <button type="button" onClick={() => setHapus(c)} className={cx(stRowBtn, "border-bad/40 text-bad hover:bg-bad-bg")}>
                               <Trash2 className="mr-1.5 size-3.5" aria-hidden="true" />
                               Hapus
                             </button>
@@ -106,7 +106,7 @@ export function PengaturanCabang() {
       </section>
 
       {error ? (
-        <p role="alert" className="mt-4 rounded-[var(--radius-st)] bg-[#ffedea] px-3 py-2 text-sm text-[#93000b]">
+        <p role="alert" className="mt-4 rounded-[var(--radius-st)] bg-bad-bg px-3 py-2 text-sm text-bad">
           {error}{" "}
           <button type="button" className="font-medium underline" onClick={() => void reload()}>
             Coba Lagi
@@ -144,7 +144,7 @@ export function PengaturanCabang() {
             </button>
             <button
               type="button"
-              className={cx(stBtnPrimary, "bg-[#b3261e] hover:bg-[#93000b]")}
+              className={cx(stBtn, "bg-bad font-semibold text-white hover:bg-bad/90")}
               onClick={async () => {
                 if (!hapus) return;
                 try {
@@ -236,9 +236,9 @@ function Input({ label, value, onChange, error, ...rest }: { label: string; valu
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-heading">
         {label}
       </label>
-      <input id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error || undefined} className={cx(stField, "px-3", error && "border-[#b3261e]")} {...rest} />
+      <input id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error || undefined} className={cx(stField, "px-3", error && "border-bad")} {...rest} />
       {error ? (
-        <p role="alert" className="mt-1 text-xs text-[#b3261e]">
+        <p role="alert" className="mt-1 text-xs text-bad">
           {error}
         </p>
       ) : null}

@@ -136,7 +136,7 @@ export function OpnameForm() {
                           type="button"
                           onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}
                           aria-label={`Hapus ${l.v.products.nama} ${l.v.sku}`}
-                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-[#b3261e] hover:bg-[#ffedea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:size-9"
+                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-9"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                         </button>
@@ -157,7 +157,7 @@ export function OpnameForm() {
           <p className="text-muted">
             <span className="font-medium text-heading">{counted.length}</span> dari {lines.length} barang dihitung ·{" "}
             <span className="font-medium text-heading">{beda.length}</span> selisih · nilai selisih{" "}
-            <span className={cx("num font-medium", nilaiSelisih < 0 ? "text-[#93000b]" : "text-heading")}>{nilaiSelisih < 0 ? `-${rp(-nilaiSelisih)}` : rp(nilaiSelisih)}</span>
+            <span className={cx("num font-medium", nilaiSelisih < 0 ? "text-bad" : "text-heading")}>{nilaiSelisih < 0 ? `-${rp(-nilaiSelisih)}` : rp(nilaiSelisih)}</span>
           </p>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => pushWithProgress(router, "/dashboard/stok-opname")}>
@@ -169,7 +169,7 @@ export function OpnameForm() {
           </div>
         </section>
         {err ? (
-          <p role="alert" className="rounded-[var(--radius-st)] bg-[#ffedea] px-3 py-2 text-sm text-[#93000b]">
+          <p role="alert" className="rounded-[var(--radius-st)] bg-bad-bg px-3 py-2 text-sm text-bad">
             {err}
           </p>
         ) : null}

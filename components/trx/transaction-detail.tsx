@@ -204,7 +204,7 @@ export function TransactionDetail({
                         <p className="text-xs text-muted">
                           {[i.label_varian, i.sku].filter(Boolean).join(" · ")} · {i.qty} x {rp(i.harga_jual)}
                         </p>
-                        {Number(i.diskon_item) ? <p className="text-xs text-accent">Diskon item {rp(i.diskon_item)}</p> : null}
+                        {Number(i.diskon_item) ? <p className="text-xs text-ink">Diskon item {rp(i.diskon_item)}</p> : null}
                         {i.catatan ? <p className="text-xs italic text-muted">{i.catatan}</p> : null}
                         {diretur.get(i.id) ? <p className="text-xs text-warn">Diretur {diretur.get(i.id)} unit</p> : null}
                       </div>

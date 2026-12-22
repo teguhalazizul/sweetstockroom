@@ -4,15 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { rp, fmtDate } from "@/lib/format";
 
 /**
- * Grafik batang satu seri (DSB-03). Warna data #b0582c: turunan hue bata brand,
- * lolos validator dataviz (lightness band, chroma floor, kontras >= 3:1 di putih).
+ * Grafik batang satu seri (DSB-03). Batang memakai aksen, batang terakhir (atau yang disorot) memakai primary.
+ * Aksen muda di putih, jadi nilai selalu bisa dibaca lewat label dan tooltip.
  */
-const BAR = "#b0582c";
-
-/** Varian Stitch: batang konteks abu (#8f95a1, 3:1 di putih), batang terakhir disorot rose. */
 const THEMES = {
-  default: { bar: BAR, hi: BAR, grid: "#e2ddd2", axis: "#c9c2b4", text: "#5b574f", textHi: "#5b574f", hover: "#f4f1ea" },
-  stitch: { bar: "#8f95a1", hi: "#e11d74", grid: "#e5e7eb", axis: "#e5e7eb", text: "#6b7280", textHi: "#111827", hover: "#f8f9fb" },
+  default: { bar: "var(--color-accent)", hi: "var(--color-accent)", grid: "var(--color-line)", axis: "var(--color-line-strong)", text: "var(--color-muted)", textHi: "var(--color-ink)", hover: "var(--color-cream)" },
+  stitch: { bar: "var(--color-accent)", hi: "var(--color-ink)", grid: "var(--color-line)", axis: "var(--color-line)", text: "var(--color-muted)", textHi: "var(--color-ink)", hover: "var(--color-cream)" },
 } as const;
 
 const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];

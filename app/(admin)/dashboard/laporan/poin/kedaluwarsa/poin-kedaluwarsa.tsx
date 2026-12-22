@@ -87,7 +87,7 @@ export function PoinKedaluwarsa() {
       <PageHead title="Poin Kedaluwarsa" crumbs={["Laporan", "Poin"]} />
 
       {toko && !aktif ? (
-        <div role="note" className="mb-4 rounded-[var(--radius-st-md)] border border-[#f5d9a8] bg-[#fff8eb] px-4 py-3 text-sm text-[#653e00]">
+        <div role="note" className="mb-4 rounded-[var(--radius-st-md)] border border-info bg-info-bg px-4 py-3 text-sm text-ink">
           <strong className="font-semibold">Masa berlaku poin belum diatur.</strong> Poin tidak pernah hangus. Atur di{" "}
           <Link href="/dashboard/pengaturan?tab=poin" className="font-medium underline underline-offset-2">
             Pengaturan, Poin Pelanggan
@@ -208,7 +208,7 @@ export function PoinKedaluwarsa() {
                             href={waPengingatUrl(r, toko)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-rose hover:underline lg:min-h-0"
+                            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-ink underline underline-offset-2 hover:decoration-2 lg:min-h-0"
                           >
                             <MessageCircle className="size-4" aria-hidden="true" />
                             Kirim Pengingat

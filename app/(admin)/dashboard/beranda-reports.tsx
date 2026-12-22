@@ -173,7 +173,7 @@ export function BarangPanel({ r, periodText }: { r: BerandaReportData; periodTex
       <StPanel
         title="Laporan Penjualan Barang"
         aside={
-          <Link href="/dashboard/laporan" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
+          <Link href="/dashboard/laporan" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2 lg:min-h-0">
             Laporan Lengkap
           </Link>
         }
@@ -223,7 +223,7 @@ export function StaffPanel({ r, periodText }: { r: BerandaReportData; periodText
       <StPanel
         title="Laporan Penjualan Staff"
         aside={
-          <Link href="/dashboard/laporan?tab=penjual" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
+          <Link href="/dashboard/laporan?tab=penjual" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2 lg:min-h-0">
             Laporan Lengkap
           </Link>
         }
@@ -269,7 +269,7 @@ export function StokPanel({ r, periodText }: { r: BerandaReportData; periodText:
       <StPanel
         title="Laporan Manajemen Stok"
         aside={
-          <Link href="/dashboard/stok" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
+          <Link href="/dashboard/stok" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2 lg:min-h-0">
             Buka Menu Stok
           </Link>
         }

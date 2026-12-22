@@ -205,7 +205,7 @@ function ReceiptTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettin
             <Segmented label="Lebar Kertas" value={ukuran} onChange={setUkuran} options={[{ value: "58", label: "58 mm" }, { value: "80", label: "80 mm" }]} />
             <p className="text-xs text-muted">
               Dipakai bila PC belum memilih printer. Atur printer per PC di{" "}
-              <Link href="/dashboard/pengaturan?tab=printer" className="font-medium text-rose underline-offset-2 hover:underline">
+              <Link href="/dashboard/pengaturan?tab=printer" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
                 Pengaturan Printer
               </Link>
               .
@@ -395,7 +395,7 @@ function PointsTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSetting
           </Select>
         </Field>
         {Number(bulan) > 0 && Number(bulan) !== Number(s.poin_masa_berlaku ?? 0) ? (
-          <p role="note" className="rounded-[var(--radius-st-md)] border border-[#f5d9a8] bg-[#fff8eb] px-3 py-2 text-sm text-[#653e00]">
+          <p role="note" className="rounded-[var(--radius-st-md)] border border-info bg-info-bg px-3 py-2 text-sm text-ink">
             Setelah disimpan, poin pelanggan yang sudah lewat {bulan} bulan tanpa poin baru akan hangus saat pengecekan berikutnya. Cek dulu daftarnya di{" "}
             <Link href="/dashboard/laporan/poin/kedaluwarsa" className="font-medium underline underline-offset-2">
               Laporan Poin Kedaluwarsa
@@ -431,7 +431,7 @@ function ShiftTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings
         <Toggle checked={s.shift_aktif} onChange={toggleShift} label="Wajib Buka Shift" description="Kasir mengisi kas awal sebelum transaksi dan menutup shift dengan hitung uang laci." />
         <p className="text-sm text-muted">
           Rekap setiap shift ada di{" "}
-          <Link href="/dashboard/laporan?tab=shift" className="font-medium text-rose underline-offset-2 hover:underline">
+          <Link href="/dashboard/laporan?tab=shift" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
             Laporan &gt; Shift Kasir
           </Link>
           .

@@ -37,7 +37,7 @@ export function RingkasanCabang() {
           <p className="font-medium text-heading">Baru ada Toko Utama.</p>
           <p className="mt-1">
             Mau ikut bazar? Tambahkan bazarnya di{" "}
-            <Link href="/dashboard/cabang/pengaturan" className="font-medium text-rose underline-offset-2 hover:underline">
+            <Link href="/dashboard/cabang/pengaturan" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
               Pengaturan Cabang
             </Link>
             , lalu kirim barang lewat Transfer Barang.
@@ -109,7 +109,7 @@ export function RingkasanCabang() {
       {arsip ? (
         <p className="mt-4 text-xs text-muted">
           {angka(arsip)} cabang diarsipkan.{" "}
-          <Link href="/dashboard/cabang/pengaturan" className="font-medium text-rose underline-offset-2 hover:underline">
+          <Link href="/dashboard/cabang/pengaturan" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
             Lihat Di Pengaturan Cabang
           </Link>
         </p>

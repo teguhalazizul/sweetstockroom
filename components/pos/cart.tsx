@@ -109,7 +109,7 @@ export function Cart({
                       </p>
                       {changed ? <p className="text-xs text-warn">Harga diubah untuk transaksi ini</p> : null}
                       {l.catatan ? <p className="mt-0.5 text-xs italic text-muted">Catatan: {l.catatan}</p> : null}
-                      {l.manualDisc ? <p className="text-xs text-accent">Diskon {rp(l.manualDisc)}</p> : null}
+                      {l.manualDisc ? <p className="text-xs text-ink">Diskon {rp(l.manualDisc)}</p> : null}
                       {over ? <p className="text-xs text-bad">Stok tersisa {l.stok}</p> : null}
                     </div>
                     <p className="num shrink-0 text-sm font-semibold">{rp(lineNet)}</p>
@@ -192,19 +192,19 @@ export function Cart({
           {t.itemDisc ? (
             <>
               <dt className="text-muted">Diskon Item</dt>
-              <dd className="num text-right text-accent">-{rp(t.itemDisc)}</dd>
+              <dd className="num text-right text-ink">-{rp(t.itemDisc)}</dd>
             </>
           ) : null}
           {t.trxDisc ? (
             <>
               <dt className="text-muted">Diskon Transaksi</dt>
-              <dd className="num text-right text-accent">-{rp(t.trxDisc)}</dd>
+              <dd className="num text-right text-ink">-{rp(t.trxDisc)}</dd>
             </>
           ) : null}
           {t.voucherDisc ? (
             <>
               <dt className="text-muted">Voucher</dt>
-              <dd className="num text-right text-accent">-{rp(t.voucherDisc)}</dd>
+              <dd className="num text-right text-ink">-{rp(t.voucherDisc)}</dd>
             </>
           ) : null}
           {t.poinDisc ? (
@@ -215,7 +215,7 @@ export function Cart({
                   Lepas
                 </button>
               </dt>
-              <dd className="num text-right text-accent">-{rp(t.poinDisc)}</dd>
+              <dd className="num text-right text-ink">-{rp(t.poinDisc)}</dd>
             </>
           ) : null}
           {t.pajakRows.map((x) => (
@@ -266,7 +266,7 @@ export function Cart({
             Batalkan
           </Button>
         </div>
-        <Button variant="accent" onClick={actions.onPay} disabled={!lines.length} className="mt-2 min-h-13 w-full text-base font-semibold">
+        <Button variant="primary" onClick={actions.onPay} disabled={!lines.length} className="mt-2 min-h-13 w-full text-base font-semibold">
           Bayar {rp(t.total)}
           <kbd className="ml-1 hidden text-xs font-normal opacity-75 xl:inline">F12</kbd>
         </Button>

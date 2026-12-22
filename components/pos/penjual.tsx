@@ -138,7 +138,7 @@ export function PenjualDialog({ open, onClose, onDone }: { open: boolean; onClos
                   aria-pressed={p.dipilih}
                   className={cx(
                     "flex min-h-14 items-center gap-3 rounded-[var(--radius-ui)] border px-3 py-2 text-left disabled:cursor-not-allowed disabled:opacity-55",
-                    p.dipilih ? "border-ink bg-ink/5" : "border-line hover:bg-line/40",
+                    p.dipilih ? "border-ink bg-accent-bg" : "border-line hover:bg-line/40",
                   )}
                 >
                   <StAvatar nama={p.nama} warna />

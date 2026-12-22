@@ -31,7 +31,7 @@ export function PriceView({ product, harga, size = "md" }: { product: CatalogPro
   if (!disc) return <span className={cx("num font-semibold", size === "lg" && "text-lg")}>{rp(harga)}</span>;
   return (
     <span className="flex flex-wrap items-baseline gap-x-2">
-      <span className={cx("num font-semibold text-accent", size === "lg" && "text-lg")}>{rp(harga - disc)}</span>
+      <span className={cx("num font-semibold text-ink", size === "lg" && "text-lg")}>{rp(harga - disc)}</span>
       <s className="num text-xs text-muted">{rp(harga)}</s>
       <Tag tone="accent">
         -{product.diskon_tipe === "persen" ? `${product.diskon_nilai}%` : rp(product.diskon_nilai)}
@@ -106,7 +106,7 @@ export function CategoryTabs({
           onClick={() => onChange(t.id)}
           className={cx(
             "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-ui)] border px-4 text-sm",
-            value === t.id ? "border-ink bg-ink text-white" : "border-line-strong bg-panel text-ink hover:bg-cream",
+            value === t.id ? "border-outline bg-btn text-ink" : "border-line-strong bg-panel text-ink hover:bg-cream",
           )}
         >
           {t.id === "fav" ? <Star className="size-4" aria-hidden="true" /> : null}
@@ -251,7 +251,7 @@ export function CatalogResults({
 
 function InCart({ qty }: { qty: number }) {
   return (
-    <span className="num ml-2 inline-flex min-w-6 items-center justify-center rounded-full bg-accent px-1.5 align-middle text-[11px] font-bold leading-5 text-white" aria-label={`${qty} Di Keranjang`}>
+    <span className="num ml-2 inline-flex min-w-6 items-center justify-center rounded-full bg-badge px-1.5 align-middle text-[11px] font-bold leading-5 text-ink" aria-label={`${qty} Di Keranjang`}>
       {qty}
     </span>
   );

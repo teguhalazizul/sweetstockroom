@@ -219,7 +219,7 @@ export function RequestForm({ editId }: { editId: string | null }) {
                           type="button"
                           onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}
                           aria-label={`Hapus ${l.nama}`}
-                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-[#b3261e] hover:bg-[#ffedea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:size-9"
+                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-9"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                         </button>
@@ -243,7 +243,7 @@ export function RequestForm({ editId }: { editId: string | null }) {
           </p>
           <div className="flex flex-col items-end gap-2">
             {err ? (
-              <p role="alert" className="rounded-[var(--radius-st)] bg-[#ffedea] px-3 py-2 text-[#93000b]">
+              <p role="alert" className="rounded-[var(--radius-st)] bg-bad-bg px-3 py-2 text-bad">
                 {err}
               </p>
             ) : null}

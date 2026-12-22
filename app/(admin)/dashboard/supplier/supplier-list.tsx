@@ -26,7 +26,7 @@ type SortKey = "nama" | "telepon" | "aktif";
 
 const EMPTY: FormValue = { nama: "", kontak: "", telepon: "", email: "", alamat: "", catatan: "", aktif: true };
 const rowBtnDanger =
-  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-[#f3b8b1] bg-panel px-4 text-sm font-medium text-[#b3261e] hover:bg-[#ffedea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-9";
+  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-bad/40 bg-panel px-4 text-sm font-medium text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9";
 const dash = <span className="text-muted">-</span>;
 
 export function SupplierList() {
@@ -152,7 +152,7 @@ export function SupplierList() {
                     <td className={stDataTd}>
                       <span className="inline-flex items-center gap-3">
                         <Switch checked={s.aktif} onChange={(v) => setAktif(s, v)} label={`Aktif: ${s.nama}`} />
-                        <span className={cx("w-16 text-xs font-medium leading-6", s.aktif ? "text-[#005320]" : "text-muted")} aria-hidden="true">
+                        <span className={cx("w-16 text-xs font-medium leading-6", s.aktif ? "text-ok" : "text-muted")} aria-hidden="true">
                           {s.aktif ? "Aktif" : "Nonaktif"}
                         </span>
                       </span>
@@ -246,7 +246,7 @@ function FormDialog({ value, onClose, onDone }: { value: FormValue | null; onClo
       <form id="form-supplier" noValidate onSubmit={submit} className="flex flex-col gap-4">
         {/* Di atas agar terlihat tanpa scroll */}
         {err ? (
-          <p role="alert" className="rounded-[var(--radius-st)] bg-[#ffedea] px-3 py-2 text-sm text-[#93000b]">
+          <p role="alert" className="rounded-[var(--radius-st)] bg-bad-bg px-3 py-2 text-sm text-bad">
             {err}
           </p>
         ) : null}

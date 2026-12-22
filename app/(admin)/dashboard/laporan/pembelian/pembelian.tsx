@@ -148,7 +148,7 @@ export function Pembelian() {
         <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-5 text-muted">
             Sumber data:{" "}
-            <Link href="/dashboard/pembelian" className="font-medium text-rose underline-offset-2 hover:underline">
+            <Link href="/dashboard/pembelian" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
               Database &gt; Pembelian
             </Link>
             . Pembelian yang dibatalkan tidak dihitung.
@@ -202,7 +202,7 @@ export function Pembelian() {
                   <tr key={e.id}>
                     <td className={cx(stDataTd, "num whitespace-nowrap pl-4 text-heading")}>{fmtDate(e.tanggal)}</td>
                     <td className={cx(stDataTd, "num whitespace-nowrap")}>
-                      <Link href={`/dashboard/pembelian?baru=${e.purchaseId}`} className="font-medium text-rose underline-offset-2 hover:underline">
+                      <Link href={`/dashboard/pembelian?baru=${e.purchaseId}`} className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
                         {e.no}
                       </Link>
                     </td>
@@ -220,12 +220,12 @@ export function Pembelian() {
               </tbody>
               <tfoot>
                 <tr className="font-semibold text-heading">
-                  <td colSpan={4} className="border-t border-line bg-[#f9fafb] py-3 pl-4">
+                  <td colSpan={4} className="border-t border-line bg-canvas py-3 pl-4">
                     Total {angka(list.length)} baris
                   </td>
-                  <td className="num border-t border-line bg-[#f9fafb] px-2.5 py-3 text-right">{angka(list.reduce((s, e) => s + e.qty, 0))}</td>
-                  <td className="border-t border-line bg-[#f9fafb]" />
-                  <td className="num border-t border-line bg-[#f9fafb] px-2.5 py-3 pr-4 text-right">Rp{angka(list.reduce((s, e) => s + e.total, 0))}</td>
+                  <td className="num border-t border-line bg-canvas px-2.5 py-3 text-right">{angka(list.reduce((s, e) => s + e.qty, 0))}</td>
+                  <td className="border-t border-line bg-canvas" />
+                  <td className="num border-t border-line bg-canvas px-2.5 py-3 pr-4 text-right">Rp{angka(list.reduce((s, e) => s + e.total, 0))}</td>
                 </tr>
               </tfoot>
             </table>
@@ -241,7 +241,7 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: "ba
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className={cx("num mt-0.5 text-lg font-bold [overflow-wrap:anywhere]", tone === "bad" ? "text-[#b3261e]" : "text-heading")}>{value}</dd>
+      <dd className={cx("num mt-0.5 text-lg font-bold [overflow-wrap:anywhere]", tone === "bad" ? "text-bad" : "text-heading")}>{value}</dd>
     </div>
   );
 }

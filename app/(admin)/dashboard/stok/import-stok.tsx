@@ -174,7 +174,7 @@ export function ImportStokDialog({ open, onClose, rows, canTemplate, onDone }: {
           </div>
           <label
             className={cx(
-              "flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-st)] border-2 border-dashed border-line-strong px-4 py-5 text-center focus-within:ring-2 focus-within:ring-rose hover:bg-cream",
+              "flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-st)] border-2 border-dashed border-line-strong px-4 py-5 text-center focus-within:ring-2 focus-within:ring-ink hover:bg-cream",
               (membaca || menyimpan) && "pointer-events-none opacity-60",
             )}
           >
@@ -243,7 +243,7 @@ export function ImportStokDialog({ open, onClose, rows, canTemplate, onDone }: {
                             <span className="block text-xs text-muted">{[row.sku, variantLabel(row)].filter(Boolean).join(" · ")}</span>
                           </td>
                           <td className={cx(stDataTd, "num text-right")}>{num(row.stok)}</td>
-                          <td className={cx(stDataTd, "num text-right font-medium", delta < 0 ? "text-[#b3261e]" : "text-[#005320]")}>
+                          <td className={cx(stDataTd, "num text-right font-medium", delta < 0 ? "text-bad" : "text-ok")}>
                             {delta > 0 ? "+" : "−"}
                             {num(Math.abs(delta))}
                           </td>

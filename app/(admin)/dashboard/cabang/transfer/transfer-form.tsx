@@ -149,7 +149,7 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
                       ))}
                   </StSelect>
                   {tried && errKe ? (
-                    <p role="alert" className="mt-1 text-xs text-[#b3261e]">
+                    <p role="alert" className="mt-1 text-xs text-bad">
                       {errKe}
                     </p>
                   ) : null}
@@ -251,10 +251,10 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
                                 onChange={(e) => setRows((all) => all.map((x) => (x.variantId === r.variantId ? { ...x, qty: Math.floor(Number(e.target.value)) } : x)))}
                                 aria-label={`Qty Kirim ${b?.nama ?? ""}`}
                                 aria-invalid={!!err || undefined}
-                                className={cx(stField, "num px-3 text-right", err && "border-[#b3261e]")}
+                                className={cx(stField, "num px-3 text-right", err && "border-bad")}
                               />
                               {err ? (
-                                <span role="alert" className="mt-1 block text-xs text-[#b3261e]">
+                                <span role="alert" className="mt-1 block text-xs text-bad">
                                   {err}
                                 </span>
                               ) : null}
@@ -264,7 +264,7 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
                                 type="button"
                                 onClick={() => setRows((all) => all.filter((x) => x.variantId !== r.variantId))}
                                 aria-label={`Hapus ${b?.nama ?? "barang"}`}
-                                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-muted hover:bg-cream hover:text-[#b3261e] lg:size-9"
+                                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-muted hover:bg-cream hover:text-bad lg:size-9"
                               >
                                 <Trash2 className="size-4" aria-hidden="true" />
                               </button>
@@ -276,7 +276,7 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
                   </table>
                 </div>
               ) : (
-                <p className={cx("border-t border-line px-4 py-8 text-center text-sm", tried ? "text-[#b3261e]" : "text-muted")}>
+                <p className={cx("border-t border-line px-4 py-8 text-center text-sm", tried ? "text-bad" : "text-muted")}>
                   Belum ada barang. Cari barang di atas, atau pilih semua stok cabang asal.
                 </p>
               )}

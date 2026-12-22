@@ -201,8 +201,8 @@ export function LaporanTransfer() {
               </tbody>
               <tfoot>
                 <tr className="font-semibold text-heading">
-                  <td className="bg-[#f9fafb] py-3 pl-3">Total</td>
-                  <td className="num bg-[#f9fafb] py-3 pr-3 text-right">{angka(qtyOf(detail))}</td>
+                  <td className="bg-canvas py-3 pl-3">Total</td>
+                  <td className="num bg-canvas py-3 pr-3 text-right">{angka(qtyOf(detail))}</td>
                 </tr>
               </tfoot>
             </table>

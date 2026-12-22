@@ -84,7 +84,7 @@ export function PeranManager() {
 
       <p className="mb-4 rounded-[var(--radius-ui)] bg-cream px-4 py-3 text-sm text-muted">
         Owner ({loading ? "..." : `${owners} user aktif`}) selalu punya semua akses dan tidak memakai peran. Staf lain wajib memakai salah satu peran di bawah, dipasang lewat{" "}
-        <Link href="/dashboard/pengaturan/staff" className="font-medium text-rose underline-offset-2 hover:underline">
+        <Link href="/dashboard/pengaturan/staff" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
           Data Staff
         </Link>
         .
@@ -252,7 +252,7 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
 
         {jenis === "custom" ? (
           <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-[var(--radius-ui)] border border-line p-3 text-sm hover:bg-cream">
-            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[#e11d74]" checked={layarKasir} onChange={(e) => setLayarKasir(e.target.checked)} />
+            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-ink" checked={layarKasir} onChange={(e) => setLayarKasir(e.target.checked)} />
             <span>
               <span className="block font-medium text-heading">Boleh membuka layar kasir</span>
               <span className="block text-xs text-muted">Matikan untuk peran yang hanya mengurus dashboard, misalnya gudang atau pembukuan.</span>
@@ -265,10 +265,10 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
             <legend className="mb-1 flex w-full items-center justify-between text-sm font-medium">
               <span>Menu yang boleh dibuka</span>
               <span className="flex gap-3 text-xs font-normal">
-                <button type="button" className="text-rose underline-offset-2 hover:underline" onClick={() => setMenus(new Set(LEAVES.map((l) => l.href)))}>
+                <button type="button" className="text-ink underline underline-offset-2 hover:decoration-2" onClick={() => setMenus(new Set(LEAVES.map((l) => l.href)))}>
                   Pilih Semua
                 </button>
-                <button type="button" className="text-rose underline-offset-2 hover:underline" onClick={() => setMenus(new Set())}>
+                <button type="button" className="text-ink underline underline-offset-2 hover:decoration-2" onClick={() => setMenus(new Set())}>
                   Kosongkan
                 </button>
               </span>
@@ -288,7 +288,7 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
             {aksiList.map((a) => (
               <li key={a.key}>
                 <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-[var(--radius-ui)] border border-line p-3 text-sm hover:bg-cream">
-                  <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[#e11d74]" checked={aksi.has(a.key)} onChange={(e) => toggle(aksi, setAksi, [a.key], e.target.checked)} />
+                  <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-ink" checked={aksi.has(a.key)} onChange={(e) => toggle(aksi, setAksi, [a.key], e.target.checked)} />
                   <span>
                     <span className="block font-medium text-heading">
                       {a.label} {a.untuk === "kasir" ? <span className="text-xs font-normal text-muted">(kasir)</span> : null}
@@ -319,7 +319,7 @@ function MenuGroup({ item, menus, onToggle }: { item: NavItem; menus: Set<string
       <label className="mb-2 flex min-h-9 cursor-pointer items-center gap-2 text-sm font-semibold text-heading">
         <input
           type="checkbox"
-          className="size-4 accent-[#e11d74]"
+          className="size-4 accent-ink"
           checked={on === leaves.length}
           ref={(el) => {
             if (el) el.indeterminate = on > 0 && on < leaves.length;
@@ -335,7 +335,7 @@ function MenuGroup({ item, menus, onToggle }: { item: NavItem; menus: Set<string
         {leaves.map((l) => (
           <li key={l.href}>
             <label className={cx("flex min-h-9 cursor-pointer items-center gap-2 text-sm", l.trail.length > 1 ? "pl-6" : "pl-0")}>
-              <input type="checkbox" className="size-4 accent-[#e11d74]" checked={menus.has(l.href)} onChange={(e) => onToggle([l.href], e.target.checked)} />
+              <input type="checkbox" className="size-4 accent-ink" checked={menus.has(l.href)} onChange={(e) => onToggle([l.href], e.target.checked)} />
               <span>
                 {l.trail.length > 1 ? <span className="text-muted">{l.trail.slice(1).join(" › ")} › </span> : null}
                 {l.label}

@@ -76,8 +76,8 @@ function Bar() {
       <div
         className={
           state === "run"
-            ? "nav-progress-run h-full origin-left bg-rose"
-            : "h-full origin-left scale-x-100 bg-rose opacity-0 transition-[opacity,transform] duration-300"
+            ? "nav-progress-run h-full origin-left bg-accent"
+            : "h-full origin-left scale-x-100 bg-accent opacity-0 transition-[opacity,transform] duration-300"
         }
       />
     </div>

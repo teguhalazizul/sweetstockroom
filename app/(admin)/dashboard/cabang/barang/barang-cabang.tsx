@@ -89,7 +89,7 @@ export function BarangCabang({ initialCabang }: { initialCabang: string }) {
                       {aktif.map((c) => {
                         const n = stok(c.id, b.id);
                         return (
-                          <td key={c.id} className={cx(stDataTd, "num text-right", n > 0 ? "font-medium text-heading" : "text-muted", c.id === fil && "bg-[#fafafa]")}>
+                          <td key={c.id} className={cx(stDataTd, "num text-right", n > 0 ? "font-medium text-heading" : "text-muted", c.id === fil && "bg-canvas")}>
                             {angka(n)}
                           </td>
                         );
@@ -101,13 +101,13 @@ export function BarangCabang({ initialCabang }: { initialCabang: string }) {
               </tbody>
               <tfoot>
                 <tr className="font-semibold text-heading">
-                  <td className="sticky left-0 z-10 border-t border-line bg-[#f9fafb] py-3 pl-4">Total {angka(list.length)} barang</td>
+                  <td className="sticky left-0 z-10 border-t border-line bg-canvas py-3 pl-4">Total {angka(list.length)} barang</td>
                   {aktif.map((c) => (
-                    <td key={c.id} className="num border-t border-line bg-[#f9fafb] px-2.5 py-3 text-right">
+                    <td key={c.id} className="num border-t border-line bg-canvas px-2.5 py-3 text-right">
                       {angka(list.reduce((s, b) => s + stok(c.id, b.id), 0))}
                     </td>
                   ))}
-                  <td className="num border-t border-line bg-[#f9fafb] px-2.5 py-3 pr-4 text-right">{angka(list.reduce((s, b) => s + aktif.reduce((x, c) => x + stok(c.id, b.id), 0), 0))}</td>
+                  <td className="num border-t border-line bg-canvas px-2.5 py-3 pr-4 text-right">{angka(list.reduce((s, b) => s + aktif.reduce((x, c) => x + stok(c.id, b.id), 0), 0))}</td>
                 </tr>
               </tfoot>
             </table>

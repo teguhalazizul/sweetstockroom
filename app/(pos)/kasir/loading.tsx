@@ -5,7 +5,7 @@ export default function KasirLoading() {
   return (
     <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4" aria-busy="true">
       <p role="status" className="flex items-center gap-2 text-sm text-muted">
-        <Spinner className="text-rose" />
+        <Spinner className="text-ink" />
         Memuat halaman...
       </p>
       <div className="grid flex-1 gap-3 lg:grid-cols-[1fr_380px]">

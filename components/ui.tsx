@@ -8,12 +8,11 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 export { cx };
 
 /* ---------- Button ---------- */
-type BtnVariant = "primary" | "accent" | "secondary" | "ghost" | "danger";
+type BtnVariant = "primary" | "secondary" | "ghost" | "danger";
 const btnBase =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] px-4 text-sm font-medium transition-colors disabled:opacity-50 select-none";
 const btnVariants: Record<BtnVariant, string> = {
-  primary: "bg-ink font-semibold text-white hover:bg-ink-soft active:bg-black",
-  accent: "bg-accent text-white hover:bg-accent-dark active:bg-accent-dark",
+  primary: "bg-btn font-semibold text-ink hover:bg-btn-hover active:bg-line-strong",
   secondary: "border border-line-strong bg-panel text-ink hover:bg-cream active:bg-line",
   ghost: "text-ink hover:bg-line/60 active:bg-line",
   danger: "border border-bad text-bad bg-panel hover:bg-bad-bg active:bg-bad-bg",
@@ -71,7 +70,7 @@ export function Spinner({ className }: { className?: string }) {
 
 /* ---------- Form ---------- */
 const inputCls =
-  "min-h-11 w-full rounded-[var(--radius-ui)] border border-line-strong bg-panel px-3 text-sm text-heading placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:bg-cream aria-[invalid=true]:border-bad";
+  "min-h-11 w-full rounded-[var(--radius-ui)] border border-line-strong bg-panel px-3 text-sm text-heading placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/50 disabled:bg-cream aria-[invalid=true]:border-bad";
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input(
   { className, ...rest },
@@ -211,9 +210,9 @@ export function Switch({
       className={cx(
         "relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors duration-150",
         "before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-['']",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        checked ? "bg-rose" : "bg-outline",
+        checked ? "bg-ink" : "bg-outline",
         className,
       )}
     >
@@ -241,7 +240,7 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1 rounded-[var(--radius-ui)] bg-[#f3f4f6] p-1">
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1 rounded-[var(--radius-ui)] border border-line bg-panel p-1">
       {options.map((o) => (
         <button
           key={o.value}
@@ -252,7 +251,7 @@ export function Segmented<T extends string>({
           className={cx(
             "min-h-11 rounded-[8px] px-3 text-sm transition-colors duration-[120ms] lg:min-h-9",
             value === o.value
-              ? "bg-panel font-semibold text-heading shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--color-line)]"
+              ? "bg-btn font-semibold text-ink"
               : "text-muted hover:text-heading",
           )}
         >
@@ -265,20 +264,12 @@ export function Segmented<T extends string>({
 
 /* ---------- Tag ---------- */
 type TagTone = "neutral" | "ok" | "bad" | "warn" | "ink" | "accent";
-const tagTones: Record<TagTone, string> = {
-  neutral: "bg-[#f3f4f6] text-[#374151]",
-  ok: "bg-ok-bg text-ok",
-  bad: "bg-bad-bg text-bad",
-  warn: "bg-warn-bg text-warn",
-  ink: "bg-ink text-white",
-  accent: "bg-accent text-white",
-};
-export function Tag({ tone = "neutral", children, className }: { tone?: TagTone; children: ReactNode; className?: string }) {
+/** Semua badge satu warna; tone tetap diterima sebagai penanda arti, bukan warna. */
+export function Tag({ children, className }: { tone?: TagTone; children: ReactNode; className?: string }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-[var(--radius-tag)] px-2 py-0.5 text-xs font-medium",
-        tagTones[tone],
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-[var(--radius-tag)] bg-badge px-2 py-0.5 text-xs font-medium text-ink",
         className,
       )}
     >
@@ -400,7 +391,7 @@ export function LoadingRows({ rows = 5, label = "Memuat data" }: { rows?: number
   return (
     <div role="status" aria-label={label} className="flex flex-col gap-2 py-2">
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-11 animate-pulse rounded-[8px] bg-[#f3f4f6]" />
+        <div key={i} className="h-11 animate-pulse rounded-[8px] bg-soft" />
       ))}
       <span className="sr-only">{label}</span>
     </div>
@@ -485,8 +476,8 @@ export function Table({ children, className }: { children: ReactNode; className?
     </div>
   );
 }
-/* Tabel gaya Stitch: kepala abu muda #f3f4f6, teks kepala #4b5563, garis tipis antarbaris */
-export const th = "whitespace-nowrap border-b border-line bg-[#f3f4f6] px-4 py-3 text-left text-xs font-medium text-[#4b5563]";
+/* Tabel gaya Stitch: kepala abu muda, garis tipis antarbaris */
+export const th = "whitespace-nowrap border-b border-line bg-soft px-4 py-3 text-left text-xs font-medium text-heading";
 export const thR = cx(th, "text-right");
 export const td = "border-b border-line px-4 py-3 align-middle";
 export const tdR = cx(td, "num whitespace-nowrap text-right");

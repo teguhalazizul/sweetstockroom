@@ -200,8 +200,8 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
         {[
           { k: "Nilai Persediaan", v: rp(kpi.nilai), cls: "text-heading" },
           { k: "Total Varian", v: num(kpi.varian), cls: "text-heading" },
-          { k: "Menipis", v: num(kpi.menipis), cls: "text-[#a56a07]" },
-          { k: "Habis", v: num(kpi.habis), cls: "text-[#b3261e]" },
+          { k: "Menipis", v: num(kpi.menipis), cls: "text-warn" },
+          { k: "Habis", v: num(kpi.habis), cls: "text-bad" },
         ].map((c) => (
           <div key={c.k} className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel px-4 py-3">
             <dt className="text-xs text-muted">{c.k}</dt>
@@ -249,8 +249,8 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
             aria-pressed={low}
             onClick={() => setLow(!low)}
             className={cx(
-              "inline-flex min-h-11 items-center self-start rounded-full border px-3.5 text-xs font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose sm:self-auto lg:min-h-8",
-              low ? "border-ink bg-ink text-white" : "border-line bg-panel text-heading hover:border-line-strong hover:bg-cream",
+              "inline-flex min-h-11 items-center self-start rounded-full border px-3.5 text-xs font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:self-auto lg:min-h-8",
+              low ? "border-outline bg-btn text-ink" : "border-line bg-panel text-heading hover:border-line-strong hover:bg-cream",
             )}
           >
             Menipis &amp; Habis
@@ -258,7 +258,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
         </div>
         <p className="mt-3 text-xs leading-5 text-muted">
           *) Barang tipe Jasa, varian RX, dan barang yang tidak dilacak stoknya tidak tampil di sini. Atur di menu{" "}
-          <Link href="/dashboard/produk" className="font-medium text-rose underline-offset-2 hover:underline">
+          <Link href="/dashboard/produk" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
             Barang Atau Jasa
           </Link>
           .
@@ -520,7 +520,7 @@ function UbahStokDialog({ row, onClose, onDone }: { row: StockRow | null; onClos
           </div>
         </div>
 
-        <p className="rounded-[var(--radius-st)] bg-[#f3f4f6] px-3 py-2 text-sm text-heading">
+        <p className="rounded-[var(--radius-st)] bg-soft px-3 py-2 text-sm text-heading">
           Stok setelah ini: <strong className={cx("num", after < 0 && "text-bad")}>{angka(after)}</strong>
           <span className="text-muted"> ({delta >= 0 ? "+" : "−"}{angka(Math.abs(delta))} dari {angka(r.stok)})</span>
         </p>

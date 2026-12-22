@@ -131,7 +131,7 @@ export function PurchaseDetail({ id, onClose, onChanged }: { id: string | null; 
             ))}
             <div className="flex justify-between border-t border-line pt-2">
               <dt className="font-medium">Sisa Hutang</dt>
-              <dd className={cx("num font-bold", d.sisa > 0 && d.status === "selesai" ? "text-[#b45309]" : "text-heading")}>{rp(d.status === "batal" ? 0 : d.sisa)}</dd>
+              <dd className={cx("num font-bold", d.sisa > 0 && d.status === "selesai" ? "text-warn" : "text-heading")}>{rp(d.status === "batal" ? 0 : d.sisa)}</dd>
             </div>
           </dl>
 
@@ -259,13 +259,13 @@ function BatalForm({ d, onCancel, onDone }: { d: Detail; onCancel: () => void; o
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 rounded-[var(--radius-st-md)] border border-[#f3b8b1] bg-[#fff8f7] p-4">
+    <form onSubmit={submit} className="flex flex-col gap-3 rounded-[var(--radius-st-md)] border border-bad/40 bg-bad-bg p-4">
       <h3 className="text-sm font-semibold text-heading">Batalkan pembelian?</h3>
       <p className="text-sm text-heading">
         Stok barang di pembelian ini dikurangi kembali. Harga beli terakhir tidak ikut dikembalikan. Tindakan ini tidak bisa diurungkan.
       </p>
       {d.dibayar > 0 ? (
-        <p className="rounded-[var(--radius-st)] bg-[#fff1d6] px-3 py-2 text-sm text-[#653e00]">
+        <p className="rounded-[var(--radius-st)] bg-warn-bg px-3 py-2 text-sm text-warn">
           Sudah dibayar {rp(d.dibayar)} ke supplier. Bila uangnya dikembalikan, catat di Database › Keuangan sebagai pemasukan.
         </p>
       ) : null}

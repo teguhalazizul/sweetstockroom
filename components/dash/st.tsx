@@ -8,7 +8,7 @@ import type { usePeriod } from "./page-head";
 
 /**
  * Komponen dashboard bertema Stitch (proyek "Sweet Stockroom POS Design System").
- * Token warna ada di app/globals.css (brand, rose, canvas, hairline, subtle).
+ * Token warna ada di app/globals.css (ink, accent, warn, info, badge, canvas).
  */
 
 export function StPanel({
@@ -38,19 +38,12 @@ export function StPanel({
 }
 
 type PillTone = "ok" | "warn" | "bad" | "neutral";
-const pillTones: Record<PillTone, string> = {
-  ok: "bg-[#dcfce7] text-[#005320]",
-  warn: "bg-[#fff1d6] text-[#653e00]",
-  bad: "bg-[#ffedea] text-[#93000b]",
-  neutral: "bg-[#f3f4f6] text-[#374151]",
-};
-
-export function StPill({ tone = "neutral", children }: { tone?: PillTone; children: ReactNode }) {
+/** Semua badge satu warna; tone tetap diterima sebagai penanda arti, bukan warna. */
+export function StPill({ children }: { tone?: PillTone; children: ReactNode }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center whitespace-nowrap rounded-[6px] px-2 py-0.5 text-xs font-medium leading-4",
-        pillTones[tone],
+        "inline-flex items-center whitespace-nowrap rounded-[6px] bg-badge px-2 py-0.5 text-xs font-medium leading-4 text-ink",
       )}
     >
       {children}
@@ -74,7 +67,7 @@ export function StPeriodChips({ p, keys = PERIOD_KEYS }: { p: ReturnType<typeof 
         <select
           value={p.key}
           onChange={(e) => p.setKey(e.target.value as PeriodKey)}
-          className="min-h-11 w-full appearance-none rounded-[var(--radius-st)] border border-hairline bg-white pl-9 pr-9 text-sm font-medium text-heading focus:border-brand focus:outline-none focus:ring-2 focus:ring-rose/30"
+          className="min-h-11 w-full appearance-none rounded-[var(--radius-st)] border border-hairline bg-white pl-9 pr-9 text-sm font-medium text-heading focus:border-brand focus:outline-none focus:ring-2 focus:ring-accent/50"
         >
           {keys.map((k) => (
             <option key={k} value={k}>
@@ -95,9 +88,9 @@ export function StPeriodChips({ p, keys = PERIOD_KEYS }: { p: ReturnType<typeof 
               aria-checked={on}
               onClick={() => p.setKey(k)}
               className={cx(
-                "inline-flex min-h-11 items-center rounded-[8px] border px-3 text-xs lg:min-h-9 font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose",
+                "inline-flex min-h-11 items-center rounded-[8px] border px-3 text-xs lg:min-h-9 font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
                 on
-                  ? "border-brand bg-brand text-white"
+                  ? "border-outline bg-btn text-ink"
                   : "border-hairline bg-white text-heading hover:border-outline hover:bg-canvas",
               )}
             >
@@ -114,7 +107,7 @@ export function StPeriodChips({ p, keys = PERIOD_KEYS }: { p: ReturnType<typeof 
             value={p.custom.from}
             max={p.custom.to}
             onChange={(e) => p.setCustom({ ...p.custom, from: e.target.value })}
-            className="min-h-11 min-w-0 flex-1 rounded-[8px] border border-hairline bg-white px-2.5 text-xs text-heading focus:border-brand focus:outline-none focus:ring-2 focus:ring-rose/30 sm:flex-none lg:min-h-9"
+            className="min-h-11 min-w-0 flex-1 rounded-[8px] border border-hairline bg-white px-2.5 text-xs text-heading focus:border-brand focus:outline-none focus:ring-2 focus:ring-accent/50 sm:flex-none lg:min-h-9"
           />
           <span className="text-xs text-subtle">s.d.</span>
           <input
@@ -123,7 +116,7 @@ export function StPeriodChips({ p, keys = PERIOD_KEYS }: { p: ReturnType<typeof 
             value={p.custom.to}
             min={p.custom.from}
             onChange={(e) => p.setCustom({ ...p.custom, to: e.target.value })}
-            className="min-h-11 min-w-0 flex-1 rounded-[8px] border border-hairline bg-white px-2.5 text-xs text-heading focus:border-brand focus:outline-none focus:ring-2 focus:ring-rose/30 sm:flex-none lg:min-h-9"
+            className="min-h-11 min-w-0 flex-1 rounded-[8px] border border-hairline bg-white px-2.5 text-xs text-heading focus:border-brand focus:outline-none focus:ring-2 focus:ring-accent/50 sm:flex-none lg:min-h-9"
           />
         </div>
       ) : null}
@@ -132,7 +125,7 @@ export function StPeriodChips({ p, keys = PERIOD_KEYS }: { p: ReturnType<typeof 
 }
 
 /** Tabel bertema Stitch: kepala abu muda, garis tipis, angka rata kanan. */
-export const stTh = "whitespace-nowrap bg-[#f3f4f6] px-3 py-2.5 text-left text-xs font-medium text-[#4b5563] first:rounded-l-[8px] last:rounded-r-[8px]";
+export const stTh = "whitespace-nowrap bg-soft px-3 py-2.5 text-left text-xs font-medium text-heading first:rounded-l-[8px] last:rounded-r-[8px]";
 export const stThR = cx(stTh, "text-right");
 export const stTd = "border-b border-hairline px-3 py-3 text-sm text-heading align-top";
 export const stTdR = cx(stTd, "num whitespace-nowrap text-right");
@@ -145,7 +138,7 @@ export function StSkeleton({ rows = 3, label = "Memuat data" }: { rows?: number;
   return (
     <div role="status" aria-label={label} className="flex flex-col gap-2">
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-10 animate-pulse rounded-[8px] bg-[#f3f4f6]" />
+        <div key={i} className="h-10 animate-pulse rounded-[8px] bg-soft" />
       ))}
       <span className="sr-only">{label}</span>
     </div>
@@ -154,13 +147,13 @@ export function StSkeleton({ rows = 3, label = "Memuat data" }: { rows?: number;
 
 export function StError({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 rounded-[8px] bg-[#ffedea] px-4 py-6 text-center">
-      <p className="text-sm text-[#93000b]">{message}</p>
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-[8px] bg-bad-bg px-4 py-6 text-center">
+      <p className="text-sm text-bad">{message}</p>
       {onRetry ? (
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex min-h-11 items-center rounded-[var(--radius-st)] border border-hairline bg-white px-4 text-sm font-medium text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+          className="inline-flex min-h-11 items-center rounded-[var(--radius-st)] border border-hairline bg-white px-4 text-sm font-medium text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
         >
           Coba lagi
         </button>
@@ -171,15 +164,15 @@ export function StError({ message, onRetry }: { message: string; onRetry?: () =>
 
 /* ---------- Tombol & tabel data (dipakai Barang atau Jasa, Manajemen Stok, Log Barang) ---------- */
 export const stBtn =
-  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-st)] px-4 text-sm font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-10";
-export const stBtnPrimary = cx(stBtn, "bg-ink font-semibold text-white hover:bg-ink-soft");
+  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-st)] px-4 text-sm font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-10";
+export const stBtnPrimary = cx(stBtn, "bg-btn font-semibold text-ink hover:bg-btn-hover");
 export const stBtnOutline = cx(stBtn, "border border-line-strong bg-panel text-heading hover:bg-cream");
 /** Tombol aksi kecil di baris tabel (Detail, Ubah, Log) */
 export const stRowBtn =
-  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-line-strong bg-panel px-4 text-sm font-medium text-heading hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-9";
+  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-line-strong bg-panel px-4 text-sm font-medium text-heading hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9";
 export const stField =
-  "min-h-11 w-full rounded-[var(--radius-st)] border border-line-strong bg-panel text-sm text-heading focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25";
-export const stDataTh = "whitespace-nowrap border-b border-line bg-[#f3f4f6] px-2.5 py-3 text-left text-xs font-medium text-[#4b5563]";
+  "min-h-11 w-full rounded-[var(--radius-st)] border border-line-strong bg-panel text-sm text-heading focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/50";
+export const stDataTh = "whitespace-nowrap border-b border-line bg-soft px-2.5 py-3 text-left text-xs font-medium text-heading";
 export const stDataTd = "border-b border-line px-2.5 py-3 align-middle";
 
 export type SortState<K extends string> = { key: K; dir: 1 | -1 };
@@ -212,13 +205,13 @@ export function StSortTh<K extends string>({
           type="button"
           onClick={() => onSort({ key: k, dir: on ? (sort.dir === 1 ? -1 : 1) : 1 })}
           className={cx(
-            "inline-flex min-h-8 items-center gap-1 rounded-[6px] hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose",
+            "inline-flex min-h-8 items-center gap-1 rounded-[6px] hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
             right && "flex-row-reverse text-right",
             on && "text-heading",
           )}
         >
           {label}
-          <Icon className={cx("size-3.5 shrink-0", on ? "text-rose" : "text-[#9ca3af]")} aria-hidden="true" />
+          <Icon className={cx("size-3.5 shrink-0", on ? "text-ink" : "text-outline")} aria-hidden="true" />
         </button>
         {extra}
       </span>
@@ -228,20 +221,7 @@ export function StSortTh<K extends string>({
 
 /** Foto bulat 36 px, atau inisial nama bila belum ada foto */
 /** Pasangan warna lembut untuk avatar inisial; dipilih tetap dari nama supaya orang yang sama selalu berwarna sama */
-const AVATAR_TONES = [
-  "bg-[#fde8f0] text-[#a3124f]",
-  "bg-[#e6f0ff] text-[#1d4ed8]",
-  "bg-[#e7f6ec] text-[#15803d]",
-  "bg-[#fff1df] text-[#b45309]",
-  "bg-[#efe9ff] text-[#6d28d9]",
-  "bg-[#e0f5f5] text-[#0f766e]",
-  "bg-[#fbe9e7] text-[#c2410c]",
-  "bg-[#eceff3] text-[#374151]",
-  "bg-[#e0f2fe] text-[#0369a1]",
-  "bg-[#eef6d8] text-[#4d7c0f]",
-  "bg-[#fce7f6] text-[#a21caf]",
-  "bg-[#e8eaf6] text-[#3730a3]",
-];
+const AVATAR_TONES = ["bg-accent text-ink", "bg-accent-bg text-ink", "bg-warn-bg text-ink", "bg-info text-ink", "bg-info-bg text-ink", "bg-badge text-ink", "bg-warn text-white", "bg-ink text-white"];
 function avatarTone(nama: string) {
   let h = 2166136261; // FNV-1a: sebaran warna lebih merata untuk nama yang mirip
   for (const ch of nama.trim().toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
@@ -262,7 +242,7 @@ export function StAvatar({ nama, foto, size = "md", warna = false }: { nama: str
     .join("")
     .toUpperCase();
   return (
-    <span aria-hidden="true" className={cx(dim, "inline-flex shrink-0 items-center justify-center rounded-full font-semibold", warna ? avatarTone(nama) : "bg-[#f3f4f6] text-[#4b5563]")}>
+    <span aria-hidden="true" className={cx(dim, "inline-flex shrink-0 items-center justify-center rounded-full font-semibold", warna ? avatarTone(nama) : "bg-soft text-heading")}>
       {initials || "?"}
     </span>
   );
@@ -308,7 +288,7 @@ export function StInfoTip({ label, children, align = "center" }: { label: string
         onClick={() => setOpen((o) => !o)}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        className="relative inline-flex size-8 items-center before:absolute before:-inset-1.5 before:content-[''] lg:before:hidden justify-center rounded-full text-[#4b5563] hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+        className="relative inline-flex size-8 items-center before:absolute before:-inset-1.5 before:content-[''] lg:before:hidden justify-center rounded-full text-heading hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
       >
         <Info className="size-4" aria-hidden="true" />
       </button>
@@ -355,7 +335,7 @@ export function StPagination({
   const start = Math.max(1, Math.min(page - 2, pages - 4));
   const nums = Array.from({ length: Math.min(5, pages) }, (_, i) => start + i);
   const pgBtn =
-    "inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose disabled:cursor-not-allowed disabled:opacity-40 lg:min-h-9 lg:min-w-9";
+    "inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink disabled:cursor-not-allowed disabled:opacity-40 lg:min-h-9 lg:min-w-9";
   return (
     <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
@@ -368,7 +348,7 @@ export function StPagination({
           <select
             value={size}
             onChange={(e) => onSize(Number(e.target.value))}
-            className="select-chevron min-h-11 rounded-[8px] border border-line-strong bg-panel pl-3 pr-9 text-sm text-heading focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/25 lg:min-h-9"
+            className="select-chevron min-h-11 rounded-[8px] border border-line-strong bg-panel pl-3 pr-9 text-sm text-heading focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/50 lg:min-h-9"
           >
             {sizes.map((n) => (
               <option key={n} value={n}>
@@ -390,7 +370,7 @@ export function StPagination({
             type="button"
             onClick={() => onPage(n)}
             aria-current={n === page ? "page" : undefined}
-            className={cx(pgBtn, n === page ? "bg-ink font-semibold text-white" : "text-heading hover:bg-cream")}
+            className={cx(pgBtn, n === page ? "bg-btn font-semibold text-ink" : "text-heading hover:bg-cream")}
           >
             {n}
           </button>

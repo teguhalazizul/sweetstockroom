@@ -121,7 +121,7 @@ export function PurchaseList({ initialFilter, openId }: { initialFilter: string;
         ].map((c) => (
           <div key={c.label} className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
             <p className="text-xs font-medium text-muted">{c.label}</p>
-            <p className={cx("num mt-1 text-xl font-bold", c.warn && c.value > 0 ? "text-[#b45309]" : "text-heading")}>{rp(c.value)}</p>
+            <p className={cx("num mt-1 text-xl font-bold", c.warn && c.value > 0 ? "text-warn" : "text-heading")}>{rp(c.value)}</p>
           </div>
         ))}
       </div>
@@ -198,7 +198,7 @@ export function PurchaseList({ initialFilter, openId }: { initialFilter: string;
                     <td className={stDataTd}>{r.no_faktur || "-"}</td>
                     <td className={cx(stDataTd, "num whitespace-nowrap text-right")}>{rp(r.total)}</td>
                     <td className={cx(stDataTd, "num whitespace-nowrap text-right")}>{rp(r.dibayar)}</td>
-                    <td className={cx(stDataTd, "num whitespace-nowrap text-right", r.sisa > 0 && r.status === "selesai" && "font-medium text-[#b45309]")}>
+                    <td className={cx(stDataTd, "num whitespace-nowrap text-right", r.sisa > 0 && r.status === "selesai" && "font-medium text-warn")}>
                       {r.sisa > 0 ? rp(r.sisa) : "-"}
                     </td>
                     <td className={stDataTd}>

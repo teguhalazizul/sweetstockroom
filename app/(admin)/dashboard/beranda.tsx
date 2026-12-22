@@ -133,9 +133,9 @@ export function Beranda() {
       {summary && summary.harga_beli_kosong > 0 ? (
         <div
           role="status"
-          className="mb-5 flex items-center justify-between gap-3 rounded-[var(--radius-st-md)] border border-[#f6d9b8] bg-[#fdf1e4] py-1.5 pl-4 pr-1.5 sm:py-3 sm:pr-3"
+          className="mb-5 flex items-center justify-between gap-3 rounded-[var(--radius-st-md)] border border-warn/20 bg-warn-bg py-1.5 pl-4 pr-1.5 sm:py-3 sm:pr-3"
         >
-          <p className="flex min-w-0 items-start gap-2.5 text-sm text-caution">
+          <p className="flex min-w-0 items-start gap-2.5 text-sm text-warn">
             <AlertTriangle className="mt-0.5 hidden size-4 shrink-0 sm:block" aria-hidden="true" />
             <span>
               {num(summary.harga_beli_kosong)} varian belum ada harga beli
@@ -144,7 +144,7 @@ export function Beranda() {
           </p>
           <Link
             href="/dashboard/produk?filter=harga_beli"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--radius-st)] px-3 text-xs font-semibold text-heading underline underline-offset-2 hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose sm:border sm:border-hairline sm:bg-white sm:px-4 sm:no-underline sm:hover:bg-canvas"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--radius-st)] px-3 text-xs font-semibold text-heading underline underline-offset-2 hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:border sm:border-hairline sm:bg-white sm:px-4 sm:no-underline sm:hover:bg-canvas"
           >
             Lengkapi<span className="hidden sm:inline">&nbsp;Sekarang</span>
           </Link>
@@ -163,7 +163,7 @@ export function Beranda() {
               {delta === null ? (
                 <span className="text-subtle">Belum ada pembanding</span>
               ) : (
-                <span className={delta >= 0 ? "text-[#12883e]" : "text-danger"}>
+                <span className={delta >= 0 ? "text-ok" : "text-danger"}>
                   {delta >= 0 ? "+" : "−"}
                   {pct(Math.abs(delta))} {compareLabel}
                 </span>
@@ -175,7 +175,7 @@ export function Beranda() {
             <Kpi label="Item Terjual" value={num(summary.item)}>
               unit dari {num(produkTerjual)} jenis produk
             </Kpi>
-            <Kpi label="Laba Kotor" value={rp(summary.laba_kotor)} valueClass="text-[#12883e]">
+            <Kpi label="Laba Kotor" value={rp(summary.laba_kotor)} valueClass="text-ok">
               {margin === null ? "Margin -" : `Margin ${pct(margin)}`}
             </Kpi>
           </dl>
@@ -185,7 +185,7 @@ export function Beranda() {
             <StPanel
               title="Daftar Transaksi"
               aside={
-                <Link href="/dashboard/laporan?tab=transaksi" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
+                <Link href="/dashboard/laporan?tab=transaksi" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2 lg:min-h-0">
                   Semua Transaksi
                 </Link>
               }
@@ -214,7 +214,7 @@ export function Beranda() {
                             <button
                               type="button"
                               onClick={() => setDetail(r.id)}
-                              className="num rounded-[6px] font-medium text-heading underline decoration-hairline underline-offset-4 hover:decoration-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                              className="num rounded-[6px] font-medium text-heading underline decoration-hairline underline-offset-4 hover:decoration-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                             >
                               {r.no_nota}
                             </button>
@@ -257,7 +257,7 @@ export function Beranda() {
             <StPanel
               title="Stok Menipis & Habis"
               aside={
-                <Link href="/dashboard/stok?filter=menipis" className="inline-flex min-h-11 items-center font-medium text-rose underline-offset-2 hover:underline lg:min-h-0">
+                <Link href="/dashboard/stok?filter=menipis" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2 lg:min-h-0">
                   Lihat Semua
                 </Link>
               }

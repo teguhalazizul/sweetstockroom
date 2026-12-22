@@ -243,7 +243,7 @@ export function PoinReport({ jenis }: { jenis: Jenis }) {
       </PageHead>
 
       {aktif === false ? (
-        <div role="note" className="mb-4 rounded-[var(--radius-st-md)] border border-[#f5d9a8] bg-[#fff8eb] px-4 py-3 text-sm text-[#653e00]">
+        <div role="note" className="mb-4 rounded-[var(--radius-st-md)] border border-info bg-info-bg px-4 py-3 text-sm text-ink">
           <strong className="font-semibold">Program poin belum aktif.</strong> Aktifkan dan atur nilainya di{" "}
           <Link href="/dashboard/pengaturan?tab=poin" className="font-medium underline underline-offset-2">
             Pengaturan, Poin Pelanggan
@@ -335,7 +335,7 @@ export function PoinReport({ jenis }: { jenis: Jenis }) {
                     ))}
                     {withAksi ? (
                       <td className={cx(stDataTd, "pr-4 text-right")}>
-                        <button type="button" onClick={() => setKoreksi(r.koreksi)} className="text-sm font-medium text-rose hover:underline">
+                        <button type="button" onClick={() => setKoreksi(r.koreksi)} className="text-sm font-medium text-ink underline underline-offset-2 hover:decoration-2">
                           Koreksi Poin
                         </button>
                       </td>
@@ -346,11 +346,11 @@ export function PoinReport({ jenis }: { jenis: Jenis }) {
               <tfoot>
                 <tr className="font-semibold text-heading">
                   {cols.map((col, i) => (
-                    <td key={col.label} className={cx("num bg-[#f9fafb] px-2.5 py-3", col.right && "text-right", i === 0 && "pl-4")}>
+                    <td key={col.label} className={cx("num bg-canvas px-2.5 py-3", col.right && "text-right", i === 0 && "pl-4")}>
                       {i === 0 ? "Total" : SUM[jenis].includes(i) ? fmt(i, sumOf(i)) : null}
                     </td>
                   ))}
-                  {withAksi ? <td className="bg-[#f9fafb]" /> : null}
+                  {withAksi ? <td className="bg-canvas" /> : null}
                 </tr>
               </tfoot>
             </table>

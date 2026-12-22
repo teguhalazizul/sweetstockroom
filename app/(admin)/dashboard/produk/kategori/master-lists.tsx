@@ -16,7 +16,7 @@ const FK: Record<Table, "category_id" | "brand_id"> = { categories: "category_id
 
 const angka = (n: number) => new Intl.NumberFormat("id-ID").format(Math.round(n));
 const rowBtnDanger =
-  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-[#f3b8b1] bg-panel px-4 text-sm font-medium text-[#b3261e] hover:bg-[#ffedea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-9";
+  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-bad/40 bg-panel px-4 text-sm font-medium text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9";
 
 type SortKey = "nama" | "jumlah" | "aktif";
 
@@ -163,7 +163,7 @@ function MasterTable({ table }: { table: Table }) {
                           return n;
                         })
                       }
-                      className="size-4 accent-[#e11d74]"
+                      className="size-4 accent-ink"
                     />
                   </th>
                   <StSortTh k="nama" label={noun} sort={sort} onSort={setSort} />
@@ -174,16 +174,16 @@ function MasterTable({ table }: { table: Table }) {
               </thead>
               <tbody>
                 {shown.map((it) => (
-                  <tr key={it.id} className={picked.has(it.id) ? "bg-[#fff5f8]" : undefined}>
+                  <tr key={it.id} className={picked.has(it.id) ? "bg-accent-bg" : undefined}>
                     <td className={cx(stDataTd, "pl-4")}>
-                      <input type="checkbox" aria-label={`Pilih ${it.nama}`} checked={picked.has(it.id)} onChange={() => togglePick(it.id)} className="size-4 accent-[#e11d74]" />
+                      <input type="checkbox" aria-label={`Pilih ${it.nama}`} checked={picked.has(it.id)} onChange={() => togglePick(it.id)} className="size-4 accent-ink" />
                     </td>
                     <td className={cx(stDataTd, "min-w-[150px] font-medium", it.aktif ? "text-heading" : "text-muted")}>{it.nama}</td>
                     <td className={cx(stDataTd, "num text-right text-heading")}>{angka(counts[it.id] ?? 0)}</td>
                     <td className={cx(stDataTd, "pl-6")}>
                       <span className="inline-flex items-center gap-3">
                         <Switch checked={it.aktif} onChange={(v) => setAktif([it.id], v)} label={`Aktif: ${it.nama}`} />
-                        <span className={cx("w-16 text-xs font-medium leading-6", it.aktif ? "text-[#005320]" : "text-muted")} aria-hidden="true">
+                        <span className={cx("w-16 text-xs font-medium leading-6", it.aktif ? "text-ok" : "text-muted")} aria-hidden="true">
                           {it.aktif ? "Aktif" : "Nonaktif"}
                         </span>
                       </span>
@@ -334,7 +334,7 @@ function HapusDialog({ table, item, jumlah, onClose, onDone }: { table: Table; i
             Hapus {noun.toLowerCase()} <strong>{item.nama}</strong>? Tindakan ini tidak bisa dibatalkan.
           </p>
           {jumlah ? (
-            <p className="rounded-[var(--radius-st)] bg-[#fff1d6] px-3 py-2 text-[#653e00]">
+            <p className="rounded-[var(--radius-st)] bg-warn-bg px-3 py-2 text-warn">
               {angka(jumlah)} barang memakai {noun.toLowerCase()} ini. Barangnya tetap ada, hanya {noun.toLowerCase()}-nya dikosongkan.
             </p>
           ) : null}

@@ -246,7 +246,7 @@ export function LaporanRetur({ from, to, versi, onDetail }: { from: string; to: 
                         <button
                           type="button"
                           onClick={() => onDetail(r.trxId!)}
-                          className="num min-h-11 whitespace-nowrap text-left font-medium text-rose underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-0"
+                          className="num min-h-11 whitespace-nowrap text-left font-medium text-ink underline underline-offset-2 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-0"
                         >
                           {r.nota}
                         </button>
@@ -282,11 +282,11 @@ export function LaporanRetur({ from, to, versi, onDetail }: { from: string; to: 
               </tbody>
               <tfoot>
                 <tr className="font-semibold text-heading">
-                  <td colSpan={3} className="whitespace-nowrap border-t border-line bg-[#f9fafb] py-3 pl-4 pr-2.5">Total {num(filtered.length)} retur</td>
-                  <td colSpan={6} className="border-t border-line bg-[#f9fafb] px-2.5 py-3">
+                  <td colSpan={3} className="whitespace-nowrap border-t border-line bg-canvas py-3 pl-4 pr-2.5">Total {num(filtered.length)} retur</td>
+                  <td colSpan={6} className="border-t border-line bg-canvas px-2.5 py-3">
                     {num(unit("stok"))} unit masuk stok, {num(unit("rusak"))} unit rusak
                   </td>
-                  <td className="num whitespace-nowrap border-t border-line bg-[#f9fafb] py-3 pl-2.5 pr-4 text-right">{rp(totalRefund)}</td>
+                  <td className="num whitespace-nowrap border-t border-line bg-canvas py-3 pl-2.5 pr-4 text-right">{rp(totalRefund)}</td>
                 </tr>
               </tfoot>
             </table>

@@ -22,7 +22,7 @@ const KATEGORI: Record<Jenis, string[]> = {
 };
 
 const rowBtnDanger =
-  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-[#f3b8b1] bg-panel px-4 text-sm font-medium text-[#b3261e] hover:bg-[#ffedea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:min-h-9";
+  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-bad/40 bg-panel px-4 text-sm font-medium text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9";
 
 export function CashList() {
   const p = usePeriod("bulan_ini");
@@ -88,8 +88,8 @@ export function CashList() {
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         {[
-          { label: "Pemasukan Lain", value: masuk, tone: "text-[#005320]" },
-          { label: "Pengeluaran Lain", value: keluar, tone: "text-[#93000b]" },
+          { label: "Pemasukan Lain", value: masuk, tone: "text-ok" },
+          { label: "Pengeluaran Lain", value: keluar, tone: "text-bad" },
           { label: "Selisih", value: masuk - keluar, tone: "text-heading" },
         ].map((c) => (
           <div key={c.label} className="rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
@@ -171,7 +171,7 @@ export function CashList() {
                       <StPill tone={r.jenis === "masuk" ? "ok" : "bad"}>{r.jenis === "masuk" ? "Pemasukan" : "Pengeluaran"}</StPill>
                     </td>
                     <td className={cx(stDataTd, "font-medium text-heading")}>{r.kategori}</td>
-                    <td className={cx(stDataTd, "num whitespace-nowrap text-right font-medium", r.jenis === "masuk" ? "text-[#005320]" : "text-[#93000b]")}>
+                    <td className={cx(stDataTd, "num whitespace-nowrap text-right font-medium", r.jenis === "masuk" ? "text-ok" : "text-bad")}>
                       {r.jenis === "masuk" ? "+" : "-"}
                       {rp(r.nominal)}
                     </td>
@@ -253,7 +253,7 @@ function EntryDialog({ value, onClose, onDone }: { value: FormValue | null; onCl
       {f ? (
         <form id="form-cash" noValidate onSubmit={submit} className="flex flex-col gap-4">
           {err ? (
-            <p role="alert" className="rounded-[var(--radius-st)] bg-[#ffedea] px-3 py-2 text-sm text-[#93000b]">
+            <p role="alert" className="rounded-[var(--radius-st)] bg-bad-bg px-3 py-2 text-sm text-bad">
               {err}
             </p>
           ) : null}
@@ -305,7 +305,7 @@ function EntryDialog({ value, onClose, onDone }: { value: FormValue | null; onCl
                   onClick={() => setF({ ...f, kategori: k })}
                   className={cx(
                     "min-h-9 rounded-full border px-3 text-xs font-medium",
-                    f.kategori === k ? "border-ink bg-ink text-white" : "border-line-strong text-heading hover:bg-cream",
+                    f.kategori === k ? "border-outline bg-btn text-ink" : "border-line-strong text-heading hover:bg-cream",
                   )}
                 >
                   {k}

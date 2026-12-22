@@ -67,7 +67,7 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
                 aria-label={n.label}
                 className={cx(
                   "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm",
-                  active ? "bg-ink text-white" : "text-ink hover:bg-line/60",
+                  active ? "bg-btn text-ink" : "text-ink hover:bg-line/60",
                 )}
               >
                 <NavIcon icon={n.icon} />

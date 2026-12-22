@@ -3,38 +3,42 @@
 @theme {
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 
-  /* Token lama dipetakan ke design system Stitch supaya semua halaman (menu & submenu) seragam */
-  --color-cream: #f8f9fb; /* canvas */
-  --color-ink: #1f2937; /* primary */
-  --color-ink-soft: #27313f; /* primary hover */
-  --color-muted: #6b7280; /* on-surface-variant */
-  --color-line: #e5e7eb; /* outline-variant */
-  --color-line-strong: #d1d5db;
-  --color-panel: #ffffff;
-  --color-accent: #e11d74; /* rose */
-  --color-accent-dark: #be185d;
+  /* Palet toko (22 Des 2026). Ganti warna cukup di sini; komponen memakai nama tokennya. */
+  --color-ink: #212121; /* teks utama, sakelar, centang, kotak total */
+  --color-btn: #e4e4e4; /* tombol utama & tab aktif, teksnya --color-ink */
+  --color-btn-hover: #d6d6d6;
+  --color-heading: #212121; /* warna font */
+  --color-muted: #616161; /* teks sekunder, 6:1 di putih */
+  --color-accent: #96b5c7; /* isian & penanda saja: terlalu muda untuk teks di putih */
+  --color-accent-bg: #d9e8ed; /* accent container: menu aktif, baris terpilih */
+  --color-warn: #403023;
+  --color-warn-bg: #d8cec5;
+  --color-info: #fdefb8; /* garis kotak info */
+  --color-info-bg: #fff7e0;
+  /* Di luar palet, dipertahankan karena punya arti: berhasil/untung dan galat/batal */
   --color-ok: #005320;
   --color-ok-bg: #dcfce7;
   --color-bad: #b3261e;
   --color-bad-bg: #ffedea;
-  --color-warn: #653e00;
-  --color-warn-bg: #fff1d6;
+
+  /* Permukaan netral */
+  --color-panel: #ffffff;
+  --color-cream: #f7f7f7; /* latar halaman */
+  --color-soft: #f1f1f1; /* kepala tabel, kerangka loading */
+  --color-badge: #e4e4e4; /* semua badge, lebih gelap dari semua permukaan */
+  --color-line: #e2e2e2;
+  --color-line-strong: #cccccc;
+  --color-outline: #8c8c8c;
 
   --radius-ui: 10px;
   --radius-tag: 6px;
 
-  /* Token desain Stitch (proyek "Sweet Stockroom POS Design System") */
-  --color-brand: #1f2937;
-  --color-brand-hover: #27313f;
-  --color-rose: #e11d74;
-  --color-canvas: #f8f9fb;
-  --color-heading: #111827;
-  --color-subtle: #6b7280;
-  --color-hairline: #e5e7eb;
-  --color-outline: #8f95a1;
-  --color-danger: #dc2626;
-  --color-caution: #653e00;
-  --color-caution-bg: #fffede;
+  /* Nama lain dari token di atas (halaman bergaya Stitch) */
+  --color-brand: var(--color-ink);
+  --color-canvas: var(--color-cream);
+  --color-subtle: var(--color-muted);
+  --color-hairline: var(--color-line);
+  --color-danger: var(--color-bad);
 
   --radius-st: 10px;
   --radius-st-md: 12px;
@@ -69,14 +73,14 @@
     cursor: not-allowed;
   }
   :focus-visible {
-    outline: 2px solid var(--color-rose);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
   .num {
     font-variant-numeric: tabular-nums;
   }
   dialog::backdrop {
-    background: rgb(31 41 55 / 0.45);
+    background: rgb(33 33 33 / 0.45);
   }
   dialog[open] {
     animation: dialog-in 150ms ease-out;
@@ -116,7 +120,7 @@
 @layer components {
   .select-chevron {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23616161' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 12px center;
     background-size: 16px 16px;
@@ -135,17 +139,4 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-progress-run { animation: none; transform: scaleX(0.6); }
-}
-
-/*
- * Layar kasir hitam putih: warna aksen (pink) diganti hitam, termasuk tombol Bayar,
- * tab aktif, harga diskon, dan garis fokus. Merah untuk Batalkan dan galat tetap.
- * Hanya berlaku di dalam [data-kasir], jadi Dashboard tidak terpengaruh.
- */
-[data-kasir] {
-  --color-ink: #111111;
-  --color-ink-soft: #2b2b2b;
-  --color-accent: #111111;
-  --color-accent-dark: #000000;
-  --color-rose: #111111;
 }

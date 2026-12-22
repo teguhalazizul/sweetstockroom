@@ -45,7 +45,7 @@ export function ReceiptActions({ storeWa, noNota, invoiceHref }: { storeWa: stri
       <button
         type="button"
         onClick={() => window.print()}
-        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-ui)] bg-ink px-4 text-sm font-medium text-white hover:bg-ink-soft"
+        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-ui)] bg-btn px-4 text-sm font-semibold text-ink hover:bg-btn-hover"
       >
         <Printer className="size-4" aria-hidden="true" />
         Simpan sebagai PDF / Cetak

@@ -49,7 +49,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <div className="mb-6 flex items-center gap-3">
             <BrandMark className="size-11 shrink-0" />
             <div>
-              <span className="block text-xs font-medium leading-4 tracking-[0.1px] text-rose">Sweet Stockroom POS</span>
+              <span className="block text-xs font-medium leading-4 tracking-[0.1px] text-subtle">Sweet Stockroom POS</span>
               <h1 className="text-[22px] font-semibold leading-7 tracking-[-0.2px]">Masuk Ke Sweet Stockroom</h1>
             </div>
           </div>
@@ -57,7 +57,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           {nonaktif ? (
             <p
               role="alert"
-              className="mb-5 rounded-[var(--radius-st)] bg-caution-bg px-3.5 py-2.5 text-sm leading-5 text-caution"
+              className="mb-5 rounded-[var(--radius-st)] bg-warn-bg px-3.5 py-2.5 text-sm leading-5 text-warn"
             >
               Akun Anda belum aktif. Minta Owner mengaktifkannya di Pengaturan, Data Staff.
             </p>
@@ -70,7 +70,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               Belum ada akun sama sekali.{" "}
               <a
                 href="/setup"
-                className="font-semibold text-heading underline underline-offset-2 hover:text-rose"
+                className="font-semibold text-heading underline underline-offset-2 hover:decoration-2"
               >
                 Buat akun Owner pertama
               </a>

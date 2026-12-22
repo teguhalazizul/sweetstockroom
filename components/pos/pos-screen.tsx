@@ -215,7 +215,7 @@ export function PosScreen({ role }: { role: Role }) {
             <span className="text-sm">{totals.items} item</span>
             <span className="num ml-auto font-semibold">{rp(totals.total)}</span>
           </button>
-          <Button variant="accent" disabled={!pos.lines.length} onClick={bukaBayar} className="min-h-12 px-6">
+          <Button variant="primary" disabled={!pos.lines.length} onClick={bukaBayar} className="min-h-12 px-6">
             Bayar
           </Button>
         </div>

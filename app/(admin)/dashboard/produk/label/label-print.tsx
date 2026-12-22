@@ -138,7 +138,7 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
                           set(v.id, 1);
                           setQ("");
                         }}
-                        className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-[#fff5f8]"
+                        className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-accent-bg"
                       >
                         <span>
                           <span className="font-medium text-heading">{v.products.nama}</span>
@@ -211,7 +211,7 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
                 </span>
               </label>
               <label className="flex min-h-11 items-center gap-2">
-                <input type="checkbox" checked={showHarga} onChange={(e) => setShowHarga(e.target.checked)} className="size-4 accent-[#e11d74]" />
+                <input type="checkbox" checked={showHarga} onChange={(e) => setShowHarga(e.target.checked)} className="size-4 accent-ink" />
                 Tampilkan Harga
               </label>
               <p className="text-xs leading-5 text-muted">

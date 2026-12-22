@@ -167,7 +167,7 @@ export function StockHistory({ variantId }: { variantId: string }) {
         <nav aria-label="Jejak Halaman" className="mb-0.5 text-xs text-muted">
           <span>Database</span>
           <span aria-hidden="true" className="mx-1.5">/</span>
-          <Link href="/dashboard/stok" className="inline-flex min-h-6 items-center font-medium text-rose underline-offset-2 hover:underline">
+          <Link href="/dashboard/stok" className="inline-flex min-h-6 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2">
             Manajemen Stok
           </Link>
           <span aria-hidden="true" className="mx-1.5">/</span>
@@ -254,7 +254,7 @@ export function StockHistory({ variantId }: { variantId: string }) {
                   <StSortTh k="keluar" label="Keluar" sort={sort} onSort={setSort} right />
                   <StSortTh k="stok" label="Stok" sort={sort} onSort={setSort} right />
                   <StSortTh k="dasar" label="Harga Dasar*" sort={sort} onSort={setSort} right />
-                  <th className="whitespace-nowrap border-b border-line bg-[#f3f4f6] px-2.5 py-3 text-right text-xs font-medium text-[#4b5563]">Harga Jual</th>
+                  <th className="whitespace-nowrap border-b border-line bg-soft px-2.5 py-3 text-right text-xs font-medium text-heading">Harga Jual</th>
                   <StSortTh k="email" label="Email" sort={sort} onSort={setSort} />
                   <StSortTh k="mode" label="Mode" sort={sort} onSort={setSort} />
                   <StSortTh k="ket" label="Keterangan" sort={sort} onSort={setSort} className="pr-4" />
@@ -264,8 +264,8 @@ export function StockHistory({ variantId }: { variantId: string }) {
                 {shown.map((r) => (
                   <tr key={r.id}>
                     <td className={cx(stDataTd, "num whitespace-nowrap pl-4 text-heading")}>{waktu(r.created_at)}</td>
-                    <td className={cx(stDataTd, "num text-right", r.qty > 0 ? "font-semibold text-[#005320]" : "text-muted")}>{r.qty > 0 ? `+${r.qty}` : 0}</td>
-                    <td className={cx(stDataTd, "num text-right", r.qty < 0 ? "font-semibold text-[#b3261e]" : "text-muted")}>{r.qty < 0 ? `−${-r.qty}` : 0}</td>
+                    <td className={cx(stDataTd, "num text-right", r.qty > 0 ? "font-semibold text-ok" : "text-muted")}>{r.qty > 0 ? `+${r.qty}` : 0}</td>
+                    <td className={cx(stDataTd, "num text-right", r.qty < 0 ? "font-semibold text-bad" : "text-muted")}>{r.qty < 0 ? `−${-r.qty}` : 0}</td>
                     <td className={cx(stDataTd, "num text-right font-medium text-heading")}>{r.stok_sesudah}</td>
                     <td className={cx(stDataTd, "num whitespace-nowrap text-right")}>{r.harga_beli !== null ? rp(r.harga_beli) : <span className="text-muted">-</span>}</td>
                     <td className={cx(stDataTd, "num whitespace-nowrap text-right")}>{head ? rp(head.harga_jual) : "-"}</td>
