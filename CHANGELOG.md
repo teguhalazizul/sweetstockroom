@@ -5,6 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 22 Des 2026 | `4f050ae` | teguh23ti | Laporan Retur, Import Stok dengan template Excel, alamat di daftar pelanggan, urutan menu Penjualan, tombol Terapkan | - |
 | 21 Des 2026 | `d7176bf` | teguhalazizul | Request Pembelian: ajukan barang, cek saat barang datang (qty/harga bisa diubah, barang tambahan), jadi Pembelian | 20261221000003 (sudah dijalankan) |
 | 21 Des 2026 | `d7176bf` | teguhalazizul | Retur barang & alamat pelanggan (backend), QR code ke invoice di struk & detail transaksi, catatan di sebelah nama barang, persen diskon di struk, keterangan pembulatan terdekat, filter Lokasi di Data Transaksi | 20261221000002 (sudah dijalankan) |
 | 21 Des 2026 | `d7176bf` | teguhalazizul | Beranda: Daftar Transaksi & urutan baru, filter periode Pelanggan, urutkan kolom Laporan tanpa kata Per, poin kedaluwarsa & pengingat WA, label peran | 20261221000001 (sudah dijalankan) |
@@ -38,6 +39,17 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 | 6 Des 2026 | `4a3238b` | teguhalazizul | Rilis awal Sweet Stockroom POS & Inventory | 20261206000001 s.d. 09 |
 
 ---
+
+## 22 Desember 2026
+
+### `4f050ae` Laporan Retur, Import Stok, alamat pelanggan
+*teguh23ti* · Tanpa migrasi
+- Menu baru Laporan > Penjualan > Retur: semua retur menurut tanggal retur, dengan nota asal, barang dan kondisinya, alasan, lokasi, pemroses, dan uang kembali. Ada filter Lokasi dan Kondisi Barang, pencarian, serta Download Laporan (Excel, satu baris per barang).
+- Manajemen Stok: tombol Import Stok. Template Excel berisi daftar barang dengan petunjuk dan warna; Stok Tambahan diisi 5 untuk menambah atau -5 untuk mengurangi, Harga Beli opsional. Ada pratinjau sebelum disimpan dan Download Baris Gagal. Memakai RPC `stock_in` dan `adjust_stock` yang sudah ada.
+- Pelanggan: kolom Alamat dan pencarian berdasarkan alamat. Alamat juga tampil di detail pelanggan pada layar kasir.
+- Menu Penjualan: Data Transaksi dan Retur dipindah ke urutan teratas, di sidebar dan pilihan laporan.
+- Kasir: tombol Pakai di popup Pajak dan Tukar Poin menjadi Terapkan.
+- Label Retur di Log Barang (sebelumnya kosong) dan di Beranda.
 
 ## 21 Desember 2026
 
