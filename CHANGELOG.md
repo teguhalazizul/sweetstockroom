@@ -5,6 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 22 Des 2026 | `7eb22c4` | teguh23ti | Detail transaksi: QR code di tengah, kalimat pindai dihapus | - |
 | 22 Des 2026 | `e2a4c6d` | teguh23ti | Palet warna baru di Dashboard dan kasir, tombol utama & tab aktif abu, badge satu warna | - |
 | 22 Des 2026 | `4f050ae` | teguh23ti | Laporan Retur, Import Stok dengan template Excel, alamat di daftar pelanggan, urutan menu Penjualan, tombol Terapkan | - |
 | 21 Des 2026 | `d7176bf` | teguhalazizul | Request Pembelian: ajukan barang, cek saat barang datang (qty/harga bisa diubah, barang tambahan), jadi Pembelian | 20261221000003 (sudah dijalankan) |
@@ -42,6 +43,10 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 ---
 
 ## 22 Desember 2026
+
+### `7eb22c4` QR di detail transaksi
+*teguh23ti* · Tanpa migrasi, hanya tampilan
+- QR code di detail transaksi (Riwayat dan Dashboard) tepat di tengah; kalimat "Pindai untuk membuka invoice" dihapus. Struk dan invoice tidak berubah.
 
 ### `e2a4c6d` Palet warna baru
 *teguh23ti* · Tanpa migrasi, hanya tampilan
