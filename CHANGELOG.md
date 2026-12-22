@@ -5,6 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 22 Des 2026 | `a6414b6` | teguh23ti | Riwayat Transaksi kasir dibagi per halaman | - |
 | 22 Des 2026 | `66df902` | teguh23ti | Tombol di detail transaksi dirapikan dua kolom | - |
 | 22 Des 2026 | `84840d4` | teguh23ti | Istilah retur disederhanakan di popup Retur dan Laporan Retur | - |
 | 22 Des 2026 | `7eb22c4` | teguh23ti | Detail transaksi: QR code di tengah, kalimat pindai dihapus | - |
@@ -45,6 +46,12 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 ---
 
 ## 22 Desember 2026
+
+### `a6414b6` Halaman di Riwayat Transaksi
+*teguh23ti* · Tanpa migrasi
+- Riwayat Transaksi kasir tampil 10 baris per halaman (bisa 25, 50, 100). Pencarian, filter, dan kotak ringkasan tetap menghitung semua transaksi di periode itu.
+- Data diambil bertahap per 1.000 baris, jadi periode dengan lebih dari 1.000 transaksi tidak terpotong.
+- Nomor nota tidak lagi patah menjadi beberapa baris di HP.
 
 ### `66df902` Tombol detail transaksi
 *teguh23ti* · Tanpa migrasi, hanya tampilan
