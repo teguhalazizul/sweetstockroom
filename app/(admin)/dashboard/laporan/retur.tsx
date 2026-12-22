@@ -57,7 +57,7 @@ const COLS = [
 ] as const;
 type ColKey = (typeof COLS)[number]["key"];
 
-const KONDISI: Record<Kondisi, string> = { stok: "Masuk Stok", rusak: "Rusak" };
+const KONDISI: Record<Kondisi, string> = { stok: "Kondisi Baik", rusak: "Kondisi Rusak" };
 const kapital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function toRow(r: Raw): Row {
@@ -204,8 +204,8 @@ export function LaporanRetur({ from, to, versi, onDetail }: { from: string; to: 
           </StSelect>
           <StSelect label="Kondisi Barang" value={kondisi} onChange={setKondisi}>
             <option value="">Semua Kondisi</option>
-            <option value="stok">Masuk Stok</option>
-            <option value="rusak">Rusak</option>
+            <option value="stok">Kondisi Baik</option>
+            <option value="rusak">Kondisi Rusak</option>
           </StSelect>
           <label className="relative block w-full">
             <span className="sr-only">Cari retur</span>
@@ -284,7 +284,7 @@ export function LaporanRetur({ from, to, versi, onDetail }: { from: string; to: 
                 <tr className="font-semibold text-heading">
                   <td colSpan={3} className="whitespace-nowrap border-t border-line bg-canvas py-3 pl-4 pr-2.5">Total {num(filtered.length)} retur</td>
                   <td colSpan={6} className="border-t border-line bg-canvas px-2.5 py-3">
-                    {num(unit("stok"))} unit masuk stok, {num(unit("rusak"))} unit rusak
+                    {num(unit("stok"))} unit kondisi baik, {num(unit("rusak"))} unit kondisi rusak
                   </td>
                   <td className="num whitespace-nowrap border-t border-line bg-canvas py-3 pl-2.5 pr-4 text-right">{rp(totalRefund)}</td>
                 </tr>

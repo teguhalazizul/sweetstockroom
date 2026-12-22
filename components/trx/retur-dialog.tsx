@@ -104,7 +104,7 @@ export function ReturDialog({
     >
       <div className="flex flex-col gap-4 text-sm">
         <div>
-          <h3 className="mb-1 font-semibold">Barang Yang Dikembalikan</h3>
+          <h3 className="mb-1 font-semibold">Barang Retur</h3>
           <ul className="divide-y divide-line rounded-[var(--radius-ui)] border border-line">
             {trx.items.map((i) => {
               const r = rows[i.id] ?? { qty: 0, kondisi: "stok" as Kondisi };
@@ -136,8 +136,8 @@ export function ReturDialog({
                       value={r.kondisi}
                       onChange={(v) => setRow(i.id, { kondisi: v })}
                       options={[
-                        { value: "stok", label: "Baik, Masuk Stok Lagi" },
-                        { value: "rusak", label: "Rusak, Tidak Masuk Stok" },
+                        { value: "stok", label: "Kondisi Baik" },
+                        { value: "rusak", label: "Kondisi Rusak" },
                       ]}
                     />
                   ) : null}
@@ -148,12 +148,12 @@ export function ReturDialog({
         </div>
 
         <div>
-          <h3 className="mb-1 font-semibold">Uang Dikembalikan Lewat</h3>
+          <h3 className="mb-1 font-semibold">Pengembalian Uang Melalui</h3>
           <Segmented
-            label="Uang Dikembalikan Lewat"
+            label="Pengembalian Uang Melalui"
             value={metode}
             onChange={setMetode}
-            options={[{ value: "tunai", label: "Tunai Dari Laci" }, ...nonTunai.map((m) => ({ value: m, label: m }))]}
+            options={[{ value: "tunai", label: "Tunai" }, ...nonTunai.map((m) => ({ value: m, label: m }))]}
           />
         </div>
 
