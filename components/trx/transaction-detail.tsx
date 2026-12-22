@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Printer, Link2, MessageCircle, FileText, Undo2 } from "lucide-react";
+import { CircleX, Printer, Link2, MessageCircle, FileText, Undo2 } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { rp, fmtDate, fmtDateTime, fmtDateTimeSec, waDisplay } from "@/lib/format";
@@ -309,12 +309,13 @@ export function TransactionDetail({
 
               <QrCode value={invoiceUrl(d.struk_token)} caption={d.no_nota} className="mx-auto w-32" />
 
-              <div className="flex flex-wrap gap-2 border-t border-line pt-4">
-                <Button onClick={() => printReceipt(d.struk_token)}>
+              <div className="grid grid-cols-2 gap-2 border-t border-line pt-4 max-sm:[&>*]:gap-1.5 max-sm:[&>*]:text-[13px]">
+                <Button className="max-sm:px-1.5" onClick={() => printReceipt(d.struk_token)}>
                   <Printer className="size-4" aria-hidden="true" />
                   Cetak Ulang Struk
                 </Button>
                 <Button
+                  className="max-sm:px-1.5"
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(receiptUrl(d.struk_token));
@@ -325,13 +326,13 @@ export function TransactionDetail({
                   }}
                 >
                   <Link2 className="size-4" aria-hidden="true" />
-                  Salin link struk
+                  Salin Link Struk
                 </Button>
                 <a
                   href={waShareUrl(d.struk_token, d.no_nota, d.customers?.whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium transition-colors hover:bg-cream active:bg-line max-sm:px-1.5"
                 >
                   <MessageCircle className="size-4" aria-hidden="true" />
                   Kirim WhatsApp
@@ -340,19 +341,24 @@ export function TransactionDetail({
                   href={`/struk/${d.struk_token}/invoice`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium transition-colors hover:bg-cream active:bg-line max-sm:px-1.5"
                 >
                   <FileText className="size-4" aria-hidden="true" />
                   Invoice
                 </a>
+              </div>
+
+              {/* Aksi yang mengubah transaksi dipisah dari aksi struk; bila hanya satu yang tersedia, lebarnya penuh */}
+              <div className="grid grid-cols-2 gap-2 border-t border-line pt-4 max-sm:[&>*]:gap-1.5 max-sm:[&>*]:text-[13px] empty:hidden [&>:only-child]:col-span-2">
                 {d.status === "selesai" && d.status_bayar === "lunas" && bisaRetur.length ? (
-                  <Button onClick={() => setReturOpen(true)} className="sm:ml-auto">
+                  <Button onClick={() => setReturOpen(true)} className="max-sm:px-1.5">
                     <Undo2 className="size-4" aria-hidden="true" />
                     Retur
                   </Button>
                 ) : null}
                 {canCancel && d.status === "selesai" && !adaRetur ? (
-                  <Button variant="danger" onClick={() => setCancelOpen(true)}>
+                  <Button variant="danger" className="max-sm:px-1.5" onClick={() => setCancelOpen(true)}>
+                    <CircleX className="hidden size-4 sm:block" aria-hidden="true" />
                     Batalkan Transaksi
                   </Button>
                 ) : null}
