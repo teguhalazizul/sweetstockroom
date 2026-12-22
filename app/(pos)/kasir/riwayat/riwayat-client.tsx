@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { rp, fmtDate, fmtDateTimeSec, todayWIB, addDays, wibRange } from "@/lib/format";
 import { DataState, Input, PayStatusTag, Segmented, Select, Table, cx, td, tdR, th, thR } from "@/components/ui";
+import { StPagination } from "@/components/dash/st";
 import { TransactionDetail } from "@/components/trx/transaction-detail";
 
 type Row = {
@@ -31,6 +32,9 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
   const [tab, setTab] = useState<"semua" | "selesai" | "batal">("semua");
   const [penjual, setPenjual] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(10);
+  const permintaan = useRef(0);
   // Riwayat kasir hanya bulan berjalan; bulan sebelumnya ada di Dashboard › Laporan
   const today = todayWIB();
   const awalBulan = `${today.slice(0, 8)}01`;
@@ -47,18 +51,32 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
           : { a: tanggal, b: tanggal };
 
   async function load() {
+    // Periode bisa diganti saat data lama masih dimuat: hanya permintaan terakhir yang dipakai
+    const nomor = ++permintaan.current;
     setLoading(true);
     setError(null);
     const { from, to } = wibRange(range.a, range.b);
-    const { data, error } = await supabaseBrowser()
-      .from("transactions")
-      .select("id,no_nota,created_at,total,sisa,status,status_bayar,kasir_id,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama),penjual:profiles!transactions_penjual_id_fkey(nama),payments(metode,jumlah,tipe_metode,jenis),transaction_items(qty)")
-      .gte("created_at", from)
-      .lt("created_at", to)
-      .order("created_at", { ascending: false });
+    const semua: Row[] = [];
+    // Supabase membatasi 1.000 baris per permintaan
+    for (let off = 0; ; off += 1000) {
+      const { data, error } = await supabaseBrowser()
+        .from("transactions")
+        .select("id,no_nota,created_at,total,sisa,status,status_bayar,kasir_id,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama),penjual:profiles!transactions_penjual_id_fkey(nama),payments(metode,jumlah,tipe_metode,jenis),transaction_items(qty)")
+        .gte("created_at", from)
+        .lt("created_at", to)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(off, off + 999);
+      if (nomor !== permintaan.current) return;
+      if (error) {
+        setLoading(false);
+        return setError(errMsg(error));
+      }
+      semua.push(...((data ?? []) as unknown as Row[]));
+      if (!data || data.length < 1000) break;
+    }
     setLoading(false);
-    if (error) return setError(errMsg(error));
-    setRows((data ?? []) as unknown as Row[]);
+    setRows(semua);
   }
   useEffect(() => {
     void load();
@@ -80,6 +98,11 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
       ),
     [rows, q, tab, penjual],
   );
+
+  useEffect(() => setPage(1), [q, tab, penjual, size, range.a, range.b]);
+  const pages = Math.max(1, Math.ceil(filtered.length / size));
+  const current = Math.min(page, pages);
+  const tampil = filtered.slice((current - 1) * size, current * size);
 
   const ok = rows.filter((r) => r.status === "selesai");
   const tunai = ok.flatMap((r) => r.payments).filter((p) => p.tipe_metode === "tunai").reduce((s, p) => s + Number(p.jumlah), 0);
@@ -170,11 +193,11 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((r) => (
+            {tampil.map((r) => (
               <tr key={r.id} className="hover:bg-cream/60">
                 <td className={cx(td, "num whitespace-nowrap")}>{fmtDateTimeSec(r.created_at)}</td>
                 <td className={td}>
-                  <button type="button" onClick={() => setOpen(r.id)} className="num font-medium underline underline-offset-2">
+                  <button type="button" onClick={() => setOpen(r.id)} className="num whitespace-nowrap font-medium underline underline-offset-2">
                     {r.no_nota}
                   </button>
                 </td>
@@ -190,6 +213,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
             ))}
           </tbody>
         </Table>
+        <StPagination page={current} pages={pages} total={filtered.length} size={size} noun="transaksi" onPage={setPage} onSize={setSize} />
       </DataState>
       <TransactionDetail id={open} onClose={() => setOpen(null)} canCancel={canCancel} onChanged={load} />
     </main>
