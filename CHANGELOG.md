@@ -5,6 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 22 Des 2026 | `66df902` | teguh23ti | Tombol di detail transaksi dirapikan dua kolom | - |
 | 22 Des 2026 | `84840d4` | teguh23ti | Istilah retur disederhanakan di popup Retur dan Laporan Retur | - |
 | 22 Des 2026 | `7eb22c4` | teguh23ti | Detail transaksi: QR code di tengah, kalimat pindai dihapus | - |
 | 22 Des 2026 | `e2a4c6d` | teguh23ti | Palet warna baru di Dashboard dan kasir, tombol utama & tab aktif abu, badge satu warna | - |
@@ -44,6 +45,11 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 ---
 
 ## 22 Desember 2026
+
+### `66df902` Tombol detail transaksi
+*teguh23ti* · Tanpa migrasi, hanya tampilan
+- Tombol di detail transaksi (Riwayat dan Dashboard) sama lebar dan sejajar dua kolom, di desktop maupun HP.
+- Aksi struk (Cetak Ulang, Salin Link, WhatsApp, Invoice) dipisah garis dari Retur dan Batalkan Transaksi.
 
 ### `84840d4` Istilah retur
 *teguh23ti* · Tanpa migrasi, hanya tampilan
