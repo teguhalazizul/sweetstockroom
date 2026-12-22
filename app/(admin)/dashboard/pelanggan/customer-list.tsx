@@ -71,7 +71,7 @@ export function CustomerList() {
       })
       // di periode tertentu, tampilkan pelanggan yang belanja di periode itu saja
       .filter((r) => semua || r.jumlah > 0)
-      .filter((r) => (!n || r.nama.toLowerCase().includes(n) || (digits.length >= 3 && (r.whatsapp ?? "").includes(normalizeWa(digits)))));
+      .filter((r) => (!n || r.nama.toLowerCase().includes(n) || (r.alamat ?? "").toLowerCase().includes(n) || (digits.length >= 3 && (r.whatsapp ?? "").includes(normalizeWa(digits)))));
   }, [rows, q, semua, from, to]);
 
   const totalBelanja = view.reduce((s, r) => s + r.belanja, 0);
@@ -127,7 +127,7 @@ export function CustomerList() {
         </Button>
       </PageHead>
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama atau nomor WhatsApp" aria-label="Cari Pelanggan" className="lg:max-w-sm" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama, nomor WhatsApp, atau alamat" aria-label="Cari Pelanggan" className="lg:max-w-sm" />
         <PeriodFilter p={p} keys={KEYS} />
       </div>
       {!semua && !loading && !error ? (
@@ -144,11 +144,12 @@ export function CustomerList() {
         emptyText={rows.length ? undefined : "Pelanggan juga bisa ditambahkan langsung dari layar kasir."}
       >
         <div className="overflow-x-auto rounded-[var(--radius-ui)] border border-line bg-panel">
-          <table className="w-full min-w-[720px] text-sm">
+          <table className="w-full min-w-[880px] text-sm">
             <thead>
               <tr>
                 <th className={th}>Nama</th>
                 <th className={th}>WhatsApp</th>
+                <th className={th}>Alamat</th>
                 <th className={thR}>Transaksi</th>
                 <th className={thR}>Total Belanja</th>
                 <th className={th}>Terakhir Belanja</th>
@@ -168,6 +169,15 @@ export function CustomerList() {
                     </Link>
                   </td>
                   <td className={cx(td, "num whitespace-nowrap")}>{r.whatsapp ? waDisplay(r.whatsapp) : <span className="text-muted">-</span>}</td>
+                  <td className={cx(td, "max-w-[240px]")}>
+                    {r.alamat ? (
+                      <span className="line-clamp-2" title={r.alamat}>
+                        {r.alamat}
+                      </span>
+                    ) : (
+                      <span className="text-muted">-</span>
+                    )}
+                  </td>
                   <td className={tdR}>{r.jumlah}</td>
                   <td className={cx(tdR, "font-semibold")}>{rp(r.belanja)}</td>
                   <td className={cx(td, "whitespace-nowrap")}>{r.terakhir ? fmtDate(r.terakhir) : <span className="text-muted">-</span>}</td>

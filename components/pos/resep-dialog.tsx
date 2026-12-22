@@ -23,6 +23,7 @@ type Trx = { id: string; no_nota: string; created_at: string; total: number; sta
 export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null; onClose: () => void }) {
   const [rx, setRx] = useState<Prescription[] | null>(null);
   const [catatan, setCatatan] = useState<string | null>(null);
+  const [alamat, setAlamat] = useState<string | null>(null);
   const [poin, setPoin] = useState<number | null>(null);
   const [hangus, setHangus] = useState<string | null>(null);
   const [toko, setToko] = useState<TokoPoin | null>(null);
@@ -43,7 +44,7 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
     const sb = supabaseBrowser();
     Promise.all([
       sb.from("prescriptions").select("*").eq("customer_id", id).order("tanggal", { ascending: false }),
-      sb.from("customers").select("catatan,poin").eq("id", id).maybeSingle(),
+      sb.from("customers").select("catatan,alamat,poin").eq("id", id).maybeSingle(),
       sb.from("transactions").select("id,no_nota,created_at,total,status").eq("customer_id", id).order("created_at", { ascending: false }).limit(100),
       sb.rpc("poin_kedaluwarsa", { p_customer: id }),
       sb.from("store_settings").select("nama_toko,poin_nilai,poin_masa_berlaku").eq("id", 1).maybeSingle(),
@@ -54,6 +55,7 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
       setRx((r.data ?? []) as Prescription[]);
       setTrx((t.data ?? []) as Trx[]);
       setCatatan((c.data?.catatan as string | null) ?? null);
+      setAlamat((c.data?.alamat as string | null) ?? null);
       setPoin(c.data ? Number(c.data.poin ?? 0) : null);
       // tanggal hangus poin; kosong bila masa berlaku tidak diatur atau fitur belum dipasang
       setHangus(((k.data ?? []) as { kedaluwarsa: string | null }[])[0]?.kedaluwarsa ?? null);
@@ -107,9 +109,10 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
           ) : null}
         </div>
       ) : null}
-      {customer?.whatsapp || catatan ? (
+      {customer?.whatsapp || alamat || catatan ? (
         <div className="mb-4 text-sm text-muted">
           {customer?.whatsapp ? <p className="num">{waDisplay(customer.whatsapp)}</p> : null}
+          {alamat ? <p className="mt-1">{alamat}</p> : null}
           {catatan ? <p className="mt-1 text-ink">{catatan}</p> : null}
         </div>
       ) : null}

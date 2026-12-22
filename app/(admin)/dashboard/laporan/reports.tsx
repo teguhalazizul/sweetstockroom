@@ -11,11 +11,13 @@ import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page
 import { DailyBarChart } from "@/components/dash/bar-chart";
 import { TransactionDetail } from "@/components/trx/transaction-detail";
 import { DataTransaksi } from "./data-transaksi";
+import { LaporanRetur } from "./retur";
 import { StSelect, StSortTh, type SortState } from "@/components/dash/st";
 
 const TABS = [
-  { value: "penjualan", label: "Penjualan Harian" },
   { value: "transaksi", label: "Data Transaksi" },
+  { value: "retur", label: "Retur" },
+  { value: "penjualan", label: "Penjualan Harian" },
   { value: "produk", label: "Penjualan Barang" },
   { value: "kategori", label: "Penjualan Kategori" },
   { value: "kasir", label: "Penjualan Kasir" },
@@ -114,6 +116,8 @@ export function Reports({ initialTab }: { initialTab: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
+  /** naik setiap transaksi berubah lewat detail, supaya laporan Retur dimuat ulang */
+  const [versi, setVersi] = useState(0);
 
   // Pindah laporan lewat sidebar (?tab=...) tanpa memuat ulang halaman
   const urlTab = useSearchParams().get("tab") ?? initialTab;
@@ -127,7 +131,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
   }, [urlTab]);
 
   const load = useCallback(async () => {
-    if (tab === "transaksi") return; // dimuat sendiri oleh <DataTransaksi>
+    if (tab === "transaksi" || tab === "retur") return; // dimuat sendiri oleh komponennya
     setLoading(true);
     setError(null);
     const sb = supabaseBrowser();
@@ -351,6 +355,8 @@ export function Reports({ initialTab }: { initialTab: string }) {
       {tab === "hutang" ? <p className="mb-3 text-sm text-muted">Semua pembelian ke supplier yang belum lunas, tanpa batas periode. Klik nomor untuk membayar.</p> : null}
       {tab === "transaksi" ? (
         <DataTransaksi from={from} to={to} onDetail={setDetail} />
+      ) : tab === "retur" ? (
+        <LaporanRetur versi={versi} from={from} to={to} onDetail={setDetail} />
       ) : (
         <DataState
         loading={loading}
@@ -363,7 +369,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
         {body}
       </DataState>
       )}
-      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel onChanged={load} />
+      <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel onChanged={() => { setVersi((v) => v + 1); void load(); }} />
     </Shell>
   );
 }

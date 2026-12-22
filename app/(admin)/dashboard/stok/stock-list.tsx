@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Download, Search } from "lucide-react";
+import { Download, Search, Upload } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { fileStamp, fmtDate, num, rp, variantLabel } from "@/lib/format";
@@ -24,6 +24,7 @@ import {
   type SortState,
 } from "@/components/dash/st";
 import { useCan } from "@/components/access";
+import { ImportStokDialog } from "./import-stok";
 
 export type StockRow = {
   id: string;
@@ -63,7 +64,7 @@ export function HargaDasarNote() {
     <>
       <strong className="mb-1 block font-semibold">Tentang harga dasar:</strong>
       <ul className="list-disc space-y-1 pl-4">
-        <li>Harga dasar diubah lewat form Barang atau Jasa, atau otomatis dari Pembelian ke supplier. Ubah stok di sini tidak mengubahnya.</li>
+        <li>Harga dasar diubah lewat form Barang atau Jasa, otomatis dari Pembelian ke supplier, atau dari kolom Harga Beli di Import Stok. Tombol Ubah tidak mengubahnya.</li>
         <li>Laba di laporan memakai harga dasar yang tercatat saat transaksi terjadi, jadi transaksi lama tidak ikut berubah.</li>
       </ul>
     </>
@@ -84,6 +85,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
   const canStok = useCan("stok.ubah");
   const [ubah, setUbah] = useState<StockRow | null>(null);
   const [detail, setDetail] = useState<StockRow | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -212,6 +214,10 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
       <section aria-label="Aksi Dan Filter" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-2">
+            <button type="button" hidden={!canStok} onClick={() => setImportOpen(true)} disabled={loading || !rows.length} className={stBtnOutline}>
+              <Upload className="size-4" aria-hidden="true" />
+              Import Stok
+            </button>
             <button type="button" hidden={!canExport} onClick={exportStok} disabled={loading || !filtered.length} className={stBtnOutline}>
               <Download className="size-4" aria-hidden="true" />
               Export Stok
@@ -338,6 +344,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
       </DataState>
 
       <UbahStokDialog row={ubah} onClose={() => setUbah(null)} onDone={load} />
+      <ImportStokDialog open={importOpen} onClose={() => setImportOpen(false)} rows={rows} canTemplate={canExport} onDone={load} />
       <DetailStokDialog row={detail} onClose={() => setDetail(null)} />
     </Shell>
   );

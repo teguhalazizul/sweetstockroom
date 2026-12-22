@@ -13,7 +13,7 @@ import { useCan } from "@/components/access";
 
 type Move = {
   id: string;
-  tipe: "in" | "sale" | "adjust" | "cancel" | "import";
+  tipe: "in" | "sale" | "adjust" | "cancel" | "import" | "retur";
   qty: number;
   stok_sesudah: number;
   harga_beli: number | null;
@@ -28,6 +28,7 @@ const MODE: Record<Move["tipe"], string> = {
   adjust: "Penyesuaian",
   cancel: "Batal Transaksi",
   import: "Import",
+  retur: "Retur",
 };
 
 type SortKey = "tanggal" | "masuk" | "keluar" | "stok" | "dasar" | "email" | "mode" | "ket";

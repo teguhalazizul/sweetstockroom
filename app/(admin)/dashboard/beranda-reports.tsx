@@ -60,6 +60,7 @@ const MODE: Record<string, string> = {
   adjust: "Penyesuaian",
   cancel: "Batal Transaksi",
   import: "Import",
+  retur: "Retur",
 };
 
 export function useBerandaReports(from: string, to: string) {

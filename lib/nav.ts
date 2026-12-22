@@ -44,8 +44,9 @@ export const MENU: NavItem[] = [
       {
         label: "Penjualan",
         children: [
-          { label: "Harian", href: "/dashboard/laporan?tab=penjualan" },
           { label: "Data Transaksi", href: "/dashboard/laporan?tab=transaksi" },
+          { label: "Retur", href: "/dashboard/laporan?tab=retur" },
+          { label: "Harian", href: "/dashboard/laporan?tab=penjualan" },
           { label: "Barang", href: "/dashboard/laporan?tab=produk" },
           { label: "Kategori", href: "/dashboard/laporan?tab=kategori" },
           { label: "Kasir", href: "/dashboard/laporan?tab=kasir" },

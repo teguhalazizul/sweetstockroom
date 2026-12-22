@@ -421,7 +421,7 @@ function PajakDialog({
               onClose();
             }}
           >
-            Pakai
+            Terapkan
           </Button>
         </>
       }
@@ -492,7 +492,7 @@ function TukarPoinDialog({
               onClose();
             }}
           >
-            Pakai
+            Terapkan
           </Button>
         </>
       }
