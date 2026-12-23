@@ -111,7 +111,7 @@ export async function changeMyEmail(input: { email: string; password: string }):
   });
   const { error: e } = await check.auth.signInWithPassword({ email: current, password: input.password });
   if (e) return { ok: false, error: "Password saat ini salah." };
-  await check.auth.signOut();
+  await check.auth.signOut({ scope: "local" });
   return setEmail(admin, me.id, email);
 }
 
