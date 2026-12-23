@@ -18,6 +18,8 @@ type Row = {
   status_bayar: string;
   kasir_id: string;
   customers: { nama: string } | null;
+  /** nama dari tab Nama Saja, tidak tersimpan sebagai pelanggan */
+  nama_pelanggan: string | null;
   kasir: { nama: string } | null;
   penjual: { nama: string } | null;
   payments: { metode: string; jumlah: number; tipe_metode: string; jenis: string }[];
@@ -61,7 +63,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
     for (let off = 0; ; off += 1000) {
       const { data, error } = await supabaseBrowser()
         .from("transactions")
-        .select("id,no_nota,created_at,total,sisa,status,status_bayar,kasir_id,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama),penjual:profiles!transactions_penjual_id_fkey(nama),payments(metode,jumlah,tipe_metode,jenis),transaction_items(qty)")
+        .select("id,no_nota,created_at,total,sisa,status,status_bayar,kasir_id,nama_pelanggan,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama),penjual:profiles!transactions_penjual_id_fkey(nama),payments(metode,jumlah,tipe_metode,jenis),transaction_items(qty)")
         .gte("created_at", from)
         .lt("created_at", to)
         .order("created_at", { ascending: false })
@@ -94,7 +96,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
         (r) =>
           (tab === "semua" ? true : tab === "batal" ? r.status === "batal" : r.status === "selesai") &&
           (!penjual || namaPenjual(r) === penjual) &&
-          (!q || r.no_nota.toLowerCase().includes(q.toLowerCase()) || r.customers?.nama.toLowerCase().includes(q.toLowerCase())),
+          (!q || r.no_nota.toLowerCase().includes(q.toLowerCase()) || (r.customers?.nama ?? r.nama_pelanggan ?? "").toLowerCase().includes(q.toLowerCase())),
       ),
     [rows, q, tab, penjual],
   );
@@ -201,7 +203,7 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
                     {r.no_nota}
                   </button>
                 </td>
-                <td className={td}>{r.customers?.nama ?? "Umum"}</td>
+                <td className={td}>{r.customers?.nama ?? r.nama_pelanggan ?? "Umum"}</td>
                 <td className={td}>{namaPenjual(r)}</td>
                 <td className={tdR}>{r.transaction_items.reduce((s, i) => s + i.qty, 0)}</td>
                 <td className={td}>{[...new Set(r.payments.map((p) => p.metode))].join(", ") || "-"}</td>

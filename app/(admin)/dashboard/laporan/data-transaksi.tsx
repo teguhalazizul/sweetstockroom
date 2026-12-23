@@ -21,6 +21,7 @@ type Raw = {
   branch_id: string | null;
   cabang: { nama: string } | null;
   customers: { nama: string } | null;
+  nama_pelanggan: string | null;
   kasir: { nama: string; email: string | null } | null;
   penjual: { nama: string } | null;
   payments: { metode: string; jenis: string }[];
@@ -89,7 +90,7 @@ function toRow(t: Raw): Row {
     penjual: t.penjual?.nama ?? t.kasir?.nama ?? "-",
     cabangId: t.branch_id ?? UTAMA_ID,
     cabang: t.cabang?.nama ?? "Toko Utama",
-    pelanggan: t.customers?.nama ?? "Umum",
+    pelanggan: t.customers?.nama ?? t.nama_pelanggan ?? "Umum",
     metode: [...new Set(bayar.map((p) => p.metode))],
     untung: omzet - hpp,
     tagihan: Number(t.total),
@@ -137,7 +138,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
       const { data, error } = await sb
         .from("transactions")
         .select(
-          "id,no_nota,created_at,total,dibayar,kasir_id,penjual_id,branch_id,cabang:branches(nama),customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama,email),penjual:profiles!transactions_penjual_id_fkey(nama),payments(metode,jenis),transaction_items(qty,total,transaction_item_costs(harga_beli))",
+          "id,no_nota,created_at,total,dibayar,kasir_id,penjual_id,branch_id,cabang:branches(nama),nama_pelanggan,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama,email),penjual:profiles!transactions_penjual_id_fkey(nama),payments(metode,jenis),transaction_items(qty,total,transaction_item_costs(harga_beli))",
         )
         .eq("status", "selesai")
         .gte("created_at", from)
