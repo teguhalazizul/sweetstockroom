@@ -5,6 +5,8 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 23 Des 2026 | `3e0f276` | teguh23ti | Logo baru, halaman Login, warna tombol dan hover, Keluar hanya di perangkat ini | - |
+| 23 Des 2026 | `7b6fe8a` | teguh23ti | Ganti email Owner tidak lagi memutus sesi di semua perangkat | - |
 | 22 Des 2026 | `a6414b6` | teguh23ti | Riwayat Transaksi kasir dibagi per halaman | - |
 | 22 Des 2026 | `66df902` | teguh23ti | Tombol di detail transaksi dirapikan dua kolom | - |
 | 22 Des 2026 | `84840d4` | teguh23ti | Istilah retur disederhanakan di popup Retur dan Laporan Retur | - |
@@ -44,6 +46,20 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 | 6 Des 2026 | `4a3238b` | teguhalazizul | Rilis awal Sweet Stockroom POS & Inventory | 20261206000001 s.d. 09 |
 
 ---
+
+## 23 Desember 2026
+
+### `3e0f276` Logo, warna, dan tombol Keluar
+*teguh23ti* · Tanpa migrasi
+- Logo baru (`public/logo.png`) di halaman login, sidebar Dashboard, header kasir, dan pembuatan akun Owner. Di tablet, header kasir hanya menampilkan simbolnya.
+- Halaman login: judul menjadi "Login"; alamat dan tulisan "Optik & Eyewear · Malang" dihapus.
+- Tombol utama, tab aktif, dan kotak Total di Pembayaran `#96B5C7`. Semua hover `#987D66`; baris tabel memakai versi mudanya.
+- Kasir: "Lepas" di samping pelanggan menjadi "Batal".
+- Tombol Keluar hanya mengeluarkan perangkat yang dipakai. Sebelumnya akun yang sama ikut keluar di semua perangkat.
+
+### `7b6fe8a` Ganti email Owner
+*teguh23ti* · Tanpa migrasi
+- Pengecekan kata sandi saat Owner mengganti email sendiri tidak lagi mengakhiri sesi di semua perangkat.
 
 ## 22 Desember 2026
 
