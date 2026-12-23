@@ -5,6 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 23 Des 2026 | `1cf2036` | teguhalazizul | Nama pelanggan dari Nama Saja tampil di Riwayat dan Data Transaksi | - |
 | 23 Des 2026 | `24de025` | teguhalazizul | Template nota dan invoice baru, 4 angka terakhir no. transaksi acak, rekening toko di invoice | 20261223000001 (sudah dijalankan) |
 | 23 Des 2026 | `3e0f276` | teguh23ti | Logo baru, halaman Login, warna tombol dan hover, Keluar hanya di perangkat ini | - |
 | 23 Des 2026 | `7b6fe8a` | teguh23ti | Ganti email Owner tidak lagi memutus sesi di semua perangkat | - |
@@ -49,6 +50,10 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 ---
 
 ## 23 Desember 2026
+
+### `1cf2036` Nama pelanggan di Riwayat dan Data Transaksi
+*teguhalazizul* · Tanpa migrasi
+- Pelanggan yang diisi lewat tab Nama Saja tampil dengan namanya, bukan "Umum", di Riwayat Transaksi kasir (termasuk pencarian) dan laporan Data Transaksi.
 
 ### `24de025` Template nota, invoice, dan nomor acak
 *teguhalazizul* · Migrasi `20261223000001_nota_acak_invoice.sql` (sudah dijalankan)
