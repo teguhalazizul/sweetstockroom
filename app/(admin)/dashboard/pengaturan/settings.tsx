@@ -161,12 +161,12 @@ function StoreTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings
           <Input id="t-ig" value={f.instagram} onChange={(e) => setF({ ...f, instagram: e.target.value })} placeholder="tanpa @" />
         </Field>
         <div className="flex flex-col gap-2 sm:col-span-2">
-          <span className="text-sm font-medium">Logo di struk</span>
+          <span className="text-sm font-medium">Logo Di Struk Dan Invoice</span>
           {f.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={f.logo_url} alt="Logo toko" className="h-14 w-auto self-start rounded border border-line object-contain p-1" />
           ) : (
-            <p className="text-sm text-muted">Belum ada logo. Struk tetap menampilkan nama toko.</p>
+            <p className="text-sm text-muted">Belum ada logo sendiri. Struk memakai simbol Sweet Stockroom, invoice memakai logo lengkap.</p>
           )}
           <div className="flex gap-2">
             <UploadButton label={f.logo_url ? "Ganti Logo" : "Unggah Logo"} onFile={onLogo} busy={up} />
@@ -184,11 +184,19 @@ function StoreTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings
 function ReceiptTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings) => void }) {
   const [ukuran, setUkuran] = useState<"58" | "80">(s.ukuran_kertas);
   const [footer, setFooter] = useState(s.footer_struk ?? "");
+  const [rek, setRek] = useState({ rekening_no: s.rekening_no ?? "", rekening_nama: s.rekening_nama ?? "", rekening_bank: s.rekening_bank ?? "" });
   const [busy, setBusy] = useState(false);
   async function save() {
     setBusy(true);
     try {
-      onSaved(await saveSettings({ ukuran_kertas: ukuran, footer_struk: footer.trim() || null }));
+      onSaved(await saveSettings({
+          ukuran_kertas: ukuran,
+          footer_struk: footer.trim() || null,
+          rekening_no: rek.rekening_no.trim() || null,
+          rekening_nama: rek.rekening_nama.trim() || null,
+          rekening_bank: rek.rekening_bank.trim() || null,
+        }),
+      );
       toast.ok("Pengaturan struk disimpan.");
     } catch (err) {
       toast.bad(errMsg(err));
@@ -214,6 +222,19 @@ function ReceiptTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettin
           <Field label="Teks Di Bawah Struk" htmlFor="s-footer" hint="Contoh: kebijakan garansi atau ucapan terima kasih.">
             <Textarea id="s-footer" value={footer} onChange={(e) => setFooter(e.target.value)} rows={4} />
           </Field>
+          <fieldset className="grid gap-3 sm:grid-cols-2">
+            <legend className="mb-1.5 text-sm font-medium">Info Pembayaran Di Invoice</legend>
+            <Field label="Bank" htmlFor="s-rek-bank" className="sm:col-span-2">
+              <Input id="s-rek-bank" value={rek.rekening_bank} onChange={(e) => setRek({ ...rek, rekening_bank: e.target.value })} placeholder="Contoh: Bank Central Asia (BCA)" />
+            </Field>
+            <Field label="No. Rekening" htmlFor="s-rek-no">
+              <Input id="s-rek-no" inputMode="numeric" value={rek.rekening_no} onChange={(e) => setRek({ ...rek, rekening_no: e.target.value })} />
+            </Field>
+            <Field label="Nama Akun" htmlFor="s-rek-nama">
+              <Input id="s-rek-nama" value={rek.rekening_nama} onChange={(e) => setRek({ ...rek, rekening_nama: e.target.value })} />
+            </Field>
+            <p className="text-xs text-muted sm:col-span-2">Tampil di bagian bawah invoice. Kosongkan bila tidak ingin ditampilkan.</p>
+          </fieldset>
           <div>
             <Button variant="primary" onClick={save} loading={busy}>Simpan</Button>
           </div>
@@ -222,15 +243,12 @@ function ReceiptTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettin
       <div>
         <p className="mb-2 text-xs text-muted">Pratinjau tata letak (isi transaksi contoh)</p>
         <div className={cx("mx-auto border border-line bg-white px-3 py-4 font-mono text-[11px] leading-snug shadow-[0_2px_8px_rgb(0_0_0/0.08)]", ukuran === "58" ? "w-[220px]" : "w-[300px]")}>
-          {s.logo_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={s.logo_url} alt="" className="mx-auto mb-1 h-10 w-auto object-contain" />
-          ) : null}
-          <p className="text-center font-bold">{s.nama_toko}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={s.logo_url ?? "/logo-simbol.svg"} alt="" className="mx-auto mb-2 h-9 w-auto object-contain" />
+          {s.logo_url ? null : <p className="text-center lowercase">{s.nama_toko}</p>}
           {s.alamat ? <p className="text-center">{s.alamat}</p> : null}
-          {s.whatsapp ? <p className="text-center">WA {waDisplay(s.whatsapp)}</p> : null}
           <div className="my-2 border-t border-dashed border-black" />
-          <p>SS-20261206-0001</p>
+          <p>No. SS-20261206-4827</p>
           <div className="my-2 border-t border-dashed border-black" />
           <div className="flex justify-between"><span>Contoh produk x1</span><span>{rp(250000)}</span></div>
           <div className="my-2 border-t border-dashed border-black" />

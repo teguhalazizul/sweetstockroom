@@ -1,9 +1,9 @@
-import { Fragment } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { rp, fmtDateTimeSec, fmtDate, waDisplay } from "@/lib/format";
-import { diskonPersen, getReceipt, itemName, signedRp, siteOrigin, RECEIPT_TOKEN, type Receipt } from "@/lib/receipt";
+import { fmtDate } from "@/lib/format";
+import { diskonPersen, getReceipt, rpNota, signedRp, siteOrigin, RECEIPT_TOKEN } from "@/lib/receipt";
 import { QrCode } from "@/components/qr-code";
+import { montserrat } from "../font";
 import { PrintSheet, ReceiptActions } from "./receipt-client";
 
 export const metadata: Metadata = { title: "Struk", robots: { index: false } };
@@ -25,155 +25,93 @@ export default async function StrukPage({
   const t = r.transaksi;
   const lebar = r.toko.ukuran_kertas === "58" ? 58 : 80;
   const printing = sp.print === "1";
+  const bayar = r.payments.filter((p) => p.jenis === "bayar");
   const pelunasan = r.payments.filter((p) => p.jenis === "pelunasan");
-  const diskonTotal = Number(t.diskon_item) + Number(t.diskon_transaksi) + Number(t.diskon_voucher) + Number(t.diskon_poin ?? 0);
-  const pembulatan = Number(t.pembulatan ?? 0);
-  const kotor = Number(t.subtotal) + Number(t.diskon_item);
   const retur = r.payments.filter((p) => p.jenis === "refund");
+  const diskonTrx = Number(t.diskon_transaksi) + Number(t.diskon_voucher) + Number(t.diskon_poin ?? 0);
+  const hemat = Number(t.diskon_item) + diskonTrx;
+  const pembulatan = Number(t.pembulatan ?? 0);
+  const [tanggal, jam] = new Date(t.created_at).toLocaleString("sv-SE", { timeZone: "Asia/Jakarta" }).split(" ");
   // QR di struk membuka invoice transaksi ini
   const invoiceLink = `${await siteOrigin()}/struk/${token}/invoice`;
 
   const article = (
-      <article
-        aria-label={`Struk ${t.no_nota}`}
-        className={`mx-auto bg-white text-[12px] leading-snug text-black ${printing ? "" : "rounded-[var(--radius-ui)] border border-line p-4 shadow-none sm:max-w-sm"}`}
-      >
-        <h1 className="sr-only">Struk {t.no_nota}</h1>
-        <header className="text-center">
-          {r.toko.logo_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={r.toko.logo_url} alt={r.toko.nama} width={160} height={48} className="mx-auto mb-1 h-12 w-auto object-contain" />
-          ) : (
-            <p className="text-sm font-semibold lowercase tracking-wide">{r.toko.nama}</p>
-          )}
-          {r.toko.alamat ? <p>{r.toko.alamat}</p> : null}
-          {r.toko.whatsapp ? <p>WA {waDisplay(r.toko.whatsapp)}</p> : null}
-          {r.toko.instagram ? <p>IG {r.toko.instagram}</p> : null}
-        </header>
-        <hr className="my-2 border-dashed border-black" />
-        <dl className="grid grid-cols-[auto_1fr] gap-x-2">
-          <dt>No. Transaksi</dt>
-          <dd className="text-right font-semibold">{t.no_nota}</dd>
-          <dt>Tanggal</dt>
-          <dd className="text-right">{fmtDateTimeSec(t.created_at)}</dd>
-          <dt>Kasir</dt>
-          <dd className="text-right">{r.kasir ?? "-"}</dd>
-          {r.penjual && r.penjual !== r.kasir ? (
-            <>
-              <dt>Dilayani Oleh</dt>
-              <dd className="text-right">{r.penjual}</dd>
-            </>
-          ) : null}
-          {r.pelanggan ? (
-            <>
-              <dt>Pelanggan</dt>
-              <dd className="text-right">{r.pelanggan.nama}</dd>
-            </>
-          ) : null}
-        </dl>
-        {t.status === "batal" ? <p className="my-2 border border-black py-1 text-center font-bold">TRANSAKSI DIBATALKAN</p> : null}
-        <hr className="my-2 border-dashed border-black" />
-        <ul className="flex flex-col gap-1.5">
-          {r.items.map((i, idx) => (
+    <article
+      aria-label={`Struk ${t.no_nota}`}
+      className={`${montserrat.className} mx-auto bg-white text-[12px] font-medium leading-normal text-black ${printing ? "" : "rounded-[var(--radius-ui)] border border-line p-4 shadow-none sm:max-w-sm"}`}
+    >
+      <h1 className="sr-only">Struk {t.no_nota}</h1>
+      <header className="text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={r.toko.logo_url ?? "/logo-simbol.svg"} alt="" className="mx-auto mb-3 mt-1 h-9 w-auto max-w-full object-contain" />
+        {/* Logo unggahan sudah memuat nama toko */}
+        {r.toko.logo_url ? null : <p className="text-[1.15em] lowercase">{r.toko.nama}</p>}
+        {r.toko.alamat ? <p>{r.toko.alamat}</p> : null}
+      </header>
+      <Garis />
+      <div className="flex justify-between gap-2">
+        <div className="num">
+          <p>{tanggal}</p>
+          <p>{jam}</p>
+        </div>
+        <div className="text-right">
+          <p>Kasir : {r.kasir ?? "-"}</p>
+          {r.penjual && r.penjual !== r.kasir ? <p>Penjual : {r.penjual}</p> : null}
+        </div>
+      </div>
+      <p className="num whitespace-nowrap">No. {t.no_nota}</p>
+      {r.pelanggan ? <p>Pelanggan : {r.pelanggan.nama}</p> : null}
+      {t.status === "batal" ? <p className="my-2 border border-black py-1 text-center font-bold">TRANSAKSI DIBATALKAN</p> : null}
+      <Garis />
+      <ul className="flex flex-col gap-2">
+        {r.items.map((i, idx) => {
+          const kotor = i.harga * i.qty;
+          const diskon = Number(i.diskon);
+          return (
             <li key={idx}>
-              <p>
-                {itemName(i)}
-                {i.catatan ? <span className="italic"> ({i.catatan})</span> : null}
+              <p className="font-semibold">
+                {[i.nama, i.label].filter(Boolean).join(" / ")}
+                {i.catatan ? <span className="font-medium italic"> ({i.catatan})</span> : null}
               </p>
-              <p className="flex justify-between">
-                <span className="num">
-                  {i.qty} x {rp(i.harga)}
-                </span>
-                <span className="num">{rp(i.harga * i.qty)}</span>
+              <p className="num">
+                {i.qty} x {rpNota(i.harga)}
               </p>
-              {Number(i.diskon) ? (
-                <p className="flex justify-between">
-                  <span>Diskon{diskonPersen(Number(i.diskon), i.harga * i.qty) ? ` ${diskonPersen(Number(i.diskon), i.harga * i.qty)}` : ""}</span>
-                  <span className="num">-{rp(i.diskon)}</span>
-                </p>
-              ) : null}
+              <p className="num text-right">
+                {diskon ? `Diskon(-${diskonPersen(diskon, kotor)}) ` : ""}
+                {rpNota(kotor - diskon)}
+              </p>
             </li>
-          ))}
-        </ul>
-        <hr className="my-2 border-dashed border-black" />
-        <dl className="grid grid-cols-[1fr_auto] gap-x-2">
-          <dt>Subtotal</dt>
-          <dd className="num text-right">{rp(kotor)}</dd>
-          {diskonTotal ? (
-            <>
-              <dt>
-                Total Diskon {diskonPersen(diskonTotal, kotor)}
-                {r.voucher ? ` (voucher ${r.voucher})` : ""}
-              </dt>
-              <dd className="num text-right">-{rp(diskonTotal)}</dd>
-            </>
-          ) : null}
-          {(r.charges ?? []).map((c, i) => (
-            <Fragment key={`c${i}`}>
-              <dt>
-                {c.nama}
-                {c.persen ? ` ${Number(c.persen)}%` : ""}
-              </dt>
-              <dd className="num text-right">{rp(c.nominal)}</dd>
-            </Fragment>
-          ))}
-          {pembulatan ? (
-            <>
-              <dt>Pembulatan</dt>
-              <dd className="num text-right">{signedRp(pembulatan, rp)}</dd>
-            </>
-          ) : null}
-          <dt className="font-bold">TOTAL</dt>
-          <dd className="num text-right font-bold">{rp(t.total)}</dd>
-          {r.payments
-            .filter((p) => p.jenis === "bayar")
-            .map((p, i) => (
-              <PaymentRow key={i} p={p} />
-            ))}
-          {pelunasan.length ? <dt className="col-span-2 mt-1 font-semibold">Pelunasan</dt> : null}
-          {pelunasan.map((p, i) => (
-            <PaymentRow key={`l${i}`} p={p} withDate />
-          ))}
-          {retur.length ? <dt className="col-span-2 mt-1 font-semibold">Retur</dt> : null}
-          {retur.map((p, i) => (
-            <Fragment key={`r${i}`}>
-              <dt>
-                {p.referensi ?? "Retur"} {fmtDate(p.created_at)} ({p.metode})
-              </dt>
-              <dd className="num text-right">-{rp(Math.abs(Number(p.jumlah)))}</dd>
-            </Fragment>
-          ))}
-
-        </dl>
-        {Number(t.poin_didapat ?? 0) > 0 || Number(r.pelanggan?.poin ?? 0) > 0 ? (
-          <>
-            <hr className="my-2 border-dashed border-black" />
-            <dl className="grid grid-cols-[1fr_auto] gap-x-2">
-              {Number(t.poin_didapat ?? 0) > 0 ? (
-                <>
-                  <dt>Poin Didapat</dt>
-                  <dd className="num text-right">+{t.poin_didapat}</dd>
-                </>
-              ) : null}
-              {Number(r.pelanggan?.poin ?? 0) > 0 ? (
-                <>
-                  <dt>Total Poin</dt>
-                  <dd className="num text-right">{r.pelanggan?.poin}</dd>
-                </>
-              ) : null}
-            </dl>
-          </>
-        ) : null}
-        <hr className="my-2 border-dashed border-black" />
-        <QrCode value={invoiceLink} caption={t.no_nota} className="mx-auto w-28" />
-        <p className="mt-0.5 text-center text-[10px]">Pindai untuk melihat invoice</p>
-        {r.toko.footer ? (
-          <>
-            <hr className="my-2 border-dashed border-black" />
-            <p className="whitespace-pre-line text-center">{r.toko.footer}</p>
-          </>
-        ) : null}
-      </article>
+          );
+        })}
+      </ul>
+      <Garis />
+      <p>Total QTY : {r.items.reduce((n, i) => n + i.qty, 0)}</p>
+      <dl className="grid grid-cols-[1fr_auto] gap-x-2">
+        <Baris label="Sub Total" nilai={rpNota(t.subtotal)} />
+        {diskonTrx ? <Baris label={`Diskon(-${diskonPersen(diskonTrx, Number(t.subtotal))})${r.voucher ? ` ${r.voucher}` : ""}`} nilai={`-${rpNota(diskonTrx)}`} /> : null}
+        {(r.charges ?? []).map((c, i) => (
+          <Baris key={`c${i}`} label={`${c.nama}${c.persen ? ` ${Number(c.persen)}%` : ""}`} nilai={rpNota(c.nominal)} />
+        ))}
+        {pembulatan ? <Baris label="Pembulatan" nilai={signedRp(pembulatan, rpNota)} /> : null}
+        <Baris label="Total" nilai={rpNota(t.total)} tebal />
+        {bayar.map((p, i) => (
+          <Baris key={`b${i}`} label={`Bayar(${p.metode})${p.referensi ? ` ${p.referensi}` : ""}`} nilai={rpNota(p.diterima ?? p.jumlah)} />
+        ))}
+        {pelunasan.map((p, i) => (
+          <Baris key={`l${i}`} label={`Pelunasan(${p.metode}) ${fmtDate(p.created_at)}`} nilai={rpNota(p.diterima ?? p.jumlah)} />
+        ))}
+        <Baris label="Kembali" nilai={rpNota([...bayar, ...pelunasan].reduce((n, p) => n + Number(p.kembalian), 0))} />
+        {Number(t.sisa) > 0 ? <Baris label="Sisa Tagihan" nilai={rpNota(t.sisa)} tebal /> : null}
+        {retur.map((p, i) => (
+          <Baris key={`r${i}`} label={`Retur(${p.metode}) ${p.referensi ?? ""}`} nilai={`-${rpNota(Math.abs(Number(p.jumlah)))}`} />
+        ))}
+        {hemat > 0 ? <Baris label="Anda Hemat" nilai={rpNota(hemat)} /> : null}
+        {Number(t.poin_didapat ?? 0) > 0 ? <Baris label="Poin Didapat" nilai={`+${t.poin_didapat}`} /> : null}
+        {Number(r.pelanggan?.poin ?? 0) > 0 ? <Baris label="Total Poin" nilai={String(r.pelanggan?.poin)} /> : null}
+      </dl>
+      {r.toko.footer ? <p className="mt-5 whitespace-pre-line text-center">{r.toko.footer}</p> : null}
+      <QrCode value={invoiceLink} className="mx-auto mt-5 w-20" />
+    </article>
   );
 
   // Saat dicetak, lebar kertas, huruf, dan salinan mengikuti printer struk yang dipilih di PC ini
@@ -193,21 +131,15 @@ export default async function StrukPage({
   );
 }
 
-function PaymentRow({ p, withDate }: { p: Receipt["payments"][number]; withDate?: boolean }) {
+function Garis() {
+  return <hr className="my-3 border-dashed border-black" />;
+}
+
+function Baris({ label, nilai, tebal }: { label: string; nilai: string; tebal?: boolean }) {
   return (
     <>
-      <dt>
-        {p.metode}
-        {withDate ? ` ${fmtDate(p.created_at)}` : ""}
-        {p.referensi ? ` (${p.referensi})` : ""}
-      </dt>
-      <dd className="num text-right">{rp(p.diterima ?? p.jumlah)}</dd>
-      {Number(p.kembalian) > 0 ? (
-        <>
-          <dt>Kembalian</dt>
-          <dd className="num text-right">{rp(p.kembalian)}</dd>
-        </>
-      ) : null}
+      <dt className={tebal ? "font-bold" : undefined}>{label}</dt>
+      <dd className={`num text-right ${tebal ? "font-bold" : ""}`}>{nilai}</dd>
     </>
   );
 }

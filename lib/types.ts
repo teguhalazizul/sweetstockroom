@@ -35,6 +35,10 @@ export type StoreSettings = {
   pembulatan_mode?: "bawah" | "atas" | "terdekat";
   /** Masa berlaku poin dalam bulan (0 = tidak hangus) */
   poin_masa_berlaku?: number;
+  /** Info Pembayaran di invoice; belum ada sebelum migrasi 20261223000001 */
+  rekening_no?: string | null;
+  rekening_nama?: string | null;
+  rekening_bank?: string | null;
 };
 
 export type PaymentMethod = {
