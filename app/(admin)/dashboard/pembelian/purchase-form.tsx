@@ -125,7 +125,7 @@ export function PurchaseForm() {
             {suppliers && !suppliers.length ? (
               <p className="text-xs text-muted">
                 Belum ada supplier.{" "}
-                <Link href="/dashboard/supplier" className="font-medium underline">
+                <Link href="/dashboard/supplier" className="font-medium underline hover:text-hover">
                   Tambah Supplier
                 </Link>
               </p>
@@ -197,7 +197,7 @@ export function PurchaseForm() {
                           type="button"
                           onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}
                           aria-label={`Hapus ${l.v.products.nama}`}
-                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-9"
+                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-bad hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-9"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                         </button>
@@ -227,7 +227,7 @@ export function PurchaseForm() {
                   key={o.t}
                   className={cx(
                     "flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-st)] border px-4 text-sm font-medium",
-                    lunas === o.v ? "border-outline bg-btn text-ink" : "border-line-strong text-heading hover:bg-cream",
+                    lunas === o.v ? "border-btn bg-btn text-ink" : "border-line-strong text-heading hv",
                   )}
                 >
                   <input type="radio" name="lunas" className="sr-only" checked={lunas === o.v} onChange={() => setLunas(o.v)} />

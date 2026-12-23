@@ -7,7 +7,7 @@ export default function NotFound() {
       <GlassesMark />
       <h1 className="text-lg font-semibold">Halaman Tidak Ditemukan</h1>
       <p className="max-w-sm text-sm text-muted">Link struk mungkin salah ketik, atau halaman ini memang tidak ada.</p>
-      <Link href="/" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] bg-btn px-4 text-sm font-semibold text-ink hover:bg-btn-hover">
+      <Link href="/" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] bg-btn px-4 text-sm font-semibold text-ink hv">
         Ke Halaman Utama
       </Link>
     </main>

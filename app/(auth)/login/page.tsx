@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Glasses } from "lucide-react";
 import { getProfile, homeFor } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
+import { Logo } from "@/components/logo";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Masuk" };
-
-const ALAMAT = "Jl. Soekarno Hatta No. 59A, Malang";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ nonaktif?: string }> }) {
   const sp = await searchParams;
@@ -21,14 +19,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className="grid min-h-dvh bg-canvas text-heading lg:grid-cols-2">
       {/* Panel identitas toko, hanya di layar lebar */}
-      <aside className="hidden flex-col justify-between border-r border-hairline bg-white p-12 lg:flex">
-        <div className="flex items-center gap-3">
-          <BrandMark className="size-10" />
-          <div>
-            <span className="block text-base font-semibold leading-6">Sweet Stockroom</span>
-            <span className="block text-xs leading-4 text-subtle">Optik &amp; Eyewear · Malang</span>
-          </div>
-        </div>
+      <aside className="hidden flex-col border-r border-hairline bg-white p-12 lg:flex">
+        <Logo height={20} />
 
         <div className="mx-auto my-auto flex max-w-md flex-col items-center gap-6 py-10 text-center">
           <EyewearArt />
@@ -39,19 +31,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </p>
           </div>
         </div>
-
-        <p className="text-xs leading-4 text-subtle">{ALAMAT}</p>
       </aside>
 
       {/* Kartu login */}
       <main className="flex flex-col items-center justify-center gap-6 p-6 sm:p-10">
         <div className="w-full max-w-md rounded-[var(--radius-st-md)] border border-hairline bg-white p-6 shadow-sm sm:p-8">
-          <div className="mb-6 flex items-center gap-3">
-            <BrandMark className="size-11 shrink-0" />
-            <div>
-              <span className="block text-xs font-medium leading-4 tracking-[0.1px] text-subtle">Sweet Stockroom POS</span>
-              <h1 className="text-[22px] font-semibold leading-7 tracking-[-0.2px]">Masuk Ke Sweet Stockroom</h1>
-            </div>
+          <div className="mb-6">
+            <span className="block text-xs font-medium leading-4 tracking-[0.1px] text-subtle">Sweet Stockroom POS</span>
+            <h1 className="text-[22px] font-semibold leading-7 tracking-[-0.2px]">Login</h1>
           </div>
 
           {nonaktif ? (
@@ -70,27 +57,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               Belum ada akun sama sekali.{" "}
               <a
                 href="/setup"
-                className="font-semibold text-heading underline underline-offset-2 hover:decoration-2"
+                className="font-semibold text-heading underline underline-offset-2 hover:decoration-2 hover:text-hover"
               >
                 Buat akun Owner pertama
               </a>
             </p>
           ) : null}
         </div>
-
-        <p className="text-xs leading-4 text-subtle lg:hidden">{ALAMAT}</p>
       </main>
     </div>
-  );
-}
-
-function BrandMark({ className }: { className?: string }) {
-  return (
-    <span
-      className={`inline-flex items-center justify-center rounded-[var(--radius-st)] bg-brand text-white ${className ?? ""}`}
-    >
-      <Glasses className="size-6" aria-hidden="true" />
-    </span>
   );
 }
 

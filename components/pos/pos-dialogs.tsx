@@ -97,7 +97,7 @@ export function VariantDialog({
               onClick={() => setSel(x.id)}
               className={cx(
                 "flex min-h-14 flex-col items-start gap-1 rounded-[var(--radius-ui)] border p-3 text-left",
-                sel === x.id ? "border-ink bg-cream shadow-[inset_0_0_0_1px_var(--color-ink)]" : "border-line-strong hover:bg-cream",
+                sel === x.id ? "border-ink bg-cream shadow-[inset_0_0_0_1px_var(--color-ink)]" : "border-line-strong hv",
                 out && "opacity-50",
               )}
             >
@@ -318,7 +318,7 @@ export function CustomerDialog({ open, onClose }: { open: boolean; onClose: () =
                         setCustomer({ id: c.id, nama: c.nama, whatsapp: c.whatsapp, poin: c.poin ?? 0 });
                         onClose();
                       }}
-                      className="flex min-h-11 w-full items-center gap-3 px-3 py-1.5 text-left hover:bg-cream"
+                      className="flex min-h-11 w-full items-center gap-3 px-3 py-1.5 text-left hv"
                     >
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.nama}</span>
                       <span className="num shrink-0 text-xs text-muted">
@@ -499,7 +499,7 @@ export function VoucherDialog({ open, onClose }: { open: boolean; onClose: () =>
                     setVoucher({ id: v.id, kode: v.kode, nama: v.nama, tipe: v.tipe, nilai: Number(v.nilai) });
                     onClose();
                   }}
-                  className="flex min-h-12 w-full items-center justify-between gap-2 rounded-[var(--radius-ui)] border border-line-strong px-3 py-2 text-left hover:bg-cream disabled:opacity-50"
+                  className="flex min-h-12 w-full items-center justify-between gap-2 rounded-[var(--radius-ui)] border border-line-strong px-3 py-2 text-left hv disabled:opacity-50"
                 >
                   <span>
                     <span className="block text-sm font-medium">{v.nama}</span>

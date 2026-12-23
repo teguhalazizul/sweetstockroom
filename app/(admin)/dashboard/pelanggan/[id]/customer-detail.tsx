@@ -60,7 +60,7 @@ export function CustomerDetail({ id }: { id: string }) {
   return (
     <Shell>
       <PageHead title={c.nama} desc={`WhatsApp ${waDisplay(c.whatsapp)}${c.alamat ? ` · ${c.alamat}` : ""}${c.catatan ? ` · ${c.catatan}` : ""}`}>
-        <Link href="/dashboard/pelanggan" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hover:bg-line/60">
+        <Link href="/dashboard/pelanggan" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hv">
           Semua Pelanggan
         </Link>
         <Button onClick={() => setKoreksi(true)}>Koreksi Poin</Button>
@@ -122,7 +122,7 @@ export function CustomerDetail({ id }: { id: string }) {
             {trx.map((t) => (
               <tr key={t.id}>
                 <td className={td}>
-                  <button type="button" className="num min-h-10 font-medium underline underline-offset-2" onClick={() => setDetail(t.id)}>
+                  <button type="button" className="num min-h-10 font-medium underline underline-offset-2 hover:text-hover" onClick={() => setDetail(t.id)}>
                     {t.no_nota}
                   </button>
                 </td>

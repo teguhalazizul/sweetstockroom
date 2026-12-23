@@ -12,10 +12,10 @@ type BtnVariant = "primary" | "secondary" | "ghost" | "danger";
 const btnBase =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] px-4 text-sm font-medium transition-colors disabled:opacity-50 select-none";
 const btnVariants: Record<BtnVariant, string> = {
-  primary: "bg-btn font-semibold text-ink hover:bg-btn-hover active:bg-line-strong",
-  secondary: "border border-line-strong bg-panel text-ink hover:bg-cream active:bg-line",
-  ghost: "text-ink hover:bg-line/60 active:bg-line",
-  danger: "border border-bad text-bad bg-panel hover:bg-bad-bg active:bg-bad-bg",
+  primary: "bg-btn font-semibold text-ink hv",
+  secondary: "border border-line-strong bg-panel text-ink hv active:bg-line",
+  ghost: "text-ink hv active:bg-line",
+  danger: "border border-bad text-bad bg-panel hv active:bg-bad-bg",
 };
 
 export const Button = forwardRef<
@@ -49,7 +49,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cx(
-        "inline-flex size-11 items-center justify-center rounded-[var(--radius-ui)] text-ink hover:bg-line/60 active:bg-line disabled:opacity-40",
+        "inline-flex size-11 items-center justify-center rounded-[var(--radius-ui)] text-ink hv active:bg-line disabled:opacity-40",
         className,
       )}
       {...rest}
@@ -252,7 +252,7 @@ export function Segmented<T extends string>({
             "min-h-11 rounded-[8px] px-3 text-sm transition-colors duration-[120ms] lg:min-h-9",
             value === o.value
               ? "bg-btn font-semibold text-ink"
-              : "text-muted hover:text-heading",
+              : "text-muted hv",
           )}
         >
           {o.label}
@@ -459,7 +459,7 @@ export function Toaster({ lift = false }: { lift?: boolean }) {
           )}
         >
           <span>{t.text}</span>
-          <button type="button" onClick={() => drop(t.id)} aria-label="Tutup Notifikasi" className="rounded p-1 hover:bg-white/15">
+          <button type="button" onClick={() => drop(t.id)} aria-label="Tutup Notifikasi" className="rounded p-1 hv">
             <X className="size-4" aria-hidden="true" />
           </button>
         </div>

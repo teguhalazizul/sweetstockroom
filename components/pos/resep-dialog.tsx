@@ -101,7 +101,7 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
               href={waPengingatUrl({ nama: customer.nama, whatsapp: customer.whatsapp, poin, kedaluwarsa: hangus }, toko)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink underline underline-offset-2 hover:decoration-2"
+              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover"
             >
               <MessageCircle className="size-4" aria-hidden="true" />
               Kirim Pengingat
@@ -137,7 +137,7 @@ export function ResepDialog({ customer, onClose }: { customer: Pelanggan | null;
           <ul className="divide-y divide-line rounded-[var(--radius-ui)] border border-line">
             {trx.map((x) => (
               <li key={x.id}>
-                <button type="button" onClick={() => setOpen(x.id)} className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-cream">
+                <button type="button" onClick={() => setOpen(x.id)} className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm hv">
                   <span className="min-w-0 flex-1">
                     <span className="num block font-medium underline underline-offset-2">{x.no_nota}</span>
                     <span className="num block text-xs text-muted">{fmtDateTimeSec(x.created_at)}</span>

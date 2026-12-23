@@ -148,7 +148,7 @@ export function Pembelian() {
         <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-5 text-muted">
             Sumber data:{" "}
-            <Link href="/dashboard/pembelian" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
+            <Link href="/dashboard/pembelian" className="font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover">
               Database &gt; Pembelian
             </Link>
             . Pembelian yang dibatalkan tidak dihitung.
@@ -202,7 +202,7 @@ export function Pembelian() {
                   <tr key={e.id}>
                     <td className={cx(stDataTd, "num whitespace-nowrap pl-4 text-heading")}>{fmtDate(e.tanggal)}</td>
                     <td className={cx(stDataTd, "num whitespace-nowrap")}>
-                      <Link href={`/dashboard/pembelian?baru=${e.purchaseId}`} className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
+                      <Link href={`/dashboard/pembelian?baru=${e.purchaseId}`} className="font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover">
                         {e.no}
                       </Link>
                     </td>

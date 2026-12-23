@@ -106,7 +106,7 @@ export function CategoryTabs({
           onClick={() => onChange(t.id)}
           className={cx(
             "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-ui)] border px-4 text-sm",
-            value === t.id ? "border-outline bg-btn text-ink" : "border-line-strong bg-panel text-ink hover:bg-cream",
+            value === t.id ? "border-btn bg-btn text-ink" : "border-line-strong bg-panel text-ink hv",
           )}
         >
           {t.id === "fav" ? <Star className="size-4" aria-hidden="true" /> : null}
@@ -226,7 +226,7 @@ export function CatalogResults({
               disabled={out}
               onClick={() => onPick(p, variants)}
               className={cx(
-                "flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-cream active:bg-cream focus-visible:relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink",
+                "flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hv active:bg-cream focus-visible:relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink",
                 out && "opacity-55",
               )}
             >

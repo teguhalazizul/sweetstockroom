@@ -224,7 +224,7 @@ export function ReceiveForm({ id }: { id: string }) {
                           type="button"
                           onClick={() => setTambahan((ls) => ls.filter((_, j) => j !== i))}
                           aria-label={`Hapus ${t.nama}`}
-                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-9"
+                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-bad hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-9"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                         </button>
@@ -261,7 +261,7 @@ export function ReceiveForm({ id }: { id: string }) {
                   key={o.t}
                   className={cx(
                     "flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-st)] border px-4 text-sm font-medium",
-                    lunas === o.v ? "border-outline bg-btn text-ink" : "border-line-strong text-heading hover:bg-cream",
+                    lunas === o.v ? "border-btn bg-btn text-ink" : "border-line-strong text-heading hv",
                   )}
                 >
                   <input type="radio" name="tr-lunas" className="sr-only" checked={lunas === o.v} onChange={() => setLunas(o.v)} />

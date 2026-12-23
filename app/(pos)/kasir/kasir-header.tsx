@@ -46,15 +46,17 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
   }, [settings?.shift_aktif, shiftLoaded, shift]);
 
   async function logout() {
-    await supabaseBrowser().auth.signOut();
+    // Hanya perangkat ini: akun kasir dipakai bersama, bawaan Supabase memutus semua perangkat
+    await supabaseBrowser().auth.signOut({ scope: "local" });
     window.location.assign("/login");
   }
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur-sm">
       <div className="flex h-14 items-center gap-2 px-3 sm:px-4">
-        <Link href="/kasir" aria-label="Sweet Stockroom, Layar Kasir" className="mr-1 hidden shrink-0 sm:block">
-          <Logo height={26} />
+        <Link href="/kasir" aria-label="Sweet Stockroom, Layar Kasir" className="mr-1 hidden w-[25px] shrink-0 overflow-hidden sm:block lg:w-auto">
+          {/* di bawah lg hanya simbolnya yang tampil agar menu tidak terpotong */}
+          <Logo height={14} className="max-w-none" />
         </Link>
         <nav aria-label="Menu Kasir" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
           {NAV.filter((n) => canRiwayat || n.href !== "/kasir/riwayat").map((n) => {
@@ -67,7 +69,7 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
                 aria-label={n.label}
                 className={cx(
                   "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm",
-                  active ? "bg-btn text-ink" : "text-ink hover:bg-line/60",
+                  active ? "bg-btn text-ink" : "text-ink hv",
                 )}
               >
                 <NavIcon icon={n.icon} />
@@ -79,7 +81,7 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
             <Link
               href="/dashboard"
               aria-label="Dashboard"
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm text-ink hover:bg-line/60"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm text-ink hv"
             >
               <NavIcon icon={LayoutDashboard} />
               <span className="hidden lg:inline">Dashboard</span>
@@ -93,7 +95,7 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
             onClick={() => setShiftOpen(shift ? "tutup" : "buka")}
             className={cx(
               "inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius-ui)] px-3 text-xs font-medium",
-              shift ? "bg-ok-bg text-ok hover:bg-ok-bg/70" : "bg-warn-bg text-warn",
+              shift ? "bg-ok-bg text-ok hv" : "bg-warn-bg text-warn hv",
             )}
           >
             {shift ? `Shift ${fmtTime(shift.dibuka)} · Tutup` : "Buka Shift"}
@@ -106,7 +108,7 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
           aria-label={printer ? `Printer struk: ${printer.nama}` : "Atur Printer"}
           title={printer ? `Printer struk: ${printer.nama}` : "Atur Printer"}
           className={cx(
-            "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm hover:bg-line/60",
+            "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm hv",
             printer ? "text-ink" : "text-warn",
           )}
         >
@@ -124,7 +126,7 @@ export function KasirHeader({ nama, role }: { nama: string; role: Role }) {
           type="button"
           onClick={logout}
           aria-label="Keluar"
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm hover:bg-line/60"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-ui)] px-3 text-sm hv"
         >
           <LogOut className="size-4" aria-hidden="true" />
           <span className="hidden md:inline">Keluar</span>

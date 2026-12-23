@@ -75,7 +75,7 @@ export function Cart({
             }}
             className="min-h-10 px-2 text-xs"
           >
-            Lepas
+            Batal
           </Button>
         ) : null}
         <Button onClick={actions.onCustomer} className="min-h-10">
@@ -179,7 +179,7 @@ export function Cart({
           <p className="mb-1 flex items-center justify-between text-xs">
             <span>
               Voucher {voucher.nama}{" "}
-              <button type="button" onClick={() => setVoucher(null)} className="ml-1 underline">
+              <button type="button" onClick={() => setVoucher(null)} className="ml-1 underline hover:text-hover">
                 Lepas
               </button>
             </span>
@@ -211,7 +211,7 @@ export function Cart({
             <>
               <dt className="text-muted">
                 Tukar {poin?.jumlah} poin{" "}
-                <button type="button" onClick={() => setPoin(null)} className="ml-1 text-xs underline">
+                <button type="button" onClick={() => setPoin(null)} className="ml-1 text-xs underline hover:text-hover">
                   Lepas
                 </button>
               </dt>
@@ -268,7 +268,7 @@ export function Cart({
         </div>
         <Button variant="primary" onClick={actions.onPay} disabled={!lines.length} className="mt-2 min-h-13 w-full text-base font-semibold">
           Bayar {rp(t.total)}
-          <kbd className="ml-1 hidden text-xs font-normal opacity-75 xl:inline">F12</kbd>
+          <kbd className="ml-1 hidden text-xs font-normal xl:inline">F12</kbd>
         </Button>
       </div>
       <LineEditDialog line={editLine} canHarga={canHarga} isKasir={isKasir} onClose={() => setLineKey(null)} />
@@ -432,7 +432,7 @@ function PajakDialog({
           const on = ids.includes(x.id);
           return (
             <li key={x.id}>
-              <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong px-3 hover:bg-cream">
+              <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ui)] border border-line-strong px-3 hv">
                 <input
                   type="checkbox"
                   checked={on}

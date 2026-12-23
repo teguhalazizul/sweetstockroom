@@ -16,7 +16,7 @@ const FK: Record<Table, "category_id" | "brand_id"> = { categories: "category_id
 
 const angka = (n: number) => new Intl.NumberFormat("id-ID").format(Math.round(n));
 const rowBtnDanger =
-  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-bad/40 bg-panel px-4 text-sm font-medium text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9";
+  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-bad/40 bg-panel px-4 text-sm font-medium text-bad hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9";
 
 type SortKey = "nama" | "jumlah" | "aktif";
 
@@ -126,13 +126,13 @@ function MasterTable({ table }: { table: Table }) {
       {picked.size ? (
         <div role="region" aria-label="Aksi Terpilih" className="mb-3 flex flex-wrap items-center gap-2 rounded-[var(--radius-st-md)] bg-ink px-4 py-2 text-sm text-white">
           <span className="mr-auto font-medium">{picked.size} dipilih</span>
-          <button type="button" onClick={() => setAktif([...picked], true)} className="min-h-11 rounded-[8px] px-3 font-medium hover:bg-white/10 lg:min-h-9">
+          <button type="button" onClick={() => setAktif([...picked], true)} className="min-h-11 rounded-[8px] px-3 font-medium hv lg:min-h-9">
             Aktifkan
           </button>
-          <button type="button" onClick={() => setAktif([...picked], false)} className="min-h-11 rounded-[8px] px-3 font-medium hover:bg-white/10 lg:min-h-9">
+          <button type="button" onClick={() => setAktif([...picked], false)} className="min-h-11 rounded-[8px] px-3 font-medium hv lg:min-h-9">
             Nonaktifkan
           </button>
-          <button type="button" onClick={() => setPicked(new Set())} aria-label="Batalkan Pilihan" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] hover:bg-white/10 lg:min-h-9 lg:min-w-9">
+          <button type="button" onClick={() => setPicked(new Set())} aria-label="Batalkan Pilihan" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] hv lg:min-h-9 lg:min-w-9">
             <X className="size-4" aria-hidden="true" />
           </button>
         </div>

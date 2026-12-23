@@ -86,7 +86,7 @@ export function PengaturanCabang() {
                             {c.aktif ? "Arsipkan" : "Aktifkan"}
                           </button>
                           {!dipakai(c.id) ? (
-                            <button type="button" onClick={() => setHapus(c)} className={cx(stRowBtn, "border-bad/40 text-bad hover:bg-bad-bg")}>
+                            <button type="button" onClick={() => setHapus(c)} className={cx(stRowBtn, "border-bad/40 text-bad hv")}>
                               <Trash2 className="mr-1.5 size-3.5" aria-hidden="true" />
                               Hapus
                             </button>
@@ -108,7 +108,7 @@ export function PengaturanCabang() {
       {error ? (
         <p role="alert" className="mt-4 rounded-[var(--radius-st)] bg-bad-bg px-3 py-2 text-sm text-bad">
           {error}{" "}
-          <button type="button" className="font-medium underline" onClick={() => void reload()}>
+          <button type="button" className="font-medium underline hover:text-hover" onClick={() => void reload()}>
             Coba Lagi
           </button>
         </p>
@@ -144,7 +144,7 @@ export function PengaturanCabang() {
             </button>
             <button
               type="button"
-              className={cx(stBtn, "bg-bad font-semibold text-white hover:bg-bad/90")}
+              className={cx(stBtn, "bg-bad font-semibold text-white hv")}
               onClick={async () => {
                 if (!hapus) return;
                 try {

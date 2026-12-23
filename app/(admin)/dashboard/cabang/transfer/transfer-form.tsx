@@ -188,7 +188,7 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
                               type="button"
                               disabled={n <= 0}
                               onClick={() => tambah(b)}
-                              className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-cream disabled:cursor-not-allowed disabled:opacity-50"
+                              className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hv disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               <span className="min-w-0">
                                 <span className="num block text-xs text-muted">{b.kode}</span>
@@ -264,7 +264,7 @@ export function TransferForm({ initial }: { initial: { dari?: string; ke?: strin
                                 type="button"
                                 onClick={() => setRows((all) => all.filter((x) => x.variantId !== r.variantId))}
                                 aria-label={`Hapus ${b?.nama ?? "barang"}`}
-                                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-muted hover:bg-cream hover:text-bad lg:size-9"
+                                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-muted hv lg:size-9"
                               >
                                 <Trash2 className="size-4" aria-hidden="true" />
                               </button>

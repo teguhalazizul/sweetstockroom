@@ -167,7 +167,7 @@ export function StockHistory({ variantId }: { variantId: string }) {
         <nav aria-label="Jejak Halaman" className="mb-0.5 text-xs text-muted">
           <span>Database</span>
           <span aria-hidden="true" className="mx-1.5">/</span>
-          <Link href="/dashboard/stok" className="inline-flex min-h-6 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2">
+          <Link href="/dashboard/stok" className="inline-flex min-h-6 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover">
             Manajemen Stok
           </Link>
           <span aria-hidden="true" className="mx-1.5">/</span>

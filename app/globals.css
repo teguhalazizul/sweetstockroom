@@ -4,9 +4,9 @@
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 
   /* Palet toko (22 Des 2026). Ganti warna cukup di sini; komponen memakai nama tokennya. */
-  --color-ink: #212121; /* teks utama, sakelar, centang, kotak total */
-  --color-btn: #e4e4e4; /* tombol utama & tab aktif, teksnya --color-ink */
-  --color-btn-hover: #d6d6d6;
+  --color-ink: #212121; /* teks utama, sakelar, centang */
+  --color-btn: #96b5c7; /* tombol utama, tab aktif, kotak total; teksnya --color-ink */
+  --color-hover: #987d66; /* semua hover, lewat kelas hv / hv-row di bawah */
   --color-heading: #212121; /* warna font */
   --color-muted: #616161; /* teks sekunder, 6:1 di putih */
   --color-accent: #96b5c7; /* isian & penanda saja: terlalu muda untuk teks di putih */
@@ -43,6 +43,32 @@
   --radius-st: 10px;
   --radius-st-md: 12px;
   --radius-st-lg: 16px;
+}
+
+/* Hover tombol, menu, dan pilihan: isian warna hover, teks putih. Anak yang punya latar sendiri
+   (badge, avatar) tetap memakai warna teksnya. */
+@utility hv {
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--color-hover);
+      border-color: var(--color-hover);
+      color: #ffffff;
+      & :not([class*="bg-"]) {
+        color: inherit;
+      }
+    }
+    &:active:hover:not(:disabled) {
+      filter: brightness(0.92);
+    }
+  }
+}
+/* Hover baris tabel: warna yang sama tapi muda, karena baris berisi badge, link, dan teks abu */
+@utility hv-row {
+  @media (hover: hover) {
+    &:hover {
+      background-color: color-mix(in srgb, var(--color-hover) 18%, #ffffff);
+    }
+  }
 }
 
 @layer base {

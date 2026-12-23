@@ -45,7 +45,7 @@ export function ReceiptActions({ storeWa, noNota, invoiceHref }: { storeWa: stri
       <button
         type="button"
         onClick={() => window.print()}
-        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-ui)] bg-btn px-4 text-sm font-semibold text-ink hover:bg-btn-hover"
+        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-ui)] bg-btn px-4 text-sm font-semibold text-ink hv"
       >
         <Printer className="size-4" aria-hidden="true" />
         Simpan sebagai PDF / Cetak
@@ -53,7 +53,7 @@ export function ReceiptActions({ storeWa, noNota, invoiceHref }: { storeWa: stri
       {invoiceHref ? (
         <a
           href={invoiceHref}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hv"
         >
           <FileText className="size-4" aria-hidden="true" />
           Lihat invoice
@@ -64,7 +64,7 @@ export function ReceiptActions({ storeWa, noNota, invoiceHref }: { storeWa: stri
           href={`https://wa.me/${storeWa}?text=${encodeURIComponent(`Halo Sweet Stockroom, saya ingin bertanya tentang nota ${noNota}.`)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hv"
         >
           <MessageCircle className="size-4" aria-hidden="true" />
           Hubungi toko via WhatsApp

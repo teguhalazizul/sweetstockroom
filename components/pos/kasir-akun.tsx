@@ -49,7 +49,7 @@ export function PilihLokasi() {
         onClick={() => setOpen(true)}
         title="Lokasi Jualan"
         className={cx(
-          "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-ui)] px-3 text-sm hover:bg-line/60",
+          "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-ui)] px-3 text-sm hv",
           lokasi.id ? "font-medium text-ink" : "text-muted",
         )}
       >
@@ -71,7 +71,7 @@ export function PilihLokasi() {
                 aria-pressed={aktif}
                 className={cx(
                   "flex min-h-11 items-center gap-3 rounded-[var(--radius-ui)] border px-3 py-2 text-left disabled:opacity-60",
-                  aktif ? "border-ink bg-accent-bg" : "border-line hover:bg-line/40",
+                  aktif ? "border-ink bg-accent-bg" : "border-line hv",
                 )}
               >
                 <span className="min-w-0 flex-1 truncate text-sm text-ink">{o.nama}</span>

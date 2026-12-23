@@ -33,7 +33,7 @@ function MethodTiles({ methods, value, onChange }: { methods: PaymentMethod[]; v
             onClick={() => onChange(m.id)}
             className={cx(
               "flex min-h-14 flex-col items-center justify-center gap-1 rounded-[var(--radius-ui)] border px-2 text-center text-xs font-medium",
-              value === m.id ? "border-outline bg-btn text-ink" : "border-line-strong bg-panel hover:bg-cream",
+              value === m.id ? "border-btn bg-btn text-ink" : "border-line-strong bg-panel hv",
             )}
           >
             <Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -285,7 +285,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
             href={waShareUrl(result.struk_token, result.no_nota, result.wa)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hv"
           >
             <MessageCircle className="size-4" aria-hidden="true" />
             Kirim WhatsApp
@@ -319,7 +319,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
           <>
             <Button onClick={onClose}>Kembali</Button>
             <Button variant="primary" onClick={() => submit(pin || undefined)} loading={busy} disabled={!lunas} className="min-w-52" title="F12">
-              {lunas ? "Simpan & Cetak Struk" : alloc.error ? "Periksa Pembayaran" : `Kurang ${rp(sisa)}`} <kbd className="text-xs font-normal opacity-75">F12</kbd>
+              {lunas ? "Simpan & Cetak Struk" : alloc.error ? "Periksa Pembayaran" : `Kurang ${rp(sisa)}`} <kbd className="text-xs font-normal">F12</kbd>
             </Button>
           </>
         }
@@ -327,10 +327,10 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
         <div className="grid gap-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           {/* Kiri: ringkasan tagihan dan daftar pembayaran */}
           <div className="flex flex-col gap-3">
-            <div className="rounded-[var(--radius-ui)] bg-ink p-4 text-white">
-              <p className="text-xs opacity-75">Total</p>
+            <div className="rounded-[var(--radius-ui)] bg-btn p-4 text-ink">
+              <p className="text-xs">Total</p>
               <p className="num text-3xl font-bold">{rp(tagihan)}</p>
-              <p className="mt-1 text-xs opacity-75">
+              <p className="mt-1 text-xs">
                 {totals.items} item
                 {pos.customer || pos.customerName ? ` · ${pos.customer?.nama ?? pos.customerName}` : ""}
                 {penjual ? ` · Penjual ${penjual.nama}` : ""}
@@ -378,7 +378,7 @@ export function PaymentDialog({ open, onClose, isKasir }: { open: boolean; onClo
                         aria-pressed={i === active}
                         className={cx(
                           "flex min-h-12 flex-1 items-center gap-2 rounded-[var(--radius-ui)] border px-3 text-left text-sm",
-                          i === active ? "border-ink bg-cream shadow-[inset_0_0_0_1px_var(--color-ink)]" : "border-line-strong hover:bg-cream",
+                          i === active ? "border-ink bg-cream shadow-[inset_0_0_0_1px_var(--color-ink)]" : "border-line-strong hv",
                         )}
                       >
                         <Icon className="size-4 shrink-0" aria-hidden="true" />

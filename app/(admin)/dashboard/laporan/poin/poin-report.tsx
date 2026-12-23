@@ -245,7 +245,7 @@ export function PoinReport({ jenis }: { jenis: Jenis }) {
       {aktif === false ? (
         <div role="note" className="mb-4 rounded-[var(--radius-st-md)] border border-info bg-info-bg px-4 py-3 text-sm text-ink">
           <strong className="font-semibold">Program poin belum aktif.</strong> Aktifkan dan atur nilainya di{" "}
-          <Link href="/dashboard/pengaturan?tab=poin" className="font-medium underline underline-offset-2">
+          <Link href="/dashboard/pengaturan?tab=poin" className="font-medium underline underline-offset-2 hover:text-hover">
             Pengaturan, Poin Pelanggan
           </Link>
           .
@@ -325,7 +325,7 @@ export function PoinReport({ jenis }: { jenis: Jenis }) {
                     {r.cells.map((v, i) => (
                       <td key={i} className={cx(stDataTd, typeof v === "number" && "num text-right", i === 0 && "pl-4", !withAksi && i === cols.length - 1 && "pr-4")}>
                         {i === 0 && r.href ? (
-                          <Link href={r.href} className="font-medium text-heading hover:underline">
+                          <Link href={r.href} className="font-medium text-heading hover:underline hover:text-hover">
                             {v}
                           </Link>
                         ) : (
@@ -335,7 +335,7 @@ export function PoinReport({ jenis }: { jenis: Jenis }) {
                     ))}
                     {withAksi ? (
                       <td className={cx(stDataTd, "pr-4 text-right")}>
-                        <button type="button" onClick={() => setKoreksi(r.koreksi)} className="text-sm font-medium text-ink underline underline-offset-2 hover:decoration-2">
+                        <button type="button" onClick={() => setKoreksi(r.koreksi)} className="text-sm font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover">
                           Koreksi Poin
                         </button>
                       </td>

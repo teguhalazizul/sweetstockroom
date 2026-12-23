@@ -257,7 +257,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
           type="button"
           onClick={() => setSort((s) => ({ key, dir: s.key === key ? (s.dir === 1 ? -1 : 1) : 1 }))}
           className={cx(
-            "inline-flex min-h-8 items-center gap-1 rounded-[6px] hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
+            "inline-flex min-h-8 items-center gap-1 rounded-[6px] hover:text-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
             right && "flex-row-reverse text-right",
             on && "text-heading",
           )}
@@ -359,9 +359,9 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                 onClick={() => f.set(!f.on)}
                 className={cx(
                   "inline-flex min-h-11 items-center rounded-full border px-3.5 text-xs font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-8",
-                  !f.on && "border-line bg-panel text-heading hover:border-line-strong hover:bg-cream",
+                  !f.on && "border-line bg-panel text-heading hv",
                   f.on && f.tone === "warn" && "border-warn bg-warn-bg text-warn",
-                  f.on && f.tone === "brand" && "border-outline bg-btn text-ink",
+                  f.on && f.tone === "brand" && "border-btn bg-btn text-ink",
                 )}
               >
                 {f.label}
@@ -412,7 +412,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
               <button
                 type="button"
                 onClick={() => setPicked(new Set())}
-                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-muted hover:bg-panel hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-10"
+                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-muted hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-10"
                 aria-label="Batalkan Pilihan"
               >
                 <X className="size-4" aria-hidden="true" />
@@ -487,7 +487,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                                   return n;
                                 })
                               }
-                              className="mt-0.5 flex min-h-8 items-center gap-0.5 rounded-[6px] text-xs font-medium text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                              className="mt-0.5 flex min-h-8 items-center gap-0.5 rounded-[6px] text-xs font-medium text-ink hover:underline hover:text-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                             >
                               {isOpen ? <ChevronDown className="size-3.5" aria-hidden="true" /> : <ChevronRight className="size-3.5" aria-hidden="true" />}
                               {s.vs.length} varian
@@ -537,7 +537,7 @@ export function ProductList({ initialFilter }: { initialFilter: string }) {
                         <td className={cx(cell, "z-[1] pr-4 text-right lg:sticky lg:right-0 lg:shadow-[-1px_0_0_var(--color-line)]")}>
                           <Link
                             href={`/dashboard/produk/${p.id}`}
-                            className="inline-flex min-h-11 items-center rounded-[var(--radius-st)] border border-line-strong bg-panel px-4 text-sm font-medium text-heading hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9"
+                            className="inline-flex min-h-11 items-center rounded-[var(--radius-st)] border border-line-strong bg-panel px-4 text-sm font-medium text-heading hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9"
                             aria-label={`Detail ${p.nama}`}
                           >
                             Detail

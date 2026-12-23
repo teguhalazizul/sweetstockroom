@@ -174,7 +174,7 @@ export function ImportStokDialog({ open, onClose, rows, canTemplate, onDone }: {
           </div>
           <label
             className={cx(
-              "flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-st)] border-2 border-dashed border-line-strong px-4 py-5 text-center focus-within:ring-2 focus-within:ring-ink hover:bg-cream",
+              "flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-st)] border-2 border-dashed border-line-strong px-4 py-5 text-center focus-within:ring-2 focus-within:ring-ink hv",
               (membaca || menyimpan) && "pointer-events-none opacity-60",
             )}
           >

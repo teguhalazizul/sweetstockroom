@@ -97,7 +97,7 @@ async function saveSettings(patch: Partial<StoreSettings>) {
 
 function UploadButton({ label, onFile, busy }: { label: string; onFile: (f: File) => void; busy: boolean }) {
   return (
-    <label className={cx("inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream", busy && "opacity-50")}>
+    <label className={cx("inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hv", busy && "opacity-50")}>
       <Upload className="size-4" aria-hidden="true" />
       {busy ? "Mengunggah..." : label}
       <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
@@ -205,7 +205,7 @@ function ReceiptTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettin
             <Segmented label="Lebar Kertas" value={ukuran} onChange={setUkuran} options={[{ value: "58", label: "58 mm" }, { value: "80", label: "80 mm" }]} />
             <p className="text-xs text-muted">
               Dipakai bila PC belum memilih printer. Atur printer per PC di{" "}
-              <Link href="/dashboard/pengaturan?tab=printer" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
+              <Link href="/dashboard/pengaturan?tab=printer" className="font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover">
                 Pengaturan Printer
               </Link>
               .
@@ -397,7 +397,7 @@ function PointsTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSetting
         {Number(bulan) > 0 && Number(bulan) !== Number(s.poin_masa_berlaku ?? 0) ? (
           <p role="note" className="rounded-[var(--radius-st-md)] border border-info bg-info-bg px-3 py-2 text-sm text-ink">
             Setelah disimpan, poin pelanggan yang sudah lewat {bulan} bulan tanpa poin baru akan hangus saat pengecekan berikutnya. Cek dulu daftarnya di{" "}
-            <Link href="/dashboard/laporan/poin/kedaluwarsa" className="font-medium underline underline-offset-2">
+            <Link href="/dashboard/laporan/poin/kedaluwarsa" className="font-medium underline underline-offset-2 hover:text-hover">
               Laporan Poin Kedaluwarsa
             </Link>
             .
@@ -431,7 +431,7 @@ function ShiftTab({ s, onSaved }: { s: StoreSettings; onSaved: (s: StoreSettings
         <Toggle checked={s.shift_aktif} onChange={toggleShift} label="Wajib Buka Shift" description="Kasir mengisi kas awal sebelum transaksi dan menutup shift dengan hitung uang laci." />
         <p className="text-sm text-muted">
           Rekap setiap shift ada di{" "}
-          <Link href="/dashboard/laporan?tab=shift" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
+          <Link href="/dashboard/laporan?tab=shift" className="font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover">
             Laporan &gt; Shift Kasir
           </Link>
           .

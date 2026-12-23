@@ -112,7 +112,7 @@ export function ImportClient() {
         crumbs={["Database", "Barang atau Jasa"]}
         desc="Unggah file .xls, .xlsx, atau .csv dengan kolom sesuai template."
       >
-        <Link href="/dashboard/produk" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hover:bg-cream">
+        <Link href="/dashboard/produk" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hv">
           Kembali Ke Barang Atau Jasa
         </Link>
         <Button onClick={() => downloadTemplate().catch((e) => toast.bad(errMsg(e)))}>
@@ -139,7 +139,7 @@ export function ImportClient() {
             </div>
           ) : null}
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/dashboard/produk?filter=harga_beli" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] bg-btn px-4 text-sm font-semibold text-ink hover:bg-btn-hover">
+            <Link href="/dashboard/produk?filter=harga_beli" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] bg-btn px-4 text-sm font-semibold text-ink hv">
               Lengkapi Harga Beli
             </Link>
             <Button onClick={() => { setDone(null); setResult(null); setProducts([]); setFileName(""); }}>Import File Lain</Button>
@@ -150,7 +150,7 @@ export function ImportClient() {
           <Card>
             <label
               className={cx(
-                "flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-ui)] border-2 border-dashed border-line-strong px-4 py-6 text-center hover:bg-cream",
+                "flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-ui)] border-2 border-dashed border-line-strong px-4 py-6 text-center hv",
                 parsing && "opacity-60",
               )}
             >
@@ -185,7 +185,7 @@ export function ImportClient() {
               {result.kupon.length ? (
                 <div role="status" className="rounded-[var(--radius-ui)] bg-warn-bg px-4 py-3 text-sm text-warn">
                   {result.kupon.length} baris kupon ({result.kupon.map((k) => k.kode).join(", ")}) tidak diimpor sebagai barang. Buat sebagai voucher di{" "}
-                  <Link href="/dashboard/pengaturan?tab=voucher" className="font-semibold underline">
+                  <Link href="/dashboard/pengaturan?tab=voucher" className="font-semibold underline hover:text-hover">
                     Pengaturan &gt; Voucher
                   </Link>
                   .
@@ -265,7 +265,7 @@ export function ImportClient() {
                                         else n.add(p.key);
                                         return n;
                                       })}
-                                      className="inline-flex size-9 shrink-0 items-center justify-center rounded hover:bg-line/60"
+                                      className="inline-flex size-9 shrink-0 items-center justify-center rounded hv"
                                     >
                                       {isOpen ? <ChevronDown className="size-4" aria-hidden="true" /> : <ChevronRight className="size-4" aria-hidden="true" />}
                                     </button>

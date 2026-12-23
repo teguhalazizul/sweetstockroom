@@ -203,7 +203,7 @@ export function LabaRugi() {
       {!loading && hargaKosong > 0 ? (
         <p role="note" className="mb-4 rounded-[var(--radius-st-md)] border border-info bg-info-bg px-4 py-3 text-sm text-ink">
           {angka(hargaKosong)} barang belum punya harga dasar, jadi HPP bisa lebih kecil dan laba terlihat lebih besar dari aslinya.{" "}
-          <Link href="/dashboard/produk?filter=harga_beli" className="font-semibold underline underline-offset-2">
+          <Link href="/dashboard/produk?filter=harga_beli" className="font-semibold underline underline-offset-2 hover:text-hover">
             Lengkapi Harga Dasar
           </Link>
         </p>
@@ -254,7 +254,7 @@ export function LabaRugi() {
             </p>
             <p>
               <strong>Pemasukan dan Pengeluaran Lain</strong> diambil dari{" "}
-              <Link href="/dashboard/keuangan" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
+              <Link href="/dashboard/keuangan" className="font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover">
                 Database &gt; Keuangan
               </Link>
               . Pembelian barang ke supplier tidak dihitung sebagai pengeluaran di sini; biayanya masuk lewat HPP saat barang terjual.
@@ -332,7 +332,7 @@ export function LabaRugi() {
                           <button
                             type="button"
                             onClick={() => setDetail(r.trxId)}
-                            className="num min-h-11 whitespace-nowrap font-medium text-ink underline underline-offset-2 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-0"
+                            className="num min-h-11 whitespace-nowrap font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-0"
                           >
                             {r.catatan}
                           </button>

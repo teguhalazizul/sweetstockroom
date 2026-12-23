@@ -90,8 +90,8 @@ export function StPeriodChips({ p, keys = PERIOD_KEYS }: { p: ReturnType<typeof 
               className={cx(
                 "inline-flex min-h-11 items-center rounded-[8px] border px-3 text-xs lg:min-h-9 font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
                 on
-                  ? "border-outline bg-btn text-ink"
-                  : "border-hairline bg-white text-heading hover:border-outline hover:bg-canvas",
+                  ? "border-btn bg-btn text-ink"
+                  : "border-hairline bg-white text-heading hv",
               )}
             >
               {PERIOD_LABEL[k]}
@@ -153,7 +153,7 @@ export function StError({ message, onRetry }: { message: string; onRetry?: () =>
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex min-h-11 items-center rounded-[var(--radius-st)] border border-hairline bg-white px-4 text-sm font-medium text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+          className="inline-flex min-h-11 items-center rounded-[var(--radius-st)] border border-hairline bg-white px-4 text-sm font-medium text-heading hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
         >
           Coba lagi
         </button>
@@ -165,11 +165,11 @@ export function StError({ message, onRetry }: { message: string; onRetry?: () =>
 /* ---------- Tombol & tabel data (dipakai Barang atau Jasa, Manajemen Stok, Log Barang) ---------- */
 export const stBtn =
   "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-st)] px-4 text-sm font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-10";
-export const stBtnPrimary = cx(stBtn, "bg-btn font-semibold text-ink hover:bg-btn-hover");
-export const stBtnOutline = cx(stBtn, "border border-line-strong bg-panel text-heading hover:bg-cream");
+export const stBtnPrimary = cx(stBtn, "bg-btn font-semibold text-ink hv");
+export const stBtnOutline = cx(stBtn, "border border-line-strong bg-panel text-heading hv");
 /** Tombol aksi kecil di baris tabel (Detail, Ubah, Log) */
 export const stRowBtn =
-  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-line-strong bg-panel px-4 text-sm font-medium text-heading hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9";
+  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-line-strong bg-panel px-4 text-sm font-medium text-heading hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9";
 export const stField =
   "min-h-11 w-full rounded-[var(--radius-st)] border border-line-strong bg-panel text-sm text-heading focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/50";
 export const stDataTh = "whitespace-nowrap border-b border-line bg-soft px-2.5 py-3 text-left text-xs font-medium text-heading";
@@ -205,7 +205,7 @@ export function StSortTh<K extends string>({
           type="button"
           onClick={() => onSort({ key: k, dir: on ? (sort.dir === 1 ? -1 : 1) : 1 })}
           className={cx(
-            "inline-flex min-h-8 items-center gap-1 rounded-[6px] hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
+            "inline-flex min-h-8 items-center gap-1 rounded-[6px] hover:text-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
             right && "flex-row-reverse text-right",
             on && "text-heading",
           )}
@@ -288,7 +288,7 @@ export function StInfoTip({ label, children, align = "center" }: { label: string
         onClick={() => setOpen((o) => !o)}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        className="relative inline-flex size-8 items-center before:absolute before:-inset-1.5 before:content-[''] lg:before:hidden justify-center rounded-full text-heading hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+        className="relative inline-flex size-8 items-center before:absolute before:-inset-1.5 before:content-[''] lg:before:hidden justify-center rounded-full text-heading hover:text-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
       >
         <Info className="size-4" aria-hidden="true" />
       </button>
@@ -359,7 +359,7 @@ export function StPagination({
         </label>
       </div>
       <nav aria-label="Halaman" className="flex items-center gap-1 self-end sm:self-auto">
-        <button type="button" onClick={() => onPage(page - 1)} disabled={page <= 1} className={cx(pgBtn, "gap-1 text-heading hover:bg-cream")}>
+        <button type="button" onClick={() => onPage(page - 1)} disabled={page <= 1} className={cx(pgBtn, "gap-1 text-heading hv")}>
           <ChevronLeft className="size-4" aria-hidden="true" />
           <span className="hidden sm:inline">Sebelumnya</span>
           <span className="sr-only sm:hidden">Halaman sebelumnya</span>
@@ -370,12 +370,12 @@ export function StPagination({
             type="button"
             onClick={() => onPage(n)}
             aria-current={n === page ? "page" : undefined}
-            className={cx(pgBtn, n === page ? "bg-btn font-semibold text-ink" : "text-heading hover:bg-cream")}
+            className={cx(pgBtn, n === page ? "bg-btn font-semibold text-ink" : "text-heading hv")}
           >
             {n}
           </button>
         ))}
-        <button type="button" onClick={() => onPage(page + 1)} disabled={page >= pages} className={cx(pgBtn, "gap-1 text-heading hover:bg-cream")}>
+        <button type="button" onClick={() => onPage(page + 1)} disabled={page >= pages} className={cx(pgBtn, "gap-1 text-heading hv")}>
           <span className="hidden sm:inline">Berikutnya</span>
           <span className="sr-only sm:hidden">Halaman berikutnya</span>
           <ChevronRight className="size-4" aria-hidden="true" />

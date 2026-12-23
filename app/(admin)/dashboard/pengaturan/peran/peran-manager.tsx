@@ -84,7 +84,7 @@ export function PeranManager() {
 
       <p className="mb-4 rounded-[var(--radius-ui)] bg-cream px-4 py-3 text-sm text-muted">
         Owner ({loading ? "..." : `${owners} user aktif`}) selalu punya semua akses dan tidak memakai peran. Staf lain wajib memakai salah satu peran di bawah, dipasang lewat{" "}
-        <Link href="/dashboard/pengaturan/staff" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
+        <Link href="/dashboard/pengaturan/staff" className="font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover">
           Data Staff
         </Link>
         .
@@ -251,7 +251,7 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
         </div>
 
         {jenis === "custom" ? (
-          <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-[var(--radius-ui)] border border-line p-3 text-sm hover:bg-cream">
+          <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-[var(--radius-ui)] border border-line p-3 text-sm hv">
             <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-ink" checked={layarKasir} onChange={(e) => setLayarKasir(e.target.checked)} />
             <span>
               <span className="block font-medium text-heading">Boleh membuka layar kasir</span>
@@ -265,10 +265,10 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
             <legend className="mb-1 flex w-full items-center justify-between text-sm font-medium">
               <span>Menu yang boleh dibuka</span>
               <span className="flex gap-3 text-xs font-normal">
-                <button type="button" className="text-ink underline underline-offset-2 hover:decoration-2" onClick={() => setMenus(new Set(LEAVES.map((l) => l.href)))}>
+                <button type="button" className="text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover" onClick={() => setMenus(new Set(LEAVES.map((l) => l.href)))}>
                   Pilih Semua
                 </button>
-                <button type="button" className="text-ink underline underline-offset-2 hover:decoration-2" onClick={() => setMenus(new Set())}>
+                <button type="button" className="text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover" onClick={() => setMenus(new Set())}>
                   Kosongkan
                 </button>
               </span>
@@ -287,7 +287,7 @@ function RoleDialog({ role, onClose, onSaved }: { role: AccessRole | "baru" | nu
           <ul className="grid gap-2 sm:grid-cols-2">
             {aksiList.map((a) => (
               <li key={a.key}>
-                <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-[var(--radius-ui)] border border-line p-3 text-sm hover:bg-cream">
+                <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-[var(--radius-ui)] border border-line p-3 text-sm hv">
                   <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-ink" checked={aksi.has(a.key)} onChange={(e) => toggle(aksi, setAksi, [a.key], e.target.checked)} />
                   <span>
                     <span className="block font-medium text-heading">

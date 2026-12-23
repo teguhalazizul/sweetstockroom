@@ -295,7 +295,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
           {
             label: "No. Pembelian",
             cell: (r) => (
-              <Link href={`/dashboard/pembelian?filter=hutang&baru=${r.id}`} className="num font-medium underline underline-offset-2">
+              <Link href={`/dashboard/pembelian?filter=hutang&baru=${r.id}`} className="num font-medium underline underline-offset-2 hover:text-hover">
                 {r.no_pembelian}
               </Link>
             ),

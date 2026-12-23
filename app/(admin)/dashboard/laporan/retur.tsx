@@ -246,7 +246,7 @@ export function LaporanRetur({ from, to, versi, onDetail }: { from: string; to: 
                         <button
                           type="button"
                           onClick={() => onDetail(r.trxId!)}
-                          className="num min-h-11 whitespace-nowrap text-left font-medium text-ink underline underline-offset-2 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-0"
+                          className="num min-h-11 whitespace-nowrap text-left font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-0"
                         >
                           {r.nota}
                         </button>

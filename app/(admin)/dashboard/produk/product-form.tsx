@@ -342,7 +342,7 @@ export function ProductForm({ id }: { id: string | null }) {
   return (
     <Shell>
       <PageHead title={id ? `Ubah: ${form.nama || "produk"}` : "Tambah Produk"}>
-        <Link href="/dashboard/produk" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hover:bg-line/60">
+        <Link href="/dashboard/produk" className="inline-flex min-h-11 items-center rounded-[var(--radius-ui)] px-4 text-sm font-medium hv">
           Batal
         </Link>
         <Button variant="primary" onClick={save} loading={saving} disabled={!canKelola}>
@@ -432,7 +432,7 @@ export function ProductForm({ id }: { id: string | null }) {
                 <p className="text-sm text-muted">Belum ada foto. Opsional, produk tetap bisa dijual tanpa foto.</p>
               )}
               <div className="flex gap-2">
-                <label className={cx("inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hover:bg-cream", uploading && "opacity-50")}>
+                <label className={cx("inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium hv", uploading && "opacity-50")}>
                   <Upload className="size-4" aria-hidden="true" />
                   {uploading ? "Mengunggah..." : form.foto_url ? "Ganti Foto" : "Unggah Foto"}
                   <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading} onChange={(e) => onPhoto(e.target.files?.[0])} />

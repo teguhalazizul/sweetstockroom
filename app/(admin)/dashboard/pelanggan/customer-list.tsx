@@ -157,12 +157,12 @@ export function CustomerList() {
             </thead>
             <tbody>
               {view.map((r) => (
-                <tr key={r.id} className="transition-colors hover:bg-cream">
+                <tr key={r.id} className="hv-row transition-colors">
                   <td className={td}>
                     <Link href={`/dashboard/pelanggan/${r.id}`} className="group flex min-h-11 items-center gap-3">
                       <StAvatar nama={r.nama} warna />
                       <span className="min-w-0 shrink-0">
-                        <span className="block whitespace-nowrap font-semibold text-heading group-hover:underline group-hover:underline-offset-2">{r.nama}</span>
+                        <span className="block whitespace-nowrap font-semibold text-heading group-hover:underline group-hover:text-hover group-hover:underline-offset-2">{r.nama}</span>
                         <span className="block whitespace-nowrap text-xs text-muted">Sejak {fmtDate(r.created_at)}</span>
                       </span>
                       {!r.jumlah ? <Tag className="whitespace-nowrap">Belum Belanja</Tag> : null}

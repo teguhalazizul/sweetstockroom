@@ -136,7 +136,7 @@ export function OpnameForm() {
                           type="button"
                           onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}
                           aria-label={`Hapus ${l.v.products.nama} ${l.v.sku}`}
-                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-9"
+                          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-bad hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:size-9"
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                         </button>

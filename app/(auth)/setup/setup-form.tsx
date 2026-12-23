@@ -51,7 +51,7 @@ export function SetupForm() {
         <p role="status" className="rounded-[var(--radius-ui)] bg-ok-bg px-3 py-2 text-sm text-ok">
           {info}
         </p>
-        <a href="/login" className="text-sm font-medium underline underline-offset-2">
+        <a href="/login" className="text-sm font-medium underline underline-offset-2 hover:text-hover">
           Ke Halaman Masuk
         </a>
       </div>

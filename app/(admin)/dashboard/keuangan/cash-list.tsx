@@ -22,7 +22,7 @@ const KATEGORI: Record<Jenis, string[]> = {
 };
 
 const rowBtnDanger =
-  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-bad/40 bg-panel px-4 text-sm font-medium text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9";
+  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-bad/40 bg-panel px-4 text-sm font-medium text-bad hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9";
 
 export function CashList() {
   const p = usePeriod("bulan_ini");
@@ -305,7 +305,7 @@ function EntryDialog({ value, onClose, onDone }: { value: FormValue | null; onCl
                   onClick={() => setF({ ...f, kategori: k })}
                   className={cx(
                     "min-h-9 rounded-full border px-3 text-xs font-medium",
-                    f.kategori === k ? "border-outline bg-btn text-ink" : "border-line-strong text-heading hover:bg-cream",
+                    f.kategori === k ? "border-btn bg-btn text-ink" : "border-line-strong text-heading hv",
                   )}
                 >
                   {k}

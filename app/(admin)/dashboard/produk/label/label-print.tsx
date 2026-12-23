@@ -138,7 +138,7 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
                           set(v.id, 1);
                           setQ("");
                         }}
-                        className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-accent-bg"
+                        className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hv"
                       >
                         <span>
                           <span className="font-medium text-heading">{v.products.nama}</span>
@@ -177,7 +177,7 @@ export function LabelPrint({ productIds }: { productIds: string[] }) {
                         <button type="button" onClick={() => set(v.id, (qty[v.id] ?? 0) + 1)} className={cx(btnOutline, "size-10 px-0")} aria-label={`Tambah Label ${v.products.nama}`}>
                           <Plus className="size-4" aria-hidden="true" />
                         </button>
-                        <button type="button" onClick={() => set(v.id, 0)} className="inline-flex size-10 items-center justify-center rounded text-muted hover:text-heading" aria-label={`Hapus ${v.products.nama} Dari Daftar`}>
+                        <button type="button" onClick={() => set(v.id, 0)} className="inline-flex size-10 items-center justify-center rounded text-muted hover:text-hover" aria-label={`Hapus ${v.products.nama} Dari Daftar`}>
                           <X className="size-4" aria-hidden="true" />
                         </button>
                       </span>

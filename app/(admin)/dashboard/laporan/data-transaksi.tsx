@@ -246,7 +246,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
             <Info className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden="true" />
             <span>
               File Excel berisi kolom transaksi yang sedang tampil. Rincian barang per transaksi ada di laporan{" "}
-              <Link href="/dashboard/laporan?tab=produk" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
+              <Link href="/dashboard/laporan?tab=produk" className="font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover">
                 Penjualan Barang
               </Link>
               .
@@ -337,7 +337,7 @@ export function DataTransaksi({ from, to, onDetail }: { from: string; to: string
                         <button
                           type="button"
                           onClick={() => onDetail(r.id)}
-                          className="num min-h-11 whitespace-nowrap text-left font-medium text-ink underline underline-offset-2 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-0"
+                          className="num min-h-11 whitespace-nowrap text-left font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-0"
                         >
                           {r.nota}
                         </button>
@@ -418,7 +418,7 @@ function AturKolom({ hidden, onToggle }: { hidden: Set<ColKey>; onToggle: (k: Co
         <fieldset className="absolute right-0 top-full z-30 mt-1 w-64 rounded-[var(--radius-st-md)] border border-line bg-panel p-2 shadow-[0_12px_32px_rgb(0_0_0/0.14)]">
           <legend className="sr-only">Kolom Yang Ditampilkan</legend>
           {COLS.map((c) => (
-            <label key={c.key} className={cx("flex min-h-11 items-center gap-3 rounded-[8px] px-2 text-sm text-heading lg:min-h-9", c.key === "nota" ? "opacity-60" : "hover:bg-cream")}>
+            <label key={c.key} className={cx("flex min-h-11 items-center gap-3 rounded-[8px] px-2 text-sm text-heading lg:min-h-9", c.key === "nota" ? "opacity-60" : "hv")}>
               <input type="checkbox" className="size-4 accent-ink" checked={!hidden.has(c.key)} disabled={c.key === "nota"} onChange={() => onToggle(c.key)} />
               {c.label.replace(" (Rp)", "")}
             </label>

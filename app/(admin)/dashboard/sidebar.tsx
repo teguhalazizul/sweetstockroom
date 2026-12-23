@@ -3,7 +3,8 @@
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
-import { Glasses, Monitor, LogOut, Menu, X, ChevronDown } from "lucide-react";
+import { Monitor, LogOut, Menu, X, ChevronDown } from "lucide-react";
+import { Logo } from "@/components/logo";
 import { Spinner, cx } from "@/components/ui";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Access, Role } from "@/lib/types";
@@ -15,16 +16,10 @@ function Brand() {
   return (
     <Link
       href="/dashboard"
-      className="flex items-center gap-3 rounded-[var(--radius-st)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+      className="flex min-h-11 items-center rounded-[var(--radius-st)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
       aria-label="Sweet Stockroom, Beranda"
     >
-      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-st)] bg-brand text-white">
-        <Glasses className="size-5" aria-hidden="true" />
-      </span>
-      <span>
-        <span className="block text-sm font-semibold leading-5 text-heading">Sweet Stockroom</span>
-        <span className="block text-xs leading-4 text-subtle">Optik &amp; Eyewear · Malang</span>
-      </span>
+      <Logo height={16} />
     </Link>
   );
 }
@@ -98,7 +93,7 @@ function NavItems({
               className={cx(
                 rowBase,
                 indent[depth],
-                active ? "bg-accent-bg font-medium text-ink" : "text-heading hover:bg-canvas",
+                active ? "bg-accent-bg font-medium text-ink" : "text-heading hv",
               )}
             >
               {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
@@ -142,7 +137,7 @@ function GroupRow({
         className={cx(
           rowBase,
           indent[depth],
-          "hover:bg-canvas",
+          "hv",
           containsActive && !expanded ? "font-semibold text-ink" : "text-heading",
           depth === 0 && !(containsActive && !expanded) ? "font-medium" : "",
         )}
@@ -198,7 +193,8 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
   }, [drawer]);
 
   async function logout() {
-    await supabaseBrowser().auth.signOut();
+    // Hanya perangkat ini; bawaan Supabase mengeluarkan akun dari semua perangkat
+    await supabaseBrowser().auth.signOut({ scope: "local" });
     window.location.assign("/login");
   }
 
@@ -223,7 +219,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
       {access.kasir ? (
       <Link
         href="/kasir"
-        className="flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-st)] bg-btn px-3 text-sm font-semibold text-ink transition-colors duration-[120ms] hover:bg-btn-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+        className="flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-st)] bg-btn px-3 text-sm font-semibold text-ink transition-colors duration-[120ms] hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
       >
         <Monitor className="size-4" aria-hidden="true" />
         Buka Kasir
@@ -236,7 +232,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
         <button
           type="button"
           onClick={logout}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium text-ink hover:bg-accent-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium text-ink hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
         >
           <LogOut className="size-4" aria-hidden="true" />
           Keluar
@@ -263,7 +259,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
           onClick={() => setDrawer(true)}
           aria-label="Buka Menu"
           aria-expanded={drawer}
-          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+          className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-heading hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
         >
           <Menu className="size-5" aria-hidden="true" />
         </button>
@@ -280,7 +276,7 @@ export function Sidebar({ nama, role, access }: { nama: string; role: Role; acce
                 onClick={() => setDrawer(false)}
                 aria-label="Tutup Menu"
                 autoFocus
-                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-heading hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                className="inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-heading hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>

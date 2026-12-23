@@ -81,7 +81,7 @@ export function LoginForm() {
             onClick={() => setShow((s) => !s)}
             aria-label={show ? "Sembunyikan Kata Sandi" : "Tampilkan Kata Sandi"}
             aria-pressed={show}
-            className="absolute right-0 inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-subtle hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            className="absolute right-0 inline-flex size-11 items-center justify-center rounded-[var(--radius-st)] text-subtle hover:text-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
           >
             {show ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
           </button>
@@ -111,7 +111,7 @@ export function LoginForm() {
         type="submit"
         disabled={loading || !email || !password}
         aria-busy={loading || undefined}
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-st)] bg-btn px-4 text-sm font-semibold leading-5 text-ink transition-colors duration-[120ms] ease-out hover:bg-btn-hover active:bg-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:bg-brand/45"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-st)] bg-btn px-4 text-sm font-semibold leading-5 text-ink transition-colors duration-[120ms] ease-out hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:bg-btn/50"
       >
         {loading ? (
           <>

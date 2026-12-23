@@ -89,7 +89,7 @@ export function PoinKedaluwarsa() {
       {toko && !aktif ? (
         <div role="note" className="mb-4 rounded-[var(--radius-st-md)] border border-info bg-info-bg px-4 py-3 text-sm text-ink">
           <strong className="font-semibold">Masa berlaku poin belum diatur.</strong> Poin tidak pernah hangus. Atur di{" "}
-          <Link href="/dashboard/pengaturan?tab=poin" className="font-medium underline underline-offset-2">
+          <Link href="/dashboard/pengaturan?tab=poin" className="font-medium underline underline-offset-2 hover:text-hover">
             Pengaturan, Poin Pelanggan
           </Link>
           . Daftar di bawah tetap bisa dipakai untuk mengirim info saldo poin.
@@ -185,7 +185,7 @@ export function PoinKedaluwarsa() {
                   return (
                     <tr key={r.customer_id}>
                       <td className={cx(stDataTd, "pl-4")}>
-                        <Link href={`/dashboard/pelanggan/${r.customer_id}`} className="font-medium text-heading hover:underline">
+                        <Link href={`/dashboard/pelanggan/${r.customer_id}`} className="font-medium text-heading hover:underline hover:text-hover">
                           {r.nama}
                         </Link>
                       </td>
@@ -208,7 +208,7 @@ export function PoinKedaluwarsa() {
                             href={waPengingatUrl(r, toko)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-ink underline underline-offset-2 hover:decoration-2 lg:min-h-0"
+                            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover lg:min-h-0"
                           >
                             <MessageCircle className="size-4" aria-hidden="true" />
                             Kirim Pengingat

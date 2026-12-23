@@ -332,7 +332,7 @@ export function TransactionDetail({
                   href={waShareUrl(d.struk_token, d.no_nota, d.customers?.whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium transition-colors hover:bg-cream active:bg-line max-sm:px-1.5"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium transition-colors hv active:bg-line max-sm:px-1.5"
                 >
                   <MessageCircle className="size-4" aria-hidden="true" />
                   Kirim WhatsApp
@@ -341,7 +341,7 @@ export function TransactionDetail({
                   href={`/struk/${d.struk_token}/invoice`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium transition-colors hover:bg-cream active:bg-line max-sm:px-1.5"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line-strong bg-panel px-4 text-sm font-medium transition-colors hv active:bg-line max-sm:px-1.5"
                 >
                   <FileText className="size-4" aria-hidden="true" />
                   Invoice

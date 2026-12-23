@@ -250,7 +250,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
             onClick={() => setLow(!low)}
             className={cx(
               "inline-flex min-h-11 items-center self-start rounded-full border px-3.5 text-xs font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:self-auto lg:min-h-8",
-              low ? "border-outline bg-btn text-ink" : "border-line bg-panel text-heading hover:border-line-strong hover:bg-cream",
+              low ? "border-btn bg-btn text-ink" : "border-line bg-panel text-heading hv",
             )}
           >
             Menipis &amp; Habis
@@ -258,7 +258,7 @@ export function StockList({ initialLow }: { initialLow: boolean }) {
         </div>
         <p className="mt-3 text-xs leading-5 text-muted">
           *) Barang tipe Jasa, varian RX, dan barang yang tidak dilacak stoknya tidak tampil di sini. Atur di menu{" "}
-          <Link href="/dashboard/produk" className="font-medium text-ink underline underline-offset-2 hover:decoration-2">
+          <Link href="/dashboard/produk" className="font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover">
             Barang Atau Jasa
           </Link>
           .

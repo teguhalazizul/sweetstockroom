@@ -239,7 +239,7 @@ export function PosScreen({ role }: { role: Role }) {
                 autoFocus
                 onClick={() => setCartOpen(false)}
                 aria-label="Tutup Keranjang"
-                className="inline-flex size-11 items-center justify-center rounded hover:bg-line/60"
+                className="inline-flex size-11 items-center justify-center rounded hv"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>

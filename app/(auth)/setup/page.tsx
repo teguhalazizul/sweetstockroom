@@ -15,7 +15,7 @@ export default async function SetupPage() {
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex justify-center">
-          <Logo height={40} />
+          <Logo height={22} />
         </div>
         <div className="rounded-[var(--radius-ui)] border border-line bg-panel p-6">
           <h1 className="mb-1 text-lg font-semibold">Buat Akun Owner Pertama</h1>

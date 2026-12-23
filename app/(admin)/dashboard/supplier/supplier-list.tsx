@@ -26,7 +26,7 @@ type SortKey = "nama" | "telepon" | "aktif";
 
 const EMPTY: FormValue = { nama: "", kontak: "", telepon: "", email: "", alamat: "", catatan: "", aktif: true };
 const rowBtnDanger =
-  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-bad/40 bg-panel px-4 text-sm font-medium text-bad hover:bg-bad-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9";
+  "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-st)] border border-bad/40 bg-panel px-4 text-sm font-medium text-bad hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-9";
 const dash = <span className="text-muted">-</span>;
 
 export function SupplierList() {

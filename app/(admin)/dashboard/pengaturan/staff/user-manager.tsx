@@ -143,7 +143,7 @@ export function UserManager({ me, hasServiceKey }: { me: { id: string; role: Rol
                       <span className="size-11" aria-hidden="true" />
                     )}
                     {p.id !== me.id ? (
-                      <IconButton label={`Hapus ${p.nama}`} onClick={() => setHapus(p)} disabled={!hasServiceKey} className="text-bad hover:bg-bad-bg">
+                      <IconButton label={`Hapus ${p.nama}`} onClick={() => setHapus(p)} disabled={!hasServiceKey} className="text-bad hv">
                         <Trash2 className="size-[18px]" aria-hidden="true" />
                       </IconButton>
                     ) : (

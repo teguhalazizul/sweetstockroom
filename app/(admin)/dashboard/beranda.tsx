@@ -144,7 +144,7 @@ export function Beranda() {
           </p>
           <Link
             href="/dashboard/produk?filter=harga_beli"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--radius-st)] px-3 text-xs font-semibold text-heading underline underline-offset-2 hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:border sm:border-hairline sm:bg-white sm:px-4 sm:no-underline sm:hover:bg-canvas"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[var(--radius-st)] px-3 text-xs font-semibold text-heading underline underline-offset-2 hv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:border sm:border-hairline sm:bg-white sm:px-4 sm:no-underline"
           >
             Lengkapi<span className="hidden sm:inline">&nbsp;Sekarang</span>
           </Link>
@@ -185,7 +185,7 @@ export function Beranda() {
             <StPanel
               title="Daftar Transaksi"
               aside={
-                <Link href="/dashboard/laporan?tab=transaksi" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2 lg:min-h-0">
+                <Link href="/dashboard/laporan?tab=transaksi" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover lg:min-h-0">
                   Semua Transaksi
                 </Link>
               }
@@ -214,7 +214,7 @@ export function Beranda() {
                             <button
                               type="button"
                               onClick={() => setDetail(r.id)}
-                              className="num rounded-[6px] font-medium text-heading underline decoration-hairline underline-offset-4 hover:decoration-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                              className="num rounded-[6px] font-medium text-heading underline decoration-hairline underline-offset-4 hover:text-hover hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                             >
                               {r.no_nota}
                             </button>
@@ -257,7 +257,7 @@ export function Beranda() {
             <StPanel
               title="Stok Menipis & Habis"
               aside={
-                <Link href="/dashboard/stok?filter=menipis" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2 lg:min-h-0">
+                <Link href="/dashboard/stok?filter=menipis" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover lg:min-h-0">
                   Lihat Semua
                 </Link>
               }

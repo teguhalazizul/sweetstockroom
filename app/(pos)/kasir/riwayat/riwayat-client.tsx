@@ -194,10 +194,10 @@ export function RiwayatKasir({ canCancel }: { canCancel: boolean }) {
           </thead>
           <tbody>
             {tampil.map((r) => (
-              <tr key={r.id} className="hover:bg-cream/60">
+              <tr key={r.id} className="hv-row transition-colors">
                 <td className={cx(td, "num whitespace-nowrap")}>{fmtDateTimeSec(r.created_at)}</td>
                 <td className={td}>
-                  <button type="button" onClick={() => setOpen(r.id)} className="num whitespace-nowrap font-medium underline underline-offset-2">
+                  <button type="button" onClick={() => setOpen(r.id)} className="num whitespace-nowrap font-medium underline underline-offset-2 hover:text-hover">
                     {r.no_nota}
                   </button>
                 </td>

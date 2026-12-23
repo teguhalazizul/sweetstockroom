@@ -105,7 +105,7 @@ export function DailyBarChart({
               {h > 0 ? (
                 <path
                   d={`M${x},${padT + plotH} V${y + r} Q${x},${y} ${x + r},${y} H${x + barW - r} Q${x + barW},${y} ${x + barW},${y + r} V${padT + plotH} Z`}
-                  fill={stitch && i === last ? t.hi : t.bar}
+                  fill={hover === i ? "var(--color-hover)" : stitch && i === last ? t.hi : t.bar}
                   opacity={hover === null || hover === i ? 1 : 0.55}
                 />
               ) : null}
@@ -138,7 +138,7 @@ export function DailyBarChart({
         </div>
       ) : null}
       <details className="mt-2 text-sm">
-        <summary className="inline-flex min-h-11 items-center text-muted underline underline-offset-2">Lihat sebagai tabel</summary>
+        <summary className="inline-flex min-h-11 items-center text-muted underline underline-offset-2 hover:text-hover">Lihat sebagai tabel</summary>
         <table className="mt-2 w-full max-w-sm text-sm">
           <thead>
             <tr className="text-left text-xs text-muted">
