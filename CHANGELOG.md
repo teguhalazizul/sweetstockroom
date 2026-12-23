@@ -5,7 +5,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
-| 23 Des 2026 | `(belum)` | teguhalazizul | Template nota dan invoice baru, 4 angka terakhir no. transaksi acak, rekening toko di invoice | 20261223000001 (sudah dijalankan) |
+| 23 Des 2026 | `24de025` | teguhalazizul | Template nota dan invoice baru, 4 angka terakhir no. transaksi acak, rekening toko di invoice | 20261223000001 (sudah dijalankan) |
 | 23 Des 2026 | `3e0f276` | teguh23ti | Logo baru, halaman Login, warna tombol dan hover, Keluar hanya di perangkat ini | - |
 | 23 Des 2026 | `7b6fe8a` | teguh23ti | Ganti email Owner tidak lagi memutus sesi di semua perangkat | - |
 | 22 Des 2026 | `a6414b6` | teguh23ti | Riwayat Transaksi kasir dibagi per halaman | - |
@@ -50,7 +50,7 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 ## 23 Desember 2026
 
-### `(belum)` Template nota, invoice, dan nomor acak
+### `24de025` Template nota, invoice, dan nomor acak
 *teguhalazizul* · Migrasi `20261223000001_nota_acak_invoice.sql` (sudah dijalankan)
 - No. transaksi: 4 angka terakhir acak, contoh `SS-20261223-6868`, dan tidak berulang dalam setahun. Transaksi lama tidak berubah.
 - No. invoice menjadi `INV-2026-6868`. Transaksi lama tetap memakai tanggal lengkap karena nomor urutnya berulang tiap hari.
