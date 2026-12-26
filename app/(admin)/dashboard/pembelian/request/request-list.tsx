@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { PackageCheck, Pencil, Plus, Search } from "lucide-react";
+import { PackageCheck, Pencil, Plus, Printer, Search } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
 import { fmtDate, fmtDateTime, rp } from "@/lib/format";
@@ -10,6 +10,7 @@ import { Button, DataState, Dialog, ErrorState, LoadingRows, cx, toast } from "@
 import { PageHead, PeriodFilter, Shell, usePeriod } from "@/components/dash/page-head";
 import { StPagination, StPill, StSelect, stBtnOutline, stBtnPrimary, stDataTd, stDataTh, stField, stRowBtn } from "@/components/dash/st";
 import { SelisihPill } from "./receive-form";
+import { RequestPrint } from "./request-print";
 
 type Item = {
   id: string;
@@ -64,6 +65,8 @@ export function RequestList({ openId }: { openId: string | null }) {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [detail, setDetail] = useState<string | null>(openId);
+  const [cetak, setCetak] = useState<Row[] | null>(null);
+  const selesaiCetak = useCallback(() => setCetak(null), []);
   // Request yang masih menunggu barang selalu tampil, tanpa batas periode
   const menunggu = status === "diajukan";
 
@@ -99,6 +102,8 @@ export function RequestList({ openId }: { openId: string | null }) {
   const pages = Math.max(1, Math.ceil(filtered.length / size));
   const current = Math.min(page, pages);
   const shown = filtered.slice((current - 1) * size, current * size);
+  // yang dicetak sekaligus hanya yang barangnya belum diterima, supaya tidak diambil dua kali
+  const belumDiterima = filtered.filter((r) => r.status === "diajukan");
   const active = rows.find((r) => r.id === detail) ?? null;
 
   return (
@@ -108,28 +113,33 @@ export function RequestList({ openId }: { openId: string | null }) {
       </PageHead>
 
       <section aria-label="Aksi" className="mb-4 rounded-[var(--radius-st-md)] border border-line bg-panel p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-3">
+          {/* Baris 1: aksi. Baris 2: cari dan filter */}
+          <div className="grid grid-cols-2 gap-2 sm:flex">
             <Link href="/dashboard/pembelian/request/baru" className={stBtnPrimary}>
               <Plus className="size-4" aria-hidden="true" />
-              Buat Request
+              Request
             </Link>
             <Link href="/dashboard/pembelian" className={stBtnOutline}>
               Daftar Pembelian
             </Link>
+            <button type="button" onClick={() => setCetak(belumDiterima)} disabled={!belumDiterima.length} className={cx(stBtnOutline, "col-span-2 disabled:cursor-not-allowed disabled:opacity-50 sm:ml-auto")}>
+              <Printer className="size-4" aria-hidden="true" />
+              Cetak Yang Menunggu ({belumDiterima.length})
+            </button>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
+            <label className="relative block w-full sm:flex-1">
+              <span className="sr-only">Cari request</span>
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari no. request, supplier, barang" className={cx(stField, "pl-9 pr-3 placeholder:text-muted")} />
+            </label>
             <StSelect label="Status" value={status} onChange={setStatus} className="sm:w-52">
               <option value="">Semua Status</option>
               <option value="diajukan">Menunggu Barang</option>
               <option value="diterima">Diterima</option>
               <option value="batal">Batal</option>
             </StSelect>
-            <label className="relative block w-full sm:w-72">
-              <span className="sr-only">Cari request</span>
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari no. request, supplier, barang" className={cx(stField, "pl-9 pr-3 placeholder:text-muted")} />
-            </label>
           </div>
         </div>
         {menunggu ? <p className="mt-3 text-sm text-muted">Menampilkan semua request yang barangnya belum datang, tanpa batas periode.</p> : null}
@@ -145,7 +155,7 @@ export function RequestList({ openId }: { openId: string | null }) {
       >
         <section aria-label="Daftar Request Pembelian" className="min-w-0 rounded-[var(--radius-st-md)] border border-line bg-panel">
           <div className="min-w-0 overflow-x-auto">
-            <table className="w-full min-w-[900px] border-separate border-spacing-0 text-sm">
+            <table className="w-full min-w-[900px] border-separate border-spacing-0 text-sm [&_td:not(:first-child):not(:last-child)]:px-2 [&_th:not(:first-child):not(:last-child)]:px-2">
               <thead>
                 <tr>
                   <th className={cx(stDataTh, "pl-4")}>No. Request</th>
@@ -161,9 +171,9 @@ export function RequestList({ openId }: { openId: string | null }) {
               <tbody>
                 {shown.map((r) => (
                   <tr key={r.id} className={r.status === "batal" ? "text-muted" : undefined}>
-                    <td className={cx(stDataTd, "num pl-4 font-medium", r.status === "batal" ? "line-through" : "text-heading")}>{r.no_request}</td>
+                    <td className={cx(stDataTd, "num whitespace-nowrap pl-4 font-medium", r.status === "batal" ? "line-through" : "text-heading")}>{r.no_request}</td>
                     <td className={cx(stDataTd, "whitespace-nowrap")}>{fmtDate(r.tanggal)}</td>
-                    <td className={cx(stDataTd, "min-w-[160px]")}>{r.suppliers?.nama ?? <span className="text-muted">Belum ditentukan</span>}</td>
+                    <td className={cx(stDataTd, "min-w-[120px]")}>{r.suppliers?.nama ?? <span className="text-muted">Belum ditentukan</span>}</td>
                     <td className={cx(stDataTd, "num text-right")}>{jumlahRequest(r)}</td>
                     <td className={cx(stDataTd, "num text-right")}>{r.status === "diterima" ? jumlahDiterima(r) : "-"}</td>
                     <td className={cx(stDataTd, "num whitespace-nowrap text-right")}>{rp(estimasi(r))}</td>
@@ -173,11 +183,16 @@ export function RequestList({ openId }: { openId: string | null }) {
                     <td className={cx(stDataTd, "pr-4 text-right")}>
                       <span className="inline-flex gap-1">
                         {r.status === "diajukan" ? (
-                          <Link href={`/dashboard/pembelian/request/terima?id=${r.id}`} className={stRowBtn}>
-                            Terima Barang
+                          <Link href={`/dashboard/pembelian/request/terima?id=${r.id}`} className={cx(stRowBtn, "whitespace-nowrap !px-3")} aria-label={`Terima barang ${r.no_request}`}>
+                            Terima
                           </Link>
                         ) : null}
-                        <button type="button" onClick={() => setDetail(r.id)} className={stRowBtn} aria-label={`Detail ${r.no_request}`}>
+                        {r.status !== "batal" ? (
+                          <button type="button" onClick={() => setCetak([r])} className={cx(stRowBtn, "w-11 !px-0 lg:w-9")} aria-label={`Cetak ${r.no_request}`} title="Cetak">
+                            <Printer className="size-4" aria-hidden="true" />
+                          </button>
+                        ) : null}
+                        <button type="button" onClick={() => setDetail(r.id)} className={cx(stRowBtn, "!px-3")} aria-label={`Detail ${r.no_request}`}>
                           Detail
                         </button>
                       </span>
@@ -196,15 +211,17 @@ export function RequestList({ openId }: { openId: string | null }) {
         open={!!detail}
         loading={loading}
         onClose={() => setDetail(null)}
+        onPrint={(r) => setCetak([r])}
         onChanged={() => {
           void load();
         }}
       />
+      <RequestPrint requests={cetak} onDone={selesaiCetak} />
     </Shell>
   );
 }
 
-function RequestDetail({ r, open, loading, onClose, onChanged }: { r: Row | null; open: boolean; loading: boolean; onClose: () => void; onChanged: () => void }) {
+function RequestDetail({ r, open, loading, onClose, onPrint, onChanged }: { r: Row | null; open: boolean; loading: boolean; onClose: () => void; onPrint: (r: Row) => void; onChanged: () => void }) {
   const [batal, setBatal] = useState(false);
   const [alasan, setAlasan] = useState("");
   const [busy, setBusy] = useState(false);
@@ -247,6 +264,12 @@ function RequestDetail({ r, open, loading, onClose, onChanged }: { r: Row | null
           <div className="flex flex-wrap items-center gap-2">
             <RequestStatus r={r} />
             {r.status === "batal" && r.alasan_batal ? <span className="text-sm text-muted">Alasan: {r.alasan_batal}</span> : null}
+            {r.status !== "batal" ? (
+              <button type="button" onClick={() => onPrint(r)} className={cx(stBtnOutline, "ml-auto")}>
+                <Printer className="size-4" aria-hidden="true" />
+                Cetak
+              </button>
+            ) : null}
           </div>
           <dl className="grid grid-cols-2 gap-3">
             {info("Supplier", r.suppliers?.nama ?? "Belum ditentukan")}

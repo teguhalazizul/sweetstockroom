@@ -21,7 +21,7 @@ const TABS = [
   { value: "produk", label: "Penjualan Barang" },
   { value: "kategori", label: "Penjualan Kategori" },
   { value: "kasir", label: "Penjualan Kasir" },
-  { value: "penjual", label: "Penjualan Penjual" },
+  { value: "penjual", label: "Penjualan Staff" },
   { value: "metode", label: "Penjualan Metode Pembayaran" },
   { value: "hutang", label: "Hutang Supplier" },
   { value: "shift", label: "Shift Kasir" },
@@ -166,7 +166,7 @@ export function Reports({ initialTab }: { initialTab: string }) {
     if (res.error)
       return setError(
         tab === "penjual" && res.error.code === "PGRST202"
-          ? "Laporan penjual aktif setelah pembaruan database fitur penjual dijalankan."
+          ? "Laporan staff aktif setelah pembaruan database fitur penjual dijalankan."
           : errMsg(res.error),
       );
     setData((res.data ?? []) as unknown[]);
@@ -272,12 +272,12 @@ export function Reports({ initialTab }: { initialTab: string }) {
   } else if (tab === "penjual") {
     body = (
       <>
-        <p className="mb-3 text-sm text-muted">Penjualan dihitung atas nama karyawan yang dipilih sebagai penjual di layar kasir. Transaksi sebelum fitur ini ada tercatat atas nama akun kasirnya.</p>
+        <p className="mb-3 text-sm text-muted">Penjualan dihitung atas nama staff yang dipilih sebagai penjual di layar kasir. Transaksi sebelum fitur ini ada tercatat atas nama akun kasirnya.</p>
         <ReportTable<Seller>
           rows={data as Seller[]}
           rowKey={(r) => r.penjual_id}
           cols={[
-            { label: "Penjual", sort: (r) => r.nama ?? "", cell: (r) => r.nama ?? "-" },
+            { label: "Staff", sort: (r) => r.nama ?? "", cell: (r) => r.nama ?? "-" },
             { label: "Transaksi", right: true, sort: (r) => Number(r.transaksi), cell: (r) => num(r.transaksi), total: (x) => num(sum(x, (r) => r.transaksi)) },
             { label: "Penjualan Bersih", right: true, sort: (r) => Number(r.bersih), cell: (r) => rp(r.bersih), total: (x) => rp(sum(x, (r) => r.bersih)) },
           ]}

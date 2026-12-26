@@ -50,7 +50,7 @@ export const MENU: NavItem[] = [
           { label: "Barang", href: "/dashboard/laporan?tab=produk" },
           { label: "Kategori", href: "/dashboard/laporan?tab=kategori" },
           { label: "Kasir", href: "/dashboard/laporan?tab=kasir" },
-          { label: "Penjual", href: "/dashboard/laporan?tab=penjual" },
+          { label: "Staff", href: "/dashboard/laporan?tab=penjual" },
           { label: "Metode Pembayaran", href: "/dashboard/laporan?tab=metode" },
         ],
       },
