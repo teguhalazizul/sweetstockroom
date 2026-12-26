@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, MapPin } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/errors";
+import { UTAMA_ID } from "@/lib/cabang";
 import { rp, num, addDays, wibRange, fmtDateTimeSec } from "@/lib/format";
 import { cx } from "@/components/ui";
 import { usePeriod } from "@/components/dash/page-head";
@@ -12,14 +13,13 @@ import { DailyBarChart } from "@/components/dash/bar-chart";
 import { StEmpty, StError, StPanel, StPayStatus, StPeriodChips, StPill, StSkeleton, stTd, stTdR, stTh, stThR } from "@/components/dash/st";
 import { TransactionDetail } from "@/components/trx/transaction-detail";
 import { BarangPanel, StaffPanel, StokPanel, useBerandaReports } from "./beranda-reports";
+import { ambilStokMenipis, ambilTransaksi, hitungHarian, hitungRingkasan, type LowRow } from "./beranda-lokasi";
 
 /** Jumlah baris Daftar Transaksi di Beranda */
 const RECENT = 10;
 
 type Summary = {
   transaksi: number;
-  penjualan_kotor: number;
-  diskon: number;
   penjualan_bersih: number;
   item: number;
   hpp: number;
@@ -59,14 +59,34 @@ export function Beranda() {
   const [daily, setDaily] = useState<{ tanggal: string; nilai: number }[]>([]);
   const [top, setTop] = useState<{ nama: string; label: string | null; qty: number }[]>([]);
   const [produkTerjual, setProdukTerjual] = useState(0);
-  const [low, setLow] = useState<{ variant_id: string; nama: string; warna: string | null; ukuran: string | null; sku: string; stok: number; stok_min: number }[]>([]);
+  const [low, setLow] = useState<LowRow[]>([]);
   const [recent, setRecent] = useState<Recent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
 
+  /** "" = semua lokasi digabung */
+  const [lokasi, setLokasi] = useState("");
+  const [cabangs, setCabangs] = useState<Lokasi[]>([]);
+  const urutan = useRef(0);
+
+  useEffect(() => {
+    void supabaseBrowser()
+      .from("branches")
+      .select("id,nama,aktif")
+      .order("created_at")
+      .then(({ data }) => setCabangs(data ?? []));
+  }, []);
+
+  function gantiLokasi(v: string) {
+    if (v === lokasi) return;
+    // kosongkan dulu supaya angka lokasi lama tidak tampil di bawah nama lokasi baru
+    setSummary(null);
+    setLokasi(v);
+  }
+
   const { from, to } = p.range;
-  const rep = useBerandaReports(from, to);
+  const rep = useBerandaReports(from, to, lokasi);
   const single = p.dates.from === p.dates.to;
   const chartFrom = single ? addDays(p.dates.to, -6) : p.dates.from;
   const len = daysBetween(p.dates.from, p.dates.to);
@@ -74,41 +94,73 @@ export function Beranda() {
   const compareLabel = p.key === "hari_ini" ? "vs kemarin" : "vs periode sebelumnya";
 
   const load = useCallback(async () => {
+    const no = ++urutan.current;
     setLoading(true);
     setError(null);
     const sb = supabaseBrowser();
-    const [s, ps, d, t, l, r] = await Promise.all([
-      sb.rpc("report_summary", { p_from: from, p_to: to }),
-      sb.rpc("report_summary", { p_from: prev.from, p_to: prev.to }),
-      sb.rpc("report_daily", { p_from: `${chartFrom}T00:00:00+07:00`, p_to: to }),
-      sb.rpc("report_items", { p_from: from, p_to: to }),
-      sb.rpc("low_stock", { p_limit: 6 }),
-      sb
-        .from("transactions")
-        .select(
-          "id,no_nota,created_at,total,status,status_bayar,nama_pelanggan,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama),penjual:profiles!transactions_penjual_id_fkey(nama)",
-        )
-        .gte("created_at", from)
-        .lt("created_at", to)
-        .order("created_at", { ascending: false })
-        .limit(RECENT),
-    ]);
-    setLoading(false);
-    const err = s.error ?? ps.error ?? d.error ?? t.error ?? l.error ?? r.error;
-    if (err) return setError(errMsg(err));
-    setSummary(s.data as Summary);
-    setPrevBersih(Number((ps.data as Summary).penjualan_bersih));
-    // isi tanggal tanpa transaksi dengan 0 agar sumbu waktu jujur
-    const map = new Map<string, number>(((d.data ?? []) as { tanggal: string; bersih: number }[]).map((x) => [x.tanggal, Number(x.bersih)]));
-    const days: { tanggal: string; nilai: number }[] = [];
-    for (let dt = chartFrom; dt <= p.dates.to; dt = addDays(dt, 1)) days.push({ tanggal: dt, nilai: map.get(dt) ?? 0 });
-    setDaily(days);
-    const items = (t.data ?? []) as { nama: string; label: string | null; qty: number }[];
-    setProdukTerjual(items.length);
-    setTop([...items].sort((a, b) => Number(b.qty) - Number(a.qty)).slice(0, 5));
-    setLow((l.data ?? []) as typeof low);
-    setRecent((r.data ?? []) as unknown as Recent[]);
-  }, [from, to, prev.from, prev.to, chartFrom, p.dates.to]);
+    const recentQuery = sb
+      .from("transactions")
+      .select(
+        "id,no_nota,created_at,total,status,status_bayar,nama_pelanggan,customers(nama),kasir:profiles!transactions_kasir_id_fkey(nama),penjual:profiles!transactions_penjual_id_fkey(nama)",
+      )
+      .gte("created_at", from)
+      .lt("created_at", to);
+    const recentLokasi = !lokasi ? recentQuery : lokasi === UTAMA_ID ? recentQuery.is("branch_id", null) : recentQuery.eq("branch_id", lokasi);
+    // satu lokasi: transaksi diambil sekali untuk periode ini, periode pembanding, dan grafik
+    const chartStart = `${chartFrom}T00:00:00+07:00`;
+    const awal = Date.parse(chartStart) < Date.parse(prev.from) ? chartStart : prev.from;
+    try {
+      const [s, r, gabungan, satu] = await Promise.all([
+        sb.rpc("report_summary", { p_from: from, p_to: to }),
+        recentLokasi.order("created_at", { ascending: false }).limit(RECENT),
+        lokasi
+          ? null
+          : Promise.all([
+              sb.rpc("report_summary", { p_from: prev.from, p_to: prev.to }),
+              sb.rpc("report_daily", { p_from: chartStart, p_to: to }),
+              sb.rpc("report_items", { p_from: from, p_to: to }),
+              sb.rpc("low_stock", { p_limit: 6 }),
+            ]),
+        lokasi ? Promise.all([ambilTransaksi(awal, to, lokasi), ambilStokMenipis(lokasi, 6)]) : null,
+      ]);
+      const err = s.error ?? r.error ?? gabungan?.find((x) => x.error)?.error;
+      if (err) throw err;
+      if (no !== urutan.current) return;
+
+      const semua = s.data as Summary;
+      let map: Map<string, number>;
+      let items: { nama: string; label: string | null; qty: number }[];
+      if (satu) {
+        const [trx, menipis] = satu;
+        const antara = (a: string, b: string) => trx.filter((t) => Date.parse(t.created_at) >= Date.parse(a) && Date.parse(t.created_at) < Date.parse(b));
+        const { produk, ...ini } = hitungRingkasan(antara(from, to));
+        // harga beli kosong dihitung per produk, tidak per lokasi
+        setSummary({ ...ini, harga_beli_kosong: semua.harga_beli_kosong });
+        setPrevBersih(hitungRingkasan(antara(prev.from, prev.to)).penjualan_bersih);
+        map = hitungHarian(antara(chartStart, to));
+        items = produk;
+        setLow(menipis);
+      } else {
+        const [ps, d, t, l] = gabungan!;
+        setSummary(semua);
+        setPrevBersih(Number((ps.data as Summary).penjualan_bersih));
+        map = new Map(((d.data ?? []) as { tanggal: string; bersih: number }[]).map((x) => [x.tanggal, Number(x.bersih)]));
+        items = (t.data ?? []) as typeof items;
+        setLow((l.data ?? []) as LowRow[]);
+      }
+      // isi tanggal tanpa transaksi dengan 0 agar sumbu waktu jujur
+      const days: { tanggal: string; nilai: number }[] = [];
+      for (let dt = chartFrom; dt <= p.dates.to; dt = addDays(dt, 1)) days.push({ tanggal: dt, nilai: map.get(dt) ?? 0 });
+      setDaily(days);
+      setProdukTerjual(items.length);
+      setTop([...items].sort((a, b) => Number(b.qty) - Number(a.qty)).slice(0, 5));
+      setRecent((r.data ?? []) as unknown as Recent[]);
+    } catch (e) {
+      if (no === urutan.current) setError(errMsg(e));
+    } finally {
+      if (no === urutan.current) setLoading(false);
+    }
+  }, [from, to, prev.from, prev.to, chartFrom, p.dates.to, lokasi]);
 
   useEffect(() => {
     void load();
@@ -122,12 +174,15 @@ export function Beranda() {
   return (
     <main className="w-full min-w-0 px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
       {/* Bar kepala sama dengan PageHead di menu lain */}
-      <div className="-mx-3 -mt-5 mb-5 flex items-start justify-between gap-3 border-b border-hairline bg-white px-3 py-4 sm:-mx-6 sm:-mt-6 sm:mb-6 sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="min-w-0">
-          <h1 className="text-[22px] font-bold leading-8 tracking-[-0.2px] text-heading">Beranda</h1>
-          <p className="text-sm text-subtle">{periodText(p.dates.from, p.dates.to)}</p>
+      <div className="-mx-3 -mt-5 mb-5 border-b border-hairline bg-white px-3 py-4 sm:-mx-6 sm:-mt-6 sm:mb-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="flex items-start justify-between gap-3 sm:items-center">
+          <div className="min-w-0">
+            <h1 className="text-[22px] font-bold leading-8 tracking-[-0.2px] text-heading">Beranda</h1>
+            <p className="text-sm text-subtle">{periodText(p.dates.from, p.dates.to)}</p>
+          </div>
+          <StPeriodChips p={p} />
         </div>
-        <StPeriodChips p={p} />
+        {cabangs.length ? <LokasiTabs cabangs={cabangs} value={lokasi} onChange={gantiLokasi} /> : null}
       </div>
 
       {summary && summary.harga_beli_kosong > 0 ? (
@@ -257,7 +312,7 @@ export function Beranda() {
             <StPanel
               title="Stok Menipis & Habis"
               aside={
-                <Link href="/dashboard/stok?filter=menipis" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover lg:min-h-0">
+                <Link href={lokasi ? `/dashboard/cabang/barang?cabang=${lokasi}` : "/dashboard/stok?filter=menipis"} className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 hover:decoration-2 hover:text-hover lg:min-h-0">
                   Lihat Semua
                 </Link>
               }
@@ -286,7 +341,7 @@ export function Beranda() {
             </div>
 
             <BarangPanel r={rep} periodText={periodText(p.dates.from, p.dates.to)} />
-            <StokPanel r={rep} periodText={periodText(p.dates.from, p.dates.to)} />
+            <StokPanel r={rep} lokasi={lokasi} periodText={periodText(p.dates.from, p.dates.to)} />
 
             <StPanel
               title={single ? "Penjualan Harian (7 Hari Terakhir)" : "Penjualan Harian"}
@@ -314,6 +369,42 @@ export function Beranda() {
         }}
       />
     </main>
+  );
+}
+
+type Lokasi = { id: string; nama: string; aktif: boolean };
+
+/** Pilihan lokasi satu klik; bila lokasinya banyak, barisnya digeser ke samping */
+function LokasiTabs({ cabangs, value, onChange }: { cabangs: Lokasi[]; value: string; onChange: (v: string) => void }) {
+  const opsi = [
+    { id: "", nama: "Semua Lokasi" },
+    { id: UTAMA_ID, nama: "Toko Utama" },
+    ...cabangs.map((c) => ({ id: c.id, nama: c.aktif ? c.nama : `${c.nama} (Arsip)` })),
+  ];
+  return (
+    <div className="mt-4 flex items-center gap-3 border-t border-hairline pt-4">
+      <span className="hidden shrink-0 items-center gap-1.5 text-sm font-medium text-heading sm:flex">
+        <MapPin className="size-4" aria-hidden="true" />
+        Lokasi
+      </span>
+      <div role="radiogroup" aria-label="Lokasi" className="-m-1 flex min-w-0 gap-1.5 overflow-x-auto p-1 [scrollbar-width:none]">
+        {opsi.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={value === o.id}
+            onClick={() => onChange(o.id)}
+            className={cx(
+              "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-[8px] border px-4 text-sm font-medium transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink lg:min-h-10",
+              value === o.id ? "border-btn bg-btn text-ink" : "border-hairline bg-white text-heading hv",
+            )}
+          >
+            {o.nama}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
