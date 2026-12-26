@@ -27,6 +27,7 @@ export function CustomerDetail({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
   const [edit, setEdit] = useState<Form | null>(null);
   const [rxEdit, setRxEdit] = useState<Partial<Prescription> | null>(null);
+  const [rxHapus, setRxHapus] = useState<Prescription | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
 
   async function load() {
@@ -94,9 +95,14 @@ export function CustomerDetail({ id }: { id: string }) {
                     <span className="text-sm font-medium">
                       {fmtDate(r.tanggal)} <span className="font-normal text-muted">· {SUMBER_RESEP[r.sumber]}</span>
                     </span>
-                    <Button variant="ghost" className="min-h-10" onClick={() => setRxEdit(r)}>
-                      Ubah
-                    </Button>
+                    <div className="flex shrink-0 gap-1">
+                      <Button variant="ghost" className="min-h-11 lg:min-h-10" onClick={() => setRxEdit(r)}>
+                        Ubah
+                      </Button>
+                      <Button variant="ghost" className="min-h-11 lg:min-h-10" aria-label={`Hapus resep ${fmtDate(r.tanggal)}`} onClick={() => setRxHapus(r)}>
+                        Hapus
+                      </Button>
+                    </div>
                   </div>
                   <RxTable r={r} />
                   {r.catatan ? <p className="mt-2 text-xs text-muted">{r.catatan}</p> : null}
@@ -140,7 +146,54 @@ export function CustomerDetail({ id }: { id: string }) {
       <TransactionDetail id={detail} onClose={() => setDetail(null)} canCancel onChanged={load} />
       <EditCustomer c={c} form={edit} setForm={setEdit} onSaved={load} />
       <RxDialog customerId={c.id} rx={rxEdit} onClose={() => setRxEdit(null)} onSaved={load} />
+      <HapusResepDialog rx={rxHapus} nama={c.nama} onClose={() => setRxHapus(null)} onDone={load} />
     </Shell>
+  );
+}
+
+function HapusResepDialog({ rx, nama, onClose, onDone }: { rx: Prescription | null; nama: string; onClose: () => void; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => setErr(null), [rx]);
+
+  async function hapus() {
+    if (!rx) return;
+    setBusy(true);
+    setErr(null);
+    // tanpa hak hapus, database tidak memberi error dan hanya mengembalikan 0 baris
+    const { data, error } = await supabaseBrowser().from("prescriptions").delete().eq("id", rx.id).select("id");
+    setBusy(false);
+    if (error) return setErr(error.code === "23503" ? "Resep ini dipakai di pesanan lensa, jadi tidak bisa dihapus." : errMsg(error));
+    if (!data?.length) return setErr("Resep tidak terhapus. Mungkin sudah dihapus, atau akun Anda tidak punya akses.");
+    toast.ok("Resep dihapus.");
+    onClose();
+    onDone();
+  }
+
+  return (
+    <Dialog
+      open={!!rx}
+      onClose={onClose}
+      title="Hapus Resep"
+      size="sm"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>Batal</Button>
+          <Button variant="danger" onClick={hapus} loading={busy}>Hapus</Button>
+        </>
+      }
+    >
+      {rx ? (
+        <div className="flex flex-col gap-3 text-sm text-heading">
+          <p>
+            Hapus resep <strong>{nama}</strong> tanggal <strong>{fmtDate(rx.tanggal)}</strong>? Tindakan ini tidak bisa dibatalkan.
+          </p>
+          <RxTable r={rx} />
+          <p className="text-muted">Resep ini juga tidak tampil lagi di invoice transaksi sebelumnya.</p>
+          {err ? <p role="alert" className="text-bad">{err}</p> : null}
+        </div>
+      ) : null}
+    </Dialog>
   );
 }
 
