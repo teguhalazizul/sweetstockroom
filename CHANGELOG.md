@@ -5,6 +5,9 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 
 | Tanggal | Commit | Pembuat | Ringkasan | Migrasi |
 |---|---|---|---|---|
+| 26 Des 2026 | `6fff3a3` | teguh23ti | Cetak daftar Request Pembelian, Penjualan Penjual menjadi Penjualan Staff | - |
+| 26 Des 2026 | `0779ff9` | teguh23ti | Hapus resep pelanggan di Dashboard, teks baru pengingat poin | - |
+| 26 Des 2026 | `7da3cc0` | teguh23ti | Beranda bisa dilihat per lokasi atau semua lokasi | - |
 | 23 Des 2026 | `1cf2036` | teguhalazizul | Nama pelanggan dari Nama Saja tampil di Riwayat dan Data Transaksi | - |
 | 23 Des 2026 | `24de025` | teguhalazizul | Template nota dan invoice baru, 4 angka terakhir no. transaksi acak, rekening toko di invoice | 20261223000001 (sudah dijalankan) |
 | 23 Des 2026 | `3e0f276` | teguh23ti | Logo baru, halaman Login, warna tombol dan hover, Keluar hanya di perangkat ini | - |
@@ -48,6 +51,24 @@ Kolom **Migrasi** menandai perubahan yang butuh file SQL dijalankan di Supabase 
 | 6 Des 2026 | `4a3238b` | teguhalazizul | Rilis awal Sweet Stockroom POS & Inventory | 20261206000001 s.d. 09 |
 
 ---
+
+## 26 Desember 2026
+
+### `6fff3a3` Cetak request dan Penjualan Staff
+*teguh23ti* · Tanpa migrasi
+- Pembelian > Request Pembelian: cetak semua request yang menunggu barang, atau satu request lewat ikon printer dan Detail. Lembar A4 berisi kode, barang, jumlah, kotak centang, dan tanda tangan, tanpa harga beli.
+- Tombol dan pencarian dirapikan menjadi dua baris; "Buat Request" menjadi "Request", "Terima Barang" di tabel menjadi "Terima".
+- Laporan Penjualan: "Penjualan Penjual" menjadi "Penjualan Staff", termasuk di sidebar.
+
+### `0779ff9` Hapus resep dan pengingat poin
+*teguh23ti* · Tanpa migrasi
+- Detail pelanggan di Dashboard: resep bisa dihapus (Owner/Admin) setelah konfirmasi. Resep yang dihapus juga hilang dari invoice lama.
+- Pesan WhatsApp pengingat poin memakai teks baru: jumlah poin yang hangus, nilainya, dan tahun hangusnya.
+
+### `7da3cc0` Beranda per lokasi
+*teguh23ti* · Tanpa migrasi
+- Pilihan lokasi di bawah judul Beranda: Semua Lokasi, Toko Utama, dan setiap cabang. Semua panel mengikuti lokasi yang dipilih.
+- Angka per lokasi dihitung di `beranda-lokasi.ts` dengan rumus yang sama dengan fungsi `report_*` di database. Bila rumus di database berubah, file itu ikut diubah.
 
 ## 23 Desember 2026
 
